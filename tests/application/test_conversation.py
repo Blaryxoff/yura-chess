@@ -3780,3 +3780,71 @@ async def test_the_example_after_an_opponent_piece_diagnosis_names_the_side_once
 
     assert second.speech.text.count("Вы играете белыми.") == 1
     assert "пример команды" in second.speech.text
+
+
+async def test_addressed_hod_nazad_undoes_one_turn_and_is_idempotent_on_replay(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    with session_scope(session_factory) as session:
+        repository = GameRepository(session)
+        game = repository.create_game(OWNER, PlayerColor.WHITE)
+        game = repository.append_moves(game.id, OWNER, game.revision, ("e2e4", "e7e5", "g1f3", "b8c6"))
+    state = ConversationState(game.id, game.revision)
+    conversation = subject(session_factory, offline_settings)
+
+    reply = await conversation.handle(OWNER, "Алиса, ход назад", context(1), state)
+    replayed = await conversation.handle(OWNER, "Алиса, ход назад", context(1), state)
+
+    assert reply.speech.text == "Один полный ход отменен. Ваш ход."
+    assert replayed.state.revision == reply.state.revision
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game.id, OWNER).moves == ("e2e4", "e7e5")
+
+
+async def test_addressed_hod_nazad_preserves_a_pending_confirmation_without_reading_the_board(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    started = await conversation.handle(OWNER, "новая игра", context(1))
+    played = await conversation.handle(OWNER, "пешка е два е четыре", context(2), started.state)
+    asked = await conversation.handle(OWNER, "сдаюсь", context(3), played.state)
+    with session_scope(session_factory) as session:
+        before = GameRepository(session).load(started.state.game_id or "", OWNER)
+
+    reply = await conversation.handle(OWNER, "Алиса, ход назад", context(4), asked.state)
+
+    assert reply.speech.text == "Скажите «да» или «нет»."
+    assert reply.state.pending_action == asked.state.pending_action
+    with session_scope(session_factory) as session:
+        after = GameRepository(session).load(started.state.game_id or "", OWNER)
+    assert (after.moves, after.revision) == (before.moves, before.revision)
+
+
+@pytest.mark.parametrize(
+    ("utterance", "expected"),
+    [
+        ("Алиса, назад", "Что вернуть: отменить последний ход или продолжить партию?"),
+        ("Алиса, спасибо", "Пожалуйста."),
+        ("Юра, как дела", "Все хорошо, готов играть."),
+    ],
+)
+async def test_addressed_conversational_phrases_match_the_same_reply_as_bare_phrases(
+    utterance: str,
+    expected: str,
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    started = await conversation.handle(OWNER, "новая игра", context(1))
+    played = await conversation.handle(OWNER, "пешка е два е четыре", context(2), started.state)
+    with session_scope(session_factory) as session:
+        before = GameRepository(session).load(started.state.game_id or "", OWNER)
+
+    reply = await conversation.handle(OWNER, utterance, context(3), played.state)
+
+    assert expected in reply.speech.text
+    with session_scope(session_factory) as session:
+        after = GameRepository(session).load(started.state.game_id or "", OWNER)
+    assert (after.moves, after.revision) == (before.moves, before.revision)

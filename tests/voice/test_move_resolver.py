@@ -2609,3 +2609,36 @@ def test_a_full_move_of_the_opponents_piece_keeps_the_general_diagnosis() -> Non
 
     assert routed.explanation is not None
     assert routed.explanation.text == "На поле e7 стоит фигура соперника — пешка."
+
+
+@pytest.mark.parametrize("utterance", ["ход назад", "алиса ход назад", "юра ход назад", "ход назад юра"])
+def test_addressed_hod_nazad_routes_to_undo_instead_of_reading_the_board(utterance: str) -> None:
+    routed = route(utterance, chess.Board())
+
+    assert routed.kind is CommandKind.UNDO
+    assert routed.undo_count == 1
+    assert routed.move is None
+
+
+@pytest.mark.parametrize(
+    "utterance",
+    [
+        "один ход назад",
+        "два хода назад",
+        "что было четыре хода назад",
+        "два раза назад",
+        "алиса что было два хода назад",
+    ],
+)
+def test_numbered_history_ago_queries_still_route_to_position_query(utterance: str) -> None:
+    routed = route(utterance, chess.Board())
+
+    assert routed.kind is CommandKind.POSITION_QUERY
+    assert routed.move is None
+
+
+@pytest.mark.parametrize("utterance", ["раз назад", "алиса раз назад", "ход назад пожалуйста"])
+def test_unnumbered_back_phrases_do_not_hijack_position_query(utterance: str) -> None:
+    routed = route(utterance, chess.Board())
+
+    assert routed.kind is not CommandKind.POSITION_QUERY

@@ -24,6 +24,7 @@ from yura_chess.domain.preferences import (
 from yura_chess.presentation import game_facts
 from yura_chess.presentation.help_speech import is_rules_request
 from yura_chess.presentation.position_speech import (
+    HISTORY_AGO,
     LAST_MOVE,
     MATE_STATUS,
     MULTIPLE_MOVES,
@@ -835,7 +836,7 @@ _CONTROL_PATTERNS: tuple[tuple[CommandKind, re.Pattern[str]], ...] = (
             rf"{NUMBERED_MOVE.pattern}|"
             r"чей ход|кто ходит|кому ходить|моя очередь|есть ли шах|кто под шахом|шах сейчас|"
             rf"{LAST_MOVE.pattern}|{MULTIPLE_MOVES.pattern}|{MATE_STATUS.pattern}|"
-            r"ход(а|ов)? назад|раз(а)? назад|повтори координат|"
+            rf"{HISTORY_AGO.pattern}|повтори координат|"
             r"что (сделали|делали) (белые|черные)|назови еще раз (свой|последний) ход|"
             r"^(дальше|далее)$"
         ),

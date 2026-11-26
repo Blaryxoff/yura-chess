@@ -115,6 +115,7 @@ async def test_repeat_again_reads_the_last_reply_without_a_screen_and_is_safe_to
     [
         ("включи навык шахматы с юрой", "Навык «Шахматы с Юрой» уже открыт. Ваш ход."),
         ("назад", "Что вернуть: отменить последний ход или продолжить партию?"),
+        ("алиса назад", "Что вернуть: отменить последний ход или продолжить партию?"),
     ],
 )
 async def test_relaunch_and_back_preserve_the_game_on_voice_and_screen(
@@ -143,6 +144,33 @@ async def test_relaunch_and_back_preserve_the_game_on_voice_and_screen(
     assert games_count(database_engine) == count_before
     if not screen:
         assert reply["response"].get("card") is None
+
+
+@pytest.mark.parametrize("screen", [False, True])
+@pytest.mark.parametrize("utterance", ["ход назад", "Алиса, ход назад"])
+async def test_hod_nazad_undoes_consistently_with_or_without_vocative_and_is_idempotent(
+    screen: bool,
+    utterance: str,
+    session_factory: sessionmaker[Session],
+    database_engine: Engine,
+) -> None:
+    async with build_client(session_factory) as client:
+        dialogue = AliceSession(client, "e2e-addressed-undo", screen=screen)
+        await dialogue.say(new=True)
+        first = await dialogue.say("пешка е два е четыре")
+        game_id = first["user_state_update"]["game_id"]
+        after_first = stored_moves(database_engine, game_id)
+        await dialogue.say("конь жэ один эф три")
+
+        undone = await dialogue.say(utterance)
+        replayed = await dialogue.resend(dialogue.message_id, utterance)
+
+    assert undone["response"]["text"] == "Один полный ход отменен. Ваш ход."
+    assert undone["response"]["end_session"] is False
+    assert replayed == undone
+    assert stored_moves(database_engine, game_id) == after_first
+    if not screen:
+        assert undone["response"].get("card") is None
 
 
 async def test_a_restarted_session_resumes_the_same_game(

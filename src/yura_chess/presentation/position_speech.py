@@ -130,7 +130,7 @@ _ORDINALS = {
     19: "Девятнадцатый",
     20: "Двадцатый",
 }
-_HISTORY_AGO = re.compile(
+HISTORY_AGO = re.compile(
     rf"\b(?P<count>\d+|{'|'.join(sorted(_NUMBER_WORDS, key=len, reverse=True))})\s+"
     r"(?:ход(?:а|ов)?|раз(?:а)?)\s+назад\b"
 )
@@ -559,7 +559,7 @@ def _owned_colour(normalized: Normalized, player: chess.Color | None) -> chess.C
 
 
 def _history_count(text: str) -> int | None:
-    match = _HISTORY_AGO.search(text)
+    match = HISTORY_AGO.search(text)
     if match is None:
         return None
     value = match.group("count")

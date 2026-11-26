@@ -491,7 +491,7 @@ class ConversationService:
             return ConversationReply(
                 _conversational_reply(
                     routed.kind,
-                    routed.normalized.text,
+                    routed.addressed or routed.normalized.text,
                     game,
                     board,
                     open_puzzle is not None,
@@ -826,7 +826,7 @@ class ConversationService:
             return ConversationReply(
                 _conversational_reply(
                     routed.kind,
-                    routed.normalized.text,
+                    routed.addressed or routed.normalized.text,
                     game,
                     board,
                     open_puzzle is not None,
