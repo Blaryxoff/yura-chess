@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
@@ -13,6 +14,7 @@ from yura_chess.storage.models import (
     ReviewClickDailyRow,
     UsageRequestRow,
     UsageUserRow,
+    WebsiteReviewRow,
 )
 
 PromptKind = Literal["automatic", "requested"]
@@ -46,6 +48,12 @@ class FeedbackReport:
 class FeedbackRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
+
+    def record_website_review(self, rating: int, message: str) -> None:
+        self._session.add(WebsiteReviewRow(rating=rating, message=message))
+
+    def recent_website_reviews(self, limit: int) -> Sequence[WebsiteReviewRow]:
+        return self._session.scalars(select(WebsiteReviewRow).order_by(WebsiteReviewRow.id.desc()).limit(limit)).all()
 
     def record_prompt(self, owner_key: str, request_key: str, kind: PromptKind) -> bool:
         if kind not in {"automatic", "requested"}:

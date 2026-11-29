@@ -19,6 +19,7 @@ from yura_chess import __version__
 from yura_chess.adapters.alice.webhook import build_router as build_alice_router
 from yura_chess.adapters.site_analytics import page_campaign, set_page_campaign
 from yura_chess.adapters.site_analytics import router as site_analytics_router
+from yura_chess.adapters.site_reviews import router as site_reviews_router
 from yura_chess.adapters.yandex_images import BoardImageService
 from yura_chess.engine.stockfish import StockfishPool
 from yura_chess.presentation.dashboard import (
@@ -164,6 +165,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings or get_settings()
     app.include_router(site_analytics_router)
+    app.include_router(site_reviews_router)
 
     # Keyed on what the query reads, not on what a page renders from it: the metric
     # only picks a column out of a snapshot the period alone determines. Bounded by

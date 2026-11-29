@@ -9,6 +9,7 @@ from sqlalchemy import (
     JSON,
     BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Enum,
@@ -392,3 +393,16 @@ class PublishedReviewSnapshotRow(Base):
     platform: Mapped[str] = mapped_column(String(16), primary_key=True)
     ratings: Mapped[int] = mapped_column(Integer)
     reviews: Mapped[int] = mapped_column(Integer)
+
+
+class WebsiteReviewRow(Base):
+    __tablename__ = "website_reviews"
+    __table_args__ = (
+        CheckConstraint("rating BETWEEN 1 AND 5", name="ck_website_reviews_rating"),
+        {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_unicode_ci"},
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    rating: Mapped[int] = mapped_column(SmallInteger)
+    message: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

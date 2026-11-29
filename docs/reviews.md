@@ -1,9 +1,22 @@
 # Review discovery and measurement
 
-The site navigation and footer link to `/reviews`, which explains how to review the Alice skill in
-[Yandex Dialogs](https://dialogs.yandex.ru/store/skills/9ec272d2-shahmaty-s-yuroj#ratings).
-The guide separately explains website reviews through the Yandex Browser shield. These are two distinct destinations:
-website reviews do not increase the skill's Dialogs review count.
+The homepage, navigation and footer link to `/reviews`. Visitors can send the project team a rating from 1 to 5 and
+up to 1,000 characters of feedback without an account. The form stores the rating, text and submission time in MariaDB
+for the team to read. The page also explains how to publish a skill review in Yandex Dialogs or a website review in
+Yandex Browser.
+
+## Read website submissions
+
+Run the following command in the application environment with its database settings. It prints one JSON object per
+submission, newest first. The default is 50 submissions.
+
+```sh
+python -m yura_chess.feedback_report list-website
+```
+
+The form requires Alembic revision `0025` and the updated [Nginx vhost](../deploy/nginx/yurachess.ru.conf).
+
+## Review prompts in Alice
 
 Players can ask «Где оставить отзыв?» in the skill. Screen users receive a link; voice-only users hear the website
 address and page instructions. Automatic requests follow a finished game with a player move or three clean puzzle

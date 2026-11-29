@@ -71,7 +71,30 @@ def test_review_guide_is_canonical_indexable_and_has_matching_structured_data() 
 def test_landing_review_cta_tracks_clicks() -> None:
     support = website.LANDING_PAGE_HTML.split('id="support"', 1)[1].split("</section>", 1)[0]
 
+    assert 'class="support-action" href="/reviews#review-form"' in support
     assert 'href="/reviews/dialogs?source=landing"' in support
+
+
+def test_reviews_page_offers_a_native_form_before_the_yandex_guides() -> None:
+    html = website.REVIEWS_PAGE_HTML
+    form = html.split('id="review-form"', 1)[1].split("</form>", 1)[0]
+
+    assert 'method="post" action="/reviews/submit#review-form"' in form
+    assert '<h2 id="review-form-heading">Оценить навык</h2>' in form
+    assert "Отзыв получит команда проекта. Пожалуйста, не указывайте личные данные." not in form
+    assert "<legend>Оценка</legend>" in form
+    assert "<select" not in form
+    assert re.findall(r'type="radio" name="rating" value="([1-5])" required\s+aria-label="([^"]+)"', form) == [
+        ("1", "1 звезда"),
+        ("2", "2 звезды"),
+        ("3", "3 звезды"),
+        ("4", "4 звезды"),
+        ("5", "5 звёзд"),
+    ]
+    assert " checked" not in form
+    assert '<label for="review-message">Отзыв</label>' in form
+    assert 'name="message"' in form and 'maxlength="1000"' in form
+    assert html.index('id="review-form"') < html.index('id="skill-review-heading"')
 
 
 def test_story_page_links_family_archive_and_full_radio_recording() -> None:

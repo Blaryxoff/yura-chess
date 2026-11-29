@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from collections.abc import Sequence
 from datetime import date
 
@@ -60,7 +61,7 @@ def format_report(report: FeedbackReport) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Review engagement and manually observed published totals")
+    parser = argparse.ArgumentParser(description="Review engagement, published totals and website submissions")
     commands = parser.add_subparsers(dest="command", required=True)
     report_parser = commands.add_parser("report")
     report_parser.add_argument("--since", type=_date, required=True)
@@ -70,22 +71,39 @@ def main(argv: Sequence[str] | None = None) -> None:
     published_parser.add_argument("--date", type=_date, required=True)
     published_parser.add_argument("--ratings", type=_nonnegative, required=True)
     published_parser.add_argument("--reviews", type=_nonnegative, required=True)
+    website_parser = commands.add_parser("list-website")
+    website_parser.add_argument("--limit", type=_nonnegative, default=50)
     arguments = parser.parse_args(argv)
     if arguments.command == "report" and arguments.since > arguments.until:
         parser.error("--since must be on or before --until")
     if arguments.command == "record-published" and arguments.reviews > arguments.ratings:
         parser.error("--reviews must not exceed --ratings")
+    if arguments.command == "list-website" and not 1 <= arguments.limit <= 500:
+        parser.error("--limit must be between 1 and 500")
     engine = create_database_engine(get_settings())
     try:
         with session_scope(create_session_factory(engine)) as session:
             repository = FeedbackRepository(session)
             if arguments.command == "report":
                 print(format_report(repository.report(arguments.since, arguments.until)))
-            else:
+            elif arguments.command == "record-published":
                 repository.record_published(arguments.platform, arguments.date, arguments.ratings, arguments.reviews)
                 print(
                     f"Recorded local {arguments.platform} observation for {arguments.date}; nothing submitted to Yandex"
                 )
+            else:
+                for review in repository.recent_website_reviews(arguments.limit):
+                    print(
+                        json.dumps(
+                            {
+                                "id": review.id,
+                                "created_at": review.created_at.isoformat(),
+                                "rating": review.rating,
+                                "message": review.message,
+                            },
+                            ensure_ascii=False,
+                        )
+                    )
     finally:
         engine.dispose()
 

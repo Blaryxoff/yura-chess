@@ -144,10 +144,15 @@ def test_review_redirect_still_works_when_tracking_is_unavailable(offline_settin
     assert response.headers["location"] == YANDEX_REVIEW_URL
 
 
-def test_host_nginx_proxies_both_review_routes() -> None:
+def test_host_nginx_proxies_review_routes_and_limits_submissions() -> None:
     config = Path("deploy/nginx/yurachess.ru.conf").read_text()
     patterns = re.findall(r"location ~ (\S+) \{", config)
-    assert all(any(re.fullmatch(pattern, path) for pattern in patterns) for path in ("/reviews", "/reviews/dialogs"))
+    for path in ("/reviews", "/reviews/dialogs", "/reviews/submitted"):
+        assert any(re.fullmatch(pattern, path) for pattern in patterns)
+    submit = config.split("location = /reviews/submit {", 1)[1].split("\n    }", 1)[0]
+    assert "limit_except POST" in submit
+    assert "proxy_pass http://yurachess_app;" in submit
+    assert "limit_req zone=yurachess_reviews" in submit
 
 
 def test_public_landing_page_describes_the_skill_for_everyone(
@@ -214,13 +219,10 @@ def test_public_landing_page_describes_the_skill_for_everyone(
     assert 'href="https://pay.cloudtips.ru/p/f604e20f"' in response.text
     assert response.text.count('href="https://pay.cloudtips.ru/p/f604e20f"') == 1
     assert 'rel="noopener noreferrer nofollow"' in response.text
-    assert 'class="support-donation-link"' in response.text
     assert "Поддержать работу навыка" in response.text
     assert "Хотите помочь с оплатой сервера?" not in response.text
-    assert f'class="support-action"\n          href="{REVIEWS_PATH}/dialogs?source=landing"' in response.text
-    assert "Оставить отзыв о навыке" in response.text
-    assert "Отзыв поможет другим игрокам найти навык" in response.text
-    assert "а нам — понять, что сделать лучше" in response.text
+    assert f'class="support-action" href="{REVIEWS_PATH}#review-form">Оставить отзыв о навыке' in response.text
+    assert f'href="{REVIEWS_PATH}/dialogs?source=landing"' in response.text
     assert '<link rel="icon" href="/favicon.svg"' in response.text
     assert '<link rel="canonical" href="https://yurachess.ru/">' in response.text
     assert '<meta property="og:type" content="website">' in response.text
