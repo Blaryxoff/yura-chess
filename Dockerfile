@@ -23,8 +23,9 @@ RUN uv sync --frozen --no-dev
 FROM python:3.12-slim-bookworm AS runtime
 
 # Stockfish comes from the distribution: the image must never ship a vendored binary.
-RUN apt-get update \
-    && apt-get install --no-install-recommends -y fonts-dejavu-core stockfish \
+RUN apt-get -o Acquire::Retries=0 update \
+    && apt-get -o Acquire::Retries=0 install --no-install-recommends -y apt fonts-dejavu-core stockfish \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge 2.6.2 \
     && rm -rf /var/lib/apt/lists/*
 
 # A fixed non-root uid keeps volume ownership predictable across hosts.
