@@ -227,7 +227,11 @@ class ConversationService:
         self._review = ReviewService(session_factory, engine, settings)
         # Injectable so a test can fix which puzzle the catalogue offers.
         self._puzzles = puzzles or PuzzleService(session_factory)
-        self._games = GameService(session_factory, engine, observer=self._training)
+        self._default_engine = EngineSettings(
+            skill_level=settings.new_player_skill_level,
+            move_time_ms=round(settings.engine_move_time_seconds * 1000),
+        )
+        self._games = GameService(session_factory, engine, observer=self._training, default_engine=self._default_engine)
         self._settings = settings
         self._sounds = SoundLibrary(
             start=settings.alice_sound_start,
@@ -885,17 +889,18 @@ class ConversationService:
                 self._with_game(next_state, game) if game is not None else next_state,
             )
 
+        if routed.kind is CommandKind.LEVEL_QUERY and (game is None or game.status is not GameStatus.ACTIVE):
+            level = self._games.preferred_skill_level(owner_key)
+            hint = _hint(preferences, "Чтобы выбрать другой, скажите: «новая игра, уровень пять».")
+            return ConversationReply(
+                Speech.of(f"Уровень сложности по умолчанию — {level} из 20.{hint}"),
+                self._with_game(next_state, game) if game is not None else next_state,
+            )
+
         if game is None:
             if routed.kind is CommandKind.GAME_FACT:
                 return ConversationReply(
                     Speech.of("Партии еще нет, поэтому рассказать о ней нечего. Скажите «новая игра»."),
-                    next_state,
-                )
-            if routed.kind is CommandKind.LEVEL_QUERY:
-                level = self._starting_level(owner_key)
-                hint = _hint(preferences, "Чтобы выбрать другой, скажите: «новая игра, уровень пять».")
-                return ConversationReply(
-                    Speech.of(f"Уровень сложности по умолчанию — {level} из 20.{hint}"),
                     next_state,
                 )
             if routed.kind is CommandKind.CONTINUE:
@@ -1179,15 +1184,11 @@ class ConversationService:
         spoken = normalize(utterance).text
         player_color = PlayerColor.BLACK if _BLACK.search(spoken) else PlayerColor.WHITE
         named_level = parse_level_value(spoken)
-        level = named_level if named_level is not None else self._starting_level(owner_key)
         result = await self._games.start_game(
             owner_key,
             request,
             player_color=player_color,
-            engine=EngineSettings(
-                skill_level=level,
-                move_time_ms=round(self._settings.engine_move_time_seconds * 1000),
-            ),
+            engine=replace(self._default_engine, skill_level=named_level) if named_level is not None else None,
             # Only a genuinely new game may take the mode from the preferences.
             mode=preferences.default_mode,
         )
@@ -1204,6 +1205,7 @@ class ConversationService:
                 ),
                 sound=_opening_sound(reply),
             )
+        level = self._turn_level(owner_key, result)
         return replace(
             reply,
             speech=Speech.of(f"Новая партия. Вы играете {side}, уровень {level}. {reply.speech.text}"),
@@ -1236,11 +1238,6 @@ class ConversationService:
             speech=Speech.of(f"{reply.speech.text}{said_side} Это не подсказка, а пример команды: «{example}»."),
         )
 
-    def _starting_level(self, owner_key: str) -> int:
-        if self._games.has_player_move(owner_key):
-            return self._settings.engine_skill_level
-        return self._settings.new_player_skill_level
-
     async def _rematch(
         self,
         owner_key: str,
@@ -1250,25 +1247,19 @@ class ConversationService:
         state: ConversationState,
         preferences: PlayerPreferences,
     ) -> ConversationReply:
-        """Start the next game from the colour and level of the previous one."""
         unsolved = self._puzzles.find_open(owner_key)
         if unsolved is not None:
             self._puzzles.abandon(owner_key, unsolved)
         player_color = _rematch_color(base.player_color, rematch.color)
-        level = base.engine.skill_level
-        if rematch.harder:
-            level = min(MAX_SKILL_LEVEL, level + REMATCH_LEVEL_STEP)
         result = await self._games.start_game(
             owner_key,
             request,
             player_color=player_color,
-            engine=EngineSettings(
-                skill_level=level,
-                move_time_ms=round(self._settings.engine_move_time_seconds * 1000),
-            ),
+            level_increase=REMATCH_LEVEL_STEP if rematch.harder else 0,
         )
         side = "черными" if player_color is PlayerColor.BLACK else "белыми"
         reply = self._turn_reply(owner_key, result, state, preferences)
+        level = self._turn_level(owner_key, result)
         return replace(
             reply,
             speech=Speech.of(f"Реванш. Вы играете {side}, уровень {level}. {reply.speech.text}"),
@@ -1306,8 +1297,8 @@ class ConversationService:
             owner_key,
             request,
             player_color=requested,
-            engine=game.engine,
             mode=game.mode,
+            move_time_ms=game.engine.move_time_ms,
         )
         side = "черными" if requested is PlayerColor.BLACK else "белыми"
         reply = self._turn_reply(owner_key, result, state, preferences)
@@ -1412,6 +1403,8 @@ class ConversationService:
             speech = f"Уровень {change.level} уже установлен. Назовите другой уровень — от нуля до двадцати."
         elif change.status is LevelChangeStatus.ENGINE_TO_MOVE:
             speech = "Сначала я сделаю свой ход. Скажите «продолжаем», потом повторите уровень."
+        elif change.status is LevelChangeStatus.NEXT_GAME:
+            speech = f"Уровень {change.level} сохранен для следующих партий."
         else:
             speech = _LEVEL_GAME_OVER
         return ConversationReply(
@@ -1433,14 +1426,19 @@ class ConversationService:
             return reply
         if state.game_id != result.game_id:
             side = "черными" if result.player_color is PlayerColor.BLACK else "белыми"
-            game = self._load(owner_key, result.game_id)
-            level = game.engine.skill_level if game is not None else self._settings.engine_skill_level
+            level = self._turn_level(owner_key, result)
             return replace(
                 reply,
                 speech=Speech.of(f"Новая партия. Вы играете {side}, уровень {level}. {reply.speech.text}"),
                 sound=_opening_sound(reply),
             )
         return reply
+
+    def _turn_level(self, owner_key: str, result: TurnResult) -> int:
+        if result.engine_skill_level is not None:
+            return result.engine_skill_level
+        game = self._load(owner_key, result.game_id)
+        return game.engine.skill_level if game is not None else self._games.preferred_skill_level(owner_key)
 
     @staticmethod
     def _resume_prompt(game: GameState, timezone_name: str | None, notation: NotationStyle) -> Speech:

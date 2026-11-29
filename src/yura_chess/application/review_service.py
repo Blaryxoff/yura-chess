@@ -20,6 +20,7 @@ import chess
 from sqlalchemy.orm import Session, sessionmaker
 
 from yura_chess.application.command_router import ReviewQuestion, ReviewRequest
+from yura_chess.application.game_service import select_game_engine
 from yura_chess.application.training_service import PositionSearch
 from yura_chess.domain.analysis import (
     BLUNDER_CENTIPAWNS,
@@ -34,7 +35,7 @@ from yura_chess.domain.analysis import (
     centipawn_loss,
     position_hash,
 )
-from yura_chess.domain.game import EngineSettings, GameMode, GameState, PlayerColor
+from yura_chess.domain.game import GameMode, GameState, PlayerColor
 from yura_chess.domain.results import GameEnd, final_outcome
 from yura_chess.domain.review import GameReview, ReviewSection
 from yura_chess.engine.stockfish import EngineSearchTimeoutError, EngineUnavailableError
@@ -42,7 +43,7 @@ from yura_chess.presentation import pgn
 from yura_chess.presentation.move_speech import Speech, describe_move
 from yura_chess.settings import Settings
 from yura_chess.storage.analysis_repository import AnalysisRepository
-from yura_chess.storage.database import session_scope
+from yura_chess.storage.database import run_transaction_with_deadlock_retry, session_scope
 from yura_chess.storage.game_repository import GameRepository
 from yura_chess.storage.review_repository import ReviewRepository, ReviewRevisionConflictError
 
@@ -134,17 +135,18 @@ class ReviewService:
         if turning is None:
             return None, Speech.of("Переломного момента я не нашел, переигрывать нечего.")
         board = _board_before(game, turning.ply)
-        with session_scope(self._session_factory) as session:
-            branch = GameRepository(session).create_game(
+
+        def create_branch(session: Session) -> GameState:
+            engine = select_game_engine(session, owner_key, game.engine)
+            return GameRepository(session).create_game(
                 owner_key,
                 game.player_color,
-                EngineSettings(
-                    skill_level=game.engine.skill_level,
-                    move_time_ms=game.engine.move_time_ms,
-                ),
+                engine,
                 initial_fen=board.fen(),
                 mode=GameMode.TRAINING,
             )
+
+        branch = run_transaction_with_deadlock_retry(self._session_factory, create_branch)
         number = board.fullmove_number
         return branch.id, Speech.of(
             f"Играем с хода {number} в режиме тренера. Прежняя партия осталась без изменений. Ваш ход."

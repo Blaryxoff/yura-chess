@@ -79,6 +79,7 @@ class PlayerPreferences:
     board_orientation: BoardOrientation = DEFAULT_BOARD_ORIENTATION
     default_mode: GameMode = DEFAULT_GAME_MODE
     sounds_enabled: bool = DEFAULT_SOUNDS_ENABLED
+    engine_skill_level: int | None = None
 
     def orientation_for(self, player_color: PlayerColor | None) -> PlayerColor:
         """Which side the board is drawn from; white until a colour is chosen."""

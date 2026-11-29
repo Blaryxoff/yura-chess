@@ -1,4 +1,4 @@
-"""Owner-scoped storage for durable presentation preferences.
+"""Owner-scoped storage for durable player preferences.
 
 Reading is total: an owner who never changed anything gets the documented
 defaults without a row being written. Writing is an upsert on the owner key, so
@@ -35,6 +35,7 @@ def _to_preferences(row: PlayerPreferencesRow) -> PlayerPreferences:
         board_orientation=BoardOrientation(row.board_orientation),
         default_mode=GameMode(row.default_mode),
         sounds_enabled=row.sounds_enabled,
+        engine_skill_level=row.engine_skill_level,
     )
 
 
@@ -97,3 +98,4 @@ class PreferencesRepository:
         row.board_orientation = preferences.board_orientation.value
         row.default_mode = preferences.default_mode.value
         row.sounds_enabled = preferences.sounds_enabled
+        row.engine_skill_level = preferences.engine_skill_level

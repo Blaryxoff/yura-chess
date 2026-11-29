@@ -18,14 +18,15 @@ import asyncio
 import json
 import logging
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Literal, Protocol
 
 import chess
 from sqlalchemy.orm import Session, sessionmaker
 
-from yura_chess.domain.game import EngineSettings, GameMode, GameState, GameStatus, PlayerColor
+from yura_chess.domain.game import MAX_SKILL_LEVEL, EngineSettings, GameMode, GameState, GameStatus, PlayerColor
+from yura_chess.domain.preferences import PlayerPreferences
 from yura_chess.domain.results import (
     GameEnd,
     GameOutcome,
@@ -37,10 +38,11 @@ from yura_chess.domain.results import (
     final_outcome,
 )
 from yura_chess.engine.stockfish import EngineSearchTimeoutError, EngineUnavailableError
-from yura_chess.storage.database import session_scope
+from yura_chess.storage.database import run_transaction_with_deadlock_retry, session_scope
 from yura_chess.storage.feedback_repository import FeedbackRepository
 from yura_chess.storage.game_repository import GameRepository
 from yura_chess.storage.models import RequestReplayRow
+from yura_chess.storage.preferences_repository import PreferencesRepository
 from yura_chess.storage.usage_repository import UsageRepository
 from yura_chess.storage.usage_repository import request_key as usage_request_key
 
@@ -74,6 +76,7 @@ class PlayerMoveObserver(Protocol):
 class LevelChangeStatus(StrEnum):
     APPLIED = "applied"
     UNCHANGED = "unchanged"
+    NEXT_GAME = "next_game"
     # The engine owes a move, including the opening one it makes for a black player.
     ENGINE_TO_MOVE = "engine_to_move"
     GAME_OVER = "game_over"
@@ -119,16 +122,44 @@ class RequestContext:
     traffic_source: Literal["real", "test"] = "real"
 
 
+def _preferred_skill_level(session: Session, preferences: PlayerPreferences, default: int) -> int:
+    if preferences.engine_skill_level is not None:
+        return preferences.engine_skill_level
+    previous = GameRepository(session).latest_engine_skill_level(preferences.owner_key)
+    return previous if previous is not None else default
+
+
+def select_game_engine(
+    session: Session,
+    owner_key: str,
+    engine: EngineSettings,
+    *,
+    requested_level: int | None = None,
+    level_increase: int = 0,
+) -> EngineSettings:
+    preferences = PreferencesRepository(session)
+    profile = preferences.load(owner_key, for_update=True)
+    level = requested_level
+    if level is None:
+        level = _preferred_skill_level(session, profile, engine.skill_level)
+    level = min(MAX_SKILL_LEVEL, level + level_increase)
+    if level != profile.engine_skill_level:
+        preferences.save(replace(profile, engine_skill_level=level))
+    return replace(engine, skill_level=level)
+
+
 class GameService:
     def __init__(
         self,
         session_factory: sessionmaker[Session],
         engine: MoveSearch,
         observer: PlayerMoveObserver | None = None,
+        default_engine: EngineSettings | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._engine = engine
         self._observer = observer
+        self._default_engine = default_engine or EngineSettings()
         self._background: set[asyncio.Task[None]] = set()
 
     async def start_game(
@@ -138,14 +169,28 @@ class GameService:
         player_color: PlayerColor = PlayerColor.WHITE,
         engine: EngineSettings | None = None,
         mode: GameMode = GameMode.GAME,
+        *,
+        level_increase: int = 0,
+        move_time_ms: int | None = None,
     ) -> TurnResult:
         """Create a game; when the player takes Black the engine opens the position."""
-        with session_scope(self._session_factory) as session:
+
+        def prepare(session: Session) -> GameState | TurnResult:
             repository = GameRepository(session)
             replay, created = self._claim(repository, request, owner_key)
             if created:
+                template = engine or self._default_engine
+                if move_time_ms is not None:
+                    template = replace(template, move_time_ms=move_time_ms)
+                selected = select_game_engine(
+                    session,
+                    owner_key,
+                    template,
+                    requested_level=engine.skill_level if engine is not None else None,
+                    level_increase=level_increase,
+                )
                 repository.resign_active_games(owner_key)
-                state = repository.create_game(owner_key, player_color, engine, mode=mode)
+                state = repository.create_game(owner_key, player_color, selected, mode=mode)
                 replay.game_id = state.id
             else:
                 # A retried start must reuse the game the first delivery created.
@@ -156,8 +201,14 @@ class GameService:
                 state = repository.load(replay.game_id, owner_key)
             if not self._engine_to_move(state):
                 return self._finalize(repository, replay, TurnResult.from_state(state, TurnStatus.OK))
-            # The engine opens: the debt is owed by the position, not by a pending row.
-            pending = state.pending_engine_turn
+            return state
+
+        prepared = run_transaction_with_deadlock_retry(self._session_factory, prepare)
+        if isinstance(prepared, TurnResult):
+            return prepared
+        state = prepared
+        # The engine opens: the debt is owed by the position, not by a pending row.
+        pending = state.pending_engine_turn
         return await self._play_engine_move(
             owner_key,
             state,
@@ -207,9 +258,10 @@ class GameService:
         with session_scope(self._session_factory) as session:
             return GameRepository(session).find_latest_finished(owner_key)
 
-    def has_player_move(self, owner_key: str) -> bool:
+    def preferred_skill_level(self, owner_key: str) -> int:
         with session_scope(self._session_factory) as session:
-            return GameRepository(session).has_player_move(owner_key)
+            profile = PreferencesRepository(session).load(owner_key)
+            return _preferred_skill_level(session, profile, self._default_engine.skill_level)
 
     def player_record(self, owner_key: str) -> PlayerRecord:
         with session_scope(self._session_factory) as session:
@@ -292,9 +344,10 @@ class GameService:
             return prompted
 
     def set_level(self, owner_key: str, game_id: str, skill_level: int, request: RequestContext) -> LevelChange:
-        """Change the engine's strength mid-game, once per request key."""
-        with session_scope(self._session_factory) as session:
+        def change_level(session: Session) -> LevelChange:
             repository = GameRepository(session)
+            preferences = PreferencesRepository(session)
+            profile = preferences.load(owner_key, for_update=True)
             replay, created = self._claim(repository, request, owner_key)
             if not created:
                 stored = _stored_level_change(replay)
@@ -302,7 +355,7 @@ class GameService:
                     return stored
             state = repository.load(game_id, owner_key)
             if state.status is not GameStatus.ACTIVE:
-                change = LevelChange.from_state(LevelChangeStatus.GAME_OVER, state.engine.skill_level, state)
+                change = LevelChange.from_state(LevelChangeStatus.NEXT_GAME, skill_level, state)
             elif self._engine_to_move(state):
                 # A revision bump now would make the running search abandon its move.
                 change = LevelChange.from_state(LevelChangeStatus.ENGINE_TO_MOVE, state.engine.skill_level, state)
@@ -311,8 +364,12 @@ class GameService:
             else:
                 updated = repository.set_engine_level(game_id, owner_key, state.revision, skill_level)
                 change = LevelChange.from_state(LevelChangeStatus.APPLIED, skill_level, updated)
+            if change.status is not LevelChangeStatus.ENGINE_TO_MOVE and skill_level != profile.engine_skill_level:
+                preferences.save(replace(profile, engine_skill_level=skill_level))
             repository.store_response(replay, change.to_payload())
             return change
+
+        return run_transaction_with_deadlock_retry(self._session_factory, change_level)
 
     def replayed_level_change(self, owner_key: str, request: RequestContext) -> LevelChange | None:
         """Return an exact stored level answer before routing can reinterpret it."""

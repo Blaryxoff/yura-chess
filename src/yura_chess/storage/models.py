@@ -140,7 +140,7 @@ class BoardImageCacheRow(Base):
 
 
 class PlayerPreferencesRow(Base):
-    """One durable presentation-preference row per owner.
+    """One durable preference row per owner.
 
     The owner key is the primary key, so a second row for the same owner is
     impossible. The allowed values and the defaults repeat
@@ -172,6 +172,7 @@ class PlayerPreferencesRow(Base):
         server_default="game",
     )
     sounds_enabled: Mapped[bool] = mapped_column(Boolean, server_default="1")
+    engine_skill_level: Mapped[int | None] = mapped_column(SmallInteger)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 

@@ -2890,6 +2890,10 @@ async def test_rematch_can_swap_the_colour_and_raise_the_level_within_the_cap(
         state = GameRepository(session).load(reply.turn.game_id, OWNER)
     assert state.engine.skill_level == MAX_SKILL_LEVEL
 
+    asked = await conversation.handle(OWNER, "новая игра", context(5), reply.state)
+    next_game = await conversation.handle(OWNER, "да", context(6), asked.state)
+    assert f"уровень {MAX_SKILL_LEVEL}." in next_game.speech.text
+
 
 async def test_rematch_in_a_new_session_still_inherits_the_level(
     session_factory: sessionmaker[Session],
@@ -3588,22 +3592,22 @@ async def test_a_new_player_starts_at_the_gentler_level_and_hears_it_when_asking
     assert started.speech.text.startswith("Новая партия. Вы играете белыми, уровень 5.")
 
 
-async def test_an_empty_earlier_game_does_not_make_a_player_experienced(
+async def test_an_existing_player_inherits_the_latest_game_level_even_without_moves(
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
 ) -> None:
     with session_scope(session_factory) as session:
         repository = GameRepository(session)
-        empty = repository.create_game(OWNER, PlayerColor.WHITE, EngineSettings(skill_level=15))
+        empty = repository.create_game(OWNER, PlayerColor.WHITE, EngineSettings(skill_level=3))
         repository.append_moves(empty.id, OWNER, empty.revision, (), status=GameStatus.RESIGNED)
     conversation = subject(session_factory, _levels(offline_settings))
 
     started = await conversation.handle(OWNER, "новая игра черными", context(1))
 
-    assert started.speech.text.startswith("Новая партия. Вы играете черными, уровень 5.")
+    assert started.speech.text.startswith("Новая партия. Вы играете черными, уровень 3.")
 
 
-async def test_a_player_who_has_moved_before_keeps_the_configured_level(
+async def test_a_player_keeps_their_initial_level_after_playing_a_move(
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
 ) -> None:
@@ -3615,18 +3619,22 @@ async def test_a_player_who_has_moved_before_keeps_the_configured_level(
     second = await conversation.handle(OWNER, "да", context(4), asked.state)
 
     assert first.speech.text.startswith("Новая партия. Вы играете белыми, уровень 5.")
-    assert second.speech.text.startswith("Новая партия. Вы играете белыми, уровень 15.")
+    assert second.speech.text.startswith("Новая партия. Вы играете белыми, уровень 5.")
 
 
-async def test_a_named_level_outranks_the_new_player_default(
+async def test_a_named_level_is_remembered_where_the_player_has_made_no_moves(
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
 ) -> None:
     conversation = subject(session_factory, _levels(offline_settings))
 
-    started = await conversation.handle(OWNER, "новая игра уровень семь", context(1))
+    started = await conversation.handle(OWNER, "новая игра уровень ноль", context(1))
+    restarted = subject(session_factory, _levels(offline_settings))
+    asked = await restarted.handle(OWNER, "новая игра", context(2, new=True), started.state)
+    next_game = await restarted.handle(OWNER, "да", context(3), asked.state)
 
-    assert started.speech.text.startswith("Новая партия. Вы играете белыми, уровень 7.")
+    assert started.speech.text.startswith("Новая партия. Вы играете белыми, уровень 0.")
+    assert next_game.speech.text.startswith("Новая партия. Вы играете белыми, уровень 0.")
 
 
 @pytest.mark.parametrize("utterance", ["давай", "ваш ход", "шах"])

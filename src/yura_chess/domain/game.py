@@ -41,6 +41,8 @@ class GameMode(StrEnum):
     TRAINING = "training"
 
 
+MAX_SKILL_LEVEL = 20
+
 # Four escalating hints per position; 0 means nothing has been asked for yet.
 MAX_HINT_STAGE = 4
 

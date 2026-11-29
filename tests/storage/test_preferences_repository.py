@@ -78,6 +78,7 @@ def test_schema_holds_only_owner_scoped_preferences() -> None:
         "board_orientation",
         "default_mode",
         "sounds_enabled",
+        "engine_skill_level",
         "created_at",
         "updated_at",
     }

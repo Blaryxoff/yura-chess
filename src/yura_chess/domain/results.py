@@ -119,6 +119,7 @@ class TurnResult:
     # True when `player_move` was owed by an earlier request rather than named by
     # this one: the answer settles the engine's reply and never says the move again.
     settles_owed_reply: bool = False
+    engine_skill_level: int | None = None
 
     @classmethod
     def from_state(
@@ -145,6 +146,7 @@ class TurnResult:
             outcome=outcome,
             detail=detail,
             settles_owed_reply=settles_owed_reply,
+            engine_skill_level=state.engine.skill_level,
         )
 
     def to_payload(self) -> str:
@@ -160,6 +162,7 @@ class TurnResult:
             "engine_move": self.engine_move,
             "detail": self.detail,
             "settles_owed_reply": self.settles_owed_reply,
+            "engine_skill_level": self.engine_skill_level,
             "outcome": (
                 {"end": self.outcome.end.value, "winner": self.outcome.winner.value if self.outcome.winner else None}
                 if self.outcome
@@ -193,5 +196,6 @@ class TurnResult:
             ),
             detail=body["detail"],
             settles_owed_reply=bool(body.get("settles_owed_reply", False)),
+            engine_skill_level=body.get("engine_skill_level"),
             replayed=True,
         )

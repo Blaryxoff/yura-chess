@@ -14,6 +14,7 @@ from enum import StrEnum
 
 import chess
 
+from yura_chess.domain.game import MAX_SKILL_LEVEL
 from yura_chess.domain.preferences import (
     BoardOrientation,
     DetailLevel,
@@ -522,7 +523,7 @@ _END_GAME_REQUEST = (
 )
 _END_GAME_STEM = r"(?:зак[оа]нч|заверш|прекра[тщ])"
 
-MAX_LEVEL = 20
+MAX_LEVEL = MAX_SKILL_LEVEL
 
 # Cardinal and ordinal stems of one number, longest first: «пят» must not answer for «пятнадцатый».
 _LEVEL_NUMBER_STEMS_LONGEST_FIRST: tuple[tuple[str, int], ...] = (

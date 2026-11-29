@@ -173,8 +173,8 @@ class GameRepository:
     def find_latest(self, owner_key: str) -> GameState | None:
         """Return the most recently played game of any status.
 
-        A rematch inherits colour and level from the game it answers, which is
-        finished by then and therefore invisible to `find_latest_active`.
+        A rematch takes its colour from the game it answers, which may already
+        be finished and therefore invisible to `find_latest_active`.
         """
         statement = (
             select(GameRow)
@@ -206,14 +206,19 @@ class GameRepository:
         row = self._session.scalars(statement).one_or_none()
         return _to_state(row) if row is not None else None
 
-    def has_player_move(self, owner_key: str) -> bool:
+    def latest_engine_skill_level(self, owner_key: str) -> int | None:
         statement = (
-            select(GameMoveRow.game_id)
-            .join(GameRow, GameRow.id == GameMoveRow.game_id)
-            .where(GameRow.owner_key == owner_key, GameMoveRow.actor == MoveActor.PLAYER.value)
+            select(GameRow.engine_skill_level)
+            .where(GameRow.owner_key == owner_key)
+            .order_by(
+                GameRow.created_at.desc(),
+                (GameRow.status != GameStatus.ACTIVE.value),
+                GameRow.updated_at.desc(),
+                GameRow.id.desc(),
+            )
             .limit(1)
         )
-        return self._session.scalar(statement) is not None
+        return self._session.scalar(statement)
 
     def find_played_out(self, owner_key: str) -> list[GameState]:
         statement = select(GameRow).where(GameRow.owner_key == owner_key, GameRow.status == GameStatus.FINISHED.value)

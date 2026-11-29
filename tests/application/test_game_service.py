@@ -637,15 +637,19 @@ async def test_a_level_change_waits_for_the_engine_opening_it_would_abandon(
     assert load(session_factory, started.game_id).engine.skill_level == before.engine.skill_level
 
 
-async def test_a_level_change_is_refused_once_the_game_is_over(session_factory: sessionmaker[Session]) -> None:
+async def test_a_level_change_after_the_game_is_over_applies_to_the_next_game(
+    session_factory: sessionmaker[Session],
+) -> None:
     subject = service(session_factory, FakeEngine())
     game_id = (await subject.start_game(OWNER, request("m1"))).game_id
     await subject.resign(OWNER, game_id, request("m2"))
 
     change = subject.set_level(OWNER, game_id, 12, request("m3"))
 
-    assert change.status is LevelChangeStatus.GAME_OVER
+    assert change.status is LevelChangeStatus.NEXT_GAME
     assert load(session_factory, game_id).engine.skill_level != 12
+    next_game = await subject.start_game(OWNER, request("m4"))
+    assert load(session_factory, next_game.game_id).engine.skill_level == 12
 
 
 async def test_a_redelivered_level_change_returns_the_first_answer(
@@ -654,12 +658,15 @@ async def test_a_redelivered_level_change_returns_the_first_answer(
     subject = service(session_factory, FakeEngine())
     game_id = (await subject.start_game(OWNER, request("m1"))).game_id
     first = subject.set_level(OWNER, game_id, 12, request("m2"))
+    latest = subject.set_level(OWNER, game_id, 9, request("m3"))
 
     again = subject.set_level(OWNER, game_id, 12, request("m2"))
 
     assert again == first
     assert subject.replayed_level_change(OWNER, request("m2")) == first
-    assert load(session_factory, game_id).revision == first.revision
+    assert load(session_factory, game_id).revision == latest.revision
+    next_game = await subject.start_game(OWNER, request("m4"))
+    assert load(session_factory, next_game.game_id).engine.skill_level == 9
 
 
 async def test_a_level_change_belongs_to_the_owner_who_made_it(session_factory: sessionmaker[Session]) -> None:

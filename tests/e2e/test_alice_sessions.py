@@ -193,6 +193,33 @@ async def test_a_restarted_session_resumes_the_same_game(
     assert games_count(database_engine) == 1
 
 
+async def test_voice_difficulty_is_remembered_across_sessions_for_the_same_player(
+    session_factory: sessionmaker[Session],
+) -> None:
+    async with build_client(session_factory) as client:
+        first = AliceSession(client, "e2e-level-first", user_id=USER_A)
+        initial = await first.say("новая игра уровень семь", new=True)
+        await first.say("сдаюсь")
+        await first.say("да")
+        changed = await first.say("уровень ноль")
+        await first.say("говори кратко")
+        same_session = await first.say("какой уровень")
+
+        returning = AliceSession(client, "e2e-level-returning", user_id=USER_A)
+        reported = await returning.say("какой уровень", new=True)
+        next_game = await returning.say("новая игра черными")
+
+        other = AliceSession(client, "e2e-level-other", user_id=USER_B)
+        other_game = await other.say("новая игра", new=True)
+
+    assert changed["response"]["text"] == "Уровень 0 сохранен для следующих партий."
+    assert same_session["response"]["text"].startswith("Уровень сложности по умолчанию — 0 из 20.")
+    assert reported["response"]["text"].startswith("Уровень сложности по умолчанию — 0 из 20.")
+    assert "Вы играете черными, уровень 0." in next_game["response"]["text"]
+    assert next_game["user_state_update"]["game_id"] != initial["user_state_update"]["game_id"]
+    assert "уровень 0." not in other_game["response"]["text"]
+
+
 async def test_every_mutation_request_is_safe_to_redeliver(
     session_factory: sessionmaker[Session],
     database_engine: Engine,

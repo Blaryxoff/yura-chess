@@ -17,6 +17,7 @@ from yura_chess.application.game_service import RequestContext
 from yura_chess.application.review_service import PLIES_PER_REQUEST, ReviewService
 from yura_chess.domain.analysis import MoveCandidate, PositionAnalysis, Score
 from yura_chess.domain.game import EngineSettings, GameMode, GameState, GameStatus, PlayerColor
+from yura_chess.domain.preferences import PlayerPreferences
 from yura_chess.domain.review import ReviewSection
 from yura_chess.engine.stockfish import EngineSearchTimeoutError, EngineUnavailableError
 from yura_chess.presentation import pgn
@@ -24,6 +25,7 @@ from yura_chess.settings import Settings
 from yura_chess.storage.analysis_repository import AnalysisRepository
 from yura_chess.storage.database import session_scope
 from yura_chess.storage.game_repository import GameRepository
+from yura_chess.storage.preferences_repository import PreferencesRepository
 from yura_chess.storage.review_repository import ReviewRepository
 
 pytestmark = pytest.mark.anyio
@@ -424,17 +426,21 @@ async def test_the_training_branch_is_a_new_game_and_leaves_the_finished_one_alo
     engine = FakeEngine(scores={"d2d4": 200})
     service = ReviewService(session_factory, engine, offline_settings)
     game = finished_game(session_factory)
+    with session_scope(session_factory) as session:
+        PreferencesRepository(session).save(PlayerPreferences(owner_key=OWNER, engine_skill_level=17))
 
     branch_id, speech = await service.start_branch(OWNER, game)
 
     assert branch_id is not None and branch_id != game.id
     branch = load(session_factory, branch_id)
     assert branch.mode is GameMode.TRAINING
+    assert branch.engine.skill_level == 17
     assert branch.status is GameStatus.ACTIVE
     assert branch.is_player_to_move
     assert "тренера" in speech.text
     after = load(session_factory, game.id)
     assert (after.moves, after.revision, after.status) == (game.moves, game.revision, game.status)
+    assert after.engine == game.engine
 
 
 async def test_a_game_that_started_mid_way_keeps_its_own_move_numbers(
