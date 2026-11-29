@@ -147,6 +147,11 @@ sudo install -m 0644 deploy/nginx/yurachess.ru.conf /etc/nginx/sites-available/y
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
+Apply the vhost update before deploying an application release that adds public routes. For website analytics,
+enable the new vhost and deploy the matching application image before collecting a comparison window. The
+[measurement guide](../docs/seo/measurement.md#учёт-посещений-сайта-и-переходов-к-алисе) documents the report and
+browser opt-out.
+
 Verify the whole crawlable surface afterwards:
 
 ```bash

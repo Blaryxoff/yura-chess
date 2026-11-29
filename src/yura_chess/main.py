@@ -17,6 +17,8 @@ from starlette.concurrency import run_in_threadpool
 
 from yura_chess import __version__
 from yura_chess.adapters.alice.webhook import build_router as build_alice_router
+from yura_chess.adapters.site_analytics import page_campaign, set_page_campaign
+from yura_chess.adapters.site_analytics import router as site_analytics_router
 from yura_chess.adapters.yandex_images import BoardImageService
 from yura_chess.engine.stockfish import StockfishPool
 from yura_chess.presentation.dashboard import (
@@ -161,6 +163,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings or get_settings()
+    app.include_router(site_analytics_router)
 
     # Keyed on what the query reads, not on what a page renders from it: the metric
     # only picks a column out of a snapshot the period alone determines. Bounded by
@@ -202,34 +205,37 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             snapshots[key] = (monotonic(), snapshot)
             return snapshot
 
-    def dashboard_page(html: str, *, degraded: bool) -> HTMLResponse:
-        if degraded:
-            return HTMLResponse(html, headers={"Cache-Control": "no-store"})
-        return HTMLResponse(
+    def dashboard_page(request: Request, html: str, *, degraded: bool) -> HTMLResponse:
+        response = HTMLResponse(
             html,
-            headers={"Cache-Control": "public, max-age=60, stale-while-revalidate=300"},
+            headers={"Cache-Control": "no-store" if degraded else "public, max-age=60, stale-while-revalidate=300"},
         )
+        set_page_campaign(response, page_campaign(request))
+        return response
 
     @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
-    async def landing_page() -> HTMLResponse:
+    async def landing_page(request: Request) -> HTMLResponse:
         snapshot = await dashboard_snapshot("real", "all")
         summary = render_summary_unavailable() if snapshot is None else render_summary(snapshot)
-        return dashboard_page(render_landing_page(summary), degraded=snapshot is None)
+        return dashboard_page(request, render_landing_page(summary), degraded=snapshot is None)
 
     @app.api_route(STATISTICS_PATH, methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
     async def statistics_page(
+        request: Request,
         period: Literal["month", "year", "all"] = "month",
         metric: ChartMetric = "engaged_games",
     ) -> Response:
         if period == "year":
-            return RedirectResponse(f"{STATISTICS_PATH}?period=all&metric={metric}#statistics", status_code=302)
+            response = RedirectResponse(f"{STATISTICS_PATH}?period=all&metric={metric}#statistics", status_code=302)
+            set_page_campaign(response, page_campaign(request))
+            return response
         snapshot = await dashboard_snapshot("real", period)
         dashboard = (
             render_dashboard_unavailable()
             if snapshot is None
             else render_dashboard(snapshot, metric, show_heading=False)
         )
-        return dashboard_page(render_statistics_page(dashboard), degraded=snapshot is None)
+        return dashboard_page(request, render_statistics_page(dashboard), degraded=snapshot is None)
 
     def _static_page(path: str, html: str) -> None:
         """Serve one crawlable page.
@@ -243,9 +249,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         @app.api_route(path, methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
         async def page(request: Request) -> Response:
-            if request.headers.get("if-none-match") == etag:
+            campaign = page_campaign(request)
+            if campaign is None and request.headers.get("if-none-match") == etag:
                 return Response(status_code=304, headers=headers)
-            return HTMLResponse(html, headers=headers)
+            response = HTMLResponse(html, headers=headers)
+            set_page_campaign(response, campaign)
+            return response
 
     _static_page(HOW_TO_PLAY_PATH, HOW_TO_PLAY_PAGE_HTML)
     _static_page(COMMANDS_PATH, COMMANDS_PAGE_HTML)

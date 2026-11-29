@@ -24,6 +24,8 @@ ROBOTS_PATH = "/robots.txt"
 SITEMAP_PATH = "/sitemap.xml"
 PUBLIC_SITE_URL = "https://yurachess.ru/"
 ALICE_SKILL_URL = "https://alice.yandex.ru/skill/1778b5e3-d1d2-487e-bcb2-cb335c1e0e5d/"
+ALICE_LAUNCH_PATH = "/go/alice"
+ANALYTICS_PREFERENCE_PATH = "/analytics/preference"
 YANDEX_DIALOG_URL = "https://dialogs.yandex.ru/store/skills/9ec272d2-shahmaty-s-yuroj"
 YANDEX_REVIEW_URL = f"{YANDEX_DIALOG_URL}#ratings"
 LANDING_PATH = "/"
@@ -52,7 +54,7 @@ Allow: /
 Disallow: /alice/
 Disallow: /webhooks/
 Disallow: /health/
-Clean-param: source&period /
+Clean-param: source&utm_source&period /
 Sitemap: {PUBLIC_SITE_URL}sitemap.xml
 """
 
@@ -978,13 +980,13 @@ def _highlight_landing_faq_commands(answer: str) -> str:
     return answer
 
 
-def _launch_cta(label: str = "Ещё не играли? Скажите Алисе") -> str:
+def _launch_cta(page: str, label: str = "Ещё не играли? Скажите Алисе") -> str:
     return f"""      <div class="hero-actions">
         <div class="launch">
           <span class="launch-label">{label}</span>
           <span class="launch-command">«Запусти навык Шахматы с Юрой»</span>
         </div>
-        <a class="launch-action" href="{ALICE_SKILL_URL}" target="_blank" rel="noopener noreferrer">
+        <a class="launch-action" href="{ALICE_LAUNCH_PATH}?page={page}" target="_blank" rel="noopener noreferrer">
           Запустить в браузере
         </a>
       </div>
@@ -1006,7 +1008,7 @@ LANDING_BODY = f"""    <header>
         Играйте в шахматы голосом с Алисой против сильного движка Stockfish. Называйте ходы обычными
         словами, получайте понятные объяснения и продолжайте сохранённую партию позже. Экран не нужен.
       </p>
-{_launch_cta("Скажите Алисе")}
+{_launch_cta(LANDING_PATH, "Скажите Алисе")}
     </header>
 
     <section>
@@ -1142,6 +1144,7 @@ LANDING_BODY = f"""    <header>
         до 30 дней для улучшения качества распознавания.
       </p>
       <p>Навык не использует покупки, рекламу или привязку сторонних аккаунтов. Исходный код проекта доступен на <a href="https://github.com/Blaryxoff/yura-chess">GitHub</a>.</p>
+      <p><a href="{ANALYTICS_PREFERENCE_PATH}">Настроить статистику посещений сайта</a></p>
     </section>
 """
 
@@ -1303,7 +1306,7 @@ STATISTICS_PAGE_HTML = _document(
         Общая статистика «Шахмат с Юрой». В ней нет имён и открытых идентификаторов игроков.
       </p>
 """
-    + _launch_cta()
+    + _launch_cta(STATISTICS_PATH)
     + """    </header>
 
     {{ dashboard }}
@@ -1363,7 +1366,7 @@ HOW_TO_PLAY_PAGE_HTML = _document(
         Пять шагов от запуска навыка до первой партии против Stockfish. Ничего запоминать не нужно:
         навык понимает обычную шахматную речь и сам подсказывает, что сказать дальше.
       </p>
-{_launch_cta()}
+{_launch_cta(HOW_TO_PLAY_PATH)}
     </header>
 
     <section class="article">
@@ -1478,7 +1481,7 @@ COMMANDS_PAGE_HTML = _document(
         Дословно запоминать команды не нужно — навык понимает разные формулировки. Здесь собраны примеры того,
         о чём можно попросить. Эти же разделы Алиса прочитает по запросу <code>«все команды»</code>.
       </p>
-{_launch_cta()}
+{_launch_cta(COMMANDS_PATH)}
     </header>
 
     <section class="article">
@@ -1667,7 +1670,7 @@ ACCESSIBILITY_PAGE_HTML = _document(
         «Шахматы с Юрой» создавались в первую очередь для незрячих и слабовидящих игроков.
         Экран не нужен ни для одного действия: вся партия ведётся голосом.
       </p>
-{_launch_cta()}
+{_launch_cta(ACCESSIBILITY_PATH)}
     </header>
 
     <section class="article">
@@ -1754,7 +1757,7 @@ COACH_PAGE_HTML = _document(
         В обычном режиме навык не подсказывает. Если нужна помощь, тренера можно включить одной фразой,
         получить объяснение позиции обычными словами, а затем снова выключить.
       </p>
-{_launch_cta()}
+{_launch_cta(COACH_PATH)}
     </header>
 
     <section class="article">
@@ -1858,7 +1861,7 @@ PUZZLES_PAGE_HTML = _document(
         Задача читается вслух — позицию нужно удержать в голове и найти решение на слух.
         Такие задачи помогают тренировать расчёт вариантов и умение удерживать позицию в голове.
       </p>
-{_launch_cta()}
+{_launch_cta(PUZZLES_PATH)}
     </header>
 
     <section class="article">
@@ -1930,7 +1933,7 @@ BLINDFOLD_PAGE_HTML = _document(
         Для тренировки вслепую обычно нужен тот, кто будет вести доску и называть ходы.
         Здесь эту роль берёт на себя Алиса, а подсказки появляются только по просьбе игрока.
       </p>
-{_launch_cta()}
+{_launch_cta(BLINDFOLD_PATH)}
     </header>
 
     <section class="article">
@@ -2028,3 +2031,32 @@ def render_landing_page(statistics_summary: str) -> str:
 
 def render_statistics_page(dashboard: str) -> str:
     return STATISTICS_PAGE_HTML.replace("{{ dashboard }}", dashboard)
+
+
+def render_analytics_preference(excluded: bool) -> str:
+    status = (
+        "Посещения этого браузера исключены из статистики сайта."
+        if excluded
+        else "Посещения этого браузера учитываются в статистике сайта."
+    )
+    action = "false" if excluded else "true"
+    label = "Учитывать посещения" if excluded else "Исключить посещения"
+    return f"""<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Статистика сайта — Шахматы с Юрой</title>
+</head>
+<body>
+  <main>
+    <h1>Статистика сайта</h1>
+    <p>{status}</p>
+    <p>Сайт считает просмотры страниц и переходы к Алисе. Метка внешней площадки хранится в браузере 7 дней.</p>
+    <form method="post" action="{ANALYTICS_PREFERENCE_PATH}?exclude={action}">
+      <button type="submit">{label}</button>
+    </form>
+    <p><a href="/">На главную</a></p>
+  </main>
+</body>
+</html>"""

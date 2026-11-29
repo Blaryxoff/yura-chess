@@ -19,6 +19,7 @@ from yura_chess.presentation.website import (
     _COMMANDS_TITLE,
     ACCESSIBILITY_PAGE_HTML,
     ACCESSIBILITY_PATH,
+    ALICE_LAUNCH_PATH,
     ALICE_SKILL_URL,
     BLINDFOLD_PAGE_HTML,
     BLINDFOLD_PATH,
@@ -186,7 +187,7 @@ def test_public_landing_page_describes_the_skill_for_everyone(
     assert 'class="command-list"' in response.text
     assert response.text.index('class="site-top"') < response.text.index("<header>")
     assert response.text.count('aria-label="Разделы сайта"') == 1
-    assert f'class="launch-action" href="{ALICE_SKILL_URL}"' in response.text
+    assert f'class="launch-action" href="{ALICE_LAUNCH_PATH}?page=/"' in response.text
     assert "Запустить в браузере" in response.text
     assert 'class="launch-label">Скажите Алисе</span>' in response.text
     assert response.text.index("«Запусти навык Шахматы с Юрой»") < response.text.index('class="launch-action"')
@@ -472,7 +473,7 @@ def test_search_engine_discovery_files_are_public_and_cacheable(offline_settings
     assert robots.status_code == sitemap.status_code == 200
     assert robots.text == ROBOTS_TEXT
     assert "text/plain" in robots.headers["content-type"]
-    assert "Clean-param: source&period /" in robots.text
+    assert "Clean-param: source&utm_source&period /" in robots.text
     assert sitemap.text == SITEMAP_XML
     assert "application/xml" in sitemap.headers["content-type"]
     assert "https://yurachess.ru/" in sitemap.text
@@ -614,7 +615,7 @@ def test_secondary_pages_are_crawlable_and_self_describing(
     assert response.text.count('aria-label="Разделы сайта"') == 1
     assert response.text.count('class="footer-brand"') == 1
     assert response.text.count('class="footer-nav"') == 1
-    assert response.text.count(f'class="launch-action" href="{ALICE_SKILL_URL}"') == 1
+    assert response.text.count(f'class="launch-action" href="{ALICE_LAUNCH_PATH}?page={path}"') == 1
     assert response.text.count('class="launch-command">«Запусти навык Шахматы с Юрой»') == 1
     assert "Запустить в браузере" in response.text
     # The trail belongs in the search result, not above the hero.
