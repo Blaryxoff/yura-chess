@@ -336,6 +336,7 @@ class UsageRequestRow(Base):
         Index("ix_usage_requests_created_owner", "created_at", "owner_key"),
         Index("ix_usage_requests_session_created", "session_key", "created_at"),
         Index("ix_usage_requests_owner_created", "owner_key", "created_at"),
+        Index("ix_usage_requests_player_move_at", "player_move_at", "owner_key", "session_key"),
         {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_unicode_ci"},
     )
 
@@ -347,6 +348,7 @@ class UsageRequestRow(Base):
     resolution_status: Mapped[str | None] = mapped_column(String(16))
     routing_outcome: Mapped[str | None] = mapped_column(String(24))
     review_prompt_kind: Mapped[str | None] = mapped_column(String(16))
+    player_move_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime)
 
 

@@ -18,6 +18,8 @@ from yura_chess.storage.game_repository import (
     GameRepository,
     ReplayFingerprintConflictError,
 )
+from yura_chess.storage.models import UsageRequestRow
+from yura_chess.storage.usage_repository import request_key
 
 pytestmark = pytest.mark.anyio
 
@@ -138,6 +140,42 @@ async def test_player_move_gets_an_engine_reply(session_factory: sessionmaker[Se
     state = load(session_factory, game_id)
     assert state.moves == ("e2e4", "e7e5")
     assert state.pending_engine_turn is None
+
+
+async def test_only_accepted_player_moves_mark_the_original_sessions(
+    session_factory: sessionmaker[Session],
+) -> None:
+    unavailable = service(session_factory, FakeEngine(error=EngineUnavailableError("busy")))
+    game_id = (await unavailable.start_game(OWNER, request("open", "first"))).game_id
+    first = await unavailable.play_move(OWNER, game_id, "e2e4", request("move", "first"))
+    first_move_at = load(session_factory, game_id).last_player_move_at
+    assert first.status is TurnStatus.ENGINE_UNAVAILABLE
+
+    available = service(session_factory, FakeEngine(("e7e5", "b8c6")))
+    settlement = await available.play_move(OWNER, game_id, "d2d4", request("settle", "return"))
+    assert settlement.settles_owed_reply
+    rejected = await available.play_move(OWNER, game_id, "e4e6", request("illegal", "return"))
+    assert rejected.status is TurnStatus.ILLEGAL_MOVE
+    accepted = await available.play_move(OWNER, game_id, "g1f3", request("move", "return"))
+    assert accepted.status is TurnStatus.OK
+    return_move_at = load(session_factory, game_id).last_player_move_at
+    assert (await available.play_move(OWNER, game_id, "g1f3", request("move", "return"))).replayed
+    await available.undo_turn(OWNER, game_id, request("undo", "return"))
+    assert load(session_factory, game_id).moves == ("e2e4", "e7e5")
+
+    with session_scope(session_factory) as session:
+        expected = {
+            ("first", "open"): None,
+            ("first", "move"): first_move_at,
+            ("return", "settle"): None,
+            ("return", "illegal"): None,
+            ("return", "move"): return_move_at,
+            ("return", "undo"): None,
+        }
+        assert first_move_at is not None and return_move_at is not None
+        for (session_id, message_id), move_at in expected.items():
+            event = session.get(UsageRequestRow, request_key(SKILL, session_id, message_id))
+            assert event is not None and event.player_move_at == move_at
 
 
 async def test_illegal_move_leaves_the_history_untouched(session_factory: sessionmaker[Session]) -> None:

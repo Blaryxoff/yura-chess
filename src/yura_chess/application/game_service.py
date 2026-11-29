@@ -399,23 +399,27 @@ class GameService:
 
                 board.push(chess.Move.from_uci(move_uci))
                 outcome = automatic_outcome(board)
+                player_move = move_uci
                 if outcome is not None:
                     # The player ended the game: there is no engine reply to owe.
                     state = repository.append_moves(
                         game_id, owner_key, state.revision, (move_uci,), status=GameStatus.FINISHED
                     )
+                else:
+                    token = str(uuid.uuid4())
+                    state = repository.begin_engine_turn(game_id, owner_key, state.revision, move_uci, token)
+                observed = len(state.moves) - 1
+                assert state.last_player_move_at is not None
+                UsageRepository(session).mark_player_move(
+                    usage_request_key(request.skill_id, request.session_id, request.message_id),
+                    owner_key,
+                    state.last_player_move_at,
+                )
+                if outcome is not None:
                     result = TurnResult.from_state(
                         state, TurnStatus.GAME_OVER, board=board, player_move=move_uci, outcome=outcome
                     )
                     terminal_result = self._finalize(repository, replay, result)
-                    player_move = move_uci
-                    observed = len(state.moves) - 1
-
-                if terminal_result is None:
-                    token = str(uuid.uuid4())
-                    player_move = move_uci
-                    state = repository.begin_engine_turn(game_id, owner_key, state.revision, move_uci, token)
-                    observed = len(state.moves) - 1
         if terminal_result is not None:
             if player_move is not None and observed is not None:
                 self._schedule_observe(owner_key, state, observed, player_move)

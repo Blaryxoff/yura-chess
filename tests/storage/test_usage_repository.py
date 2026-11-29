@@ -19,7 +19,7 @@ from yura_chess.storage.models import (
     UsageUserRow,
 )
 from yura_chess.storage.puzzle_repository import PuzzleRepository
-from yura_chess.storage.usage_repository import DailyUsage, UsageRepository
+from yura_chess.storage.usage_repository import DailyUsage, UsageRepository, request_key
 
 REAL_OWNER = "a" * 64
 TEST_OWNER = "b" * 64
@@ -60,6 +60,7 @@ def test_usage_schema_cannot_store_raw_identifiers_or_conversation_data() -> Non
         "resolution_status",
         "routing_outcome",
         "review_prompt_kind",
+        "player_move_at",
         "created_at",
     }
 
@@ -372,7 +373,7 @@ def test_opened_puzzle_counts_without_a_move_and_reopening_does_not_add_one(sess
     assert sum(day.puzzle_plays for day in month.daily) == 1
 
 
-def test_new_and_returning_users_split_the_active_ones(session: Session) -> None:
+def test_activity_in_more_than_one_session_does_not_count_without_accepted_moves(session: Session) -> None:
     newcomer = "c" * 64
     first = datetime(2026, 7, 21, 12, 0, 0)
     second = datetime(2026, 7, 22, 12, 0, 0)
@@ -391,11 +392,62 @@ def test_new_and_returning_users_split_the_active_ones(session: Session) -> None
     assert (days[date(2026, 7, 21)].users, days[date(2026, 7, 21)].new_users) == (1, 1)
     assert days[date(2026, 7, 21)].returning_users == 0
     assert (days[date(2026, 7, 22)].users, days[date(2026, 7, 22)].new_users) == (2, 1)
-    assert days[date(2026, 7, 22)].returning_users == 1
-    # A month bucket asks the same question of the month: both owners arrive in July,
-    # so a day-chart return does not count as one here.
+    assert days[date(2026, 7, 22)].returning_users == 0
     assert (july.day, july.users, july.new_users, july.returning_users) == (date(2026, 7, 1), 2, 2, 0)
     assert sum(point.new_users for point in all_time.daily) == all_time.totals.users
+
+
+def test_returned_players_are_counted_once_across_sessions_and_report_periods(session: Session) -> None:
+    usage = UsageRepository(session)
+    legacy_player = "c" * 64
+    same_day_player = "d" * 64
+    past_return = "e" * 64
+    old = datetime(2025, 6, 1, 8)
+    yesterday = datetime(2026, 7, 23, 20)
+    today = datetime(2026, 7, 23, 21)
+    now = today + timedelta(hours=2)
+
+    def accepted(owner: str, delivery: str, message: str, when: datetime) -> None:
+        source = "test" if owner == TEST_OWNER else "real"
+        usage.record_request(owner, "skill", delivery, message, source, when)
+        move = session.get(UsageRequestRow, request_key("skill", delivery, message))
+        assert move is not None
+        move.player_move_at = when
+
+    accepted(REAL_OWNER, "first", "1", old)
+    accepted(REAL_OWNER, "first", "2", old + timedelta(days=1))
+    accepted(same_day_player, "same-day-first", "1", yesterday)
+    accepted(same_day_player, "same-day-second", "1", yesterday + timedelta(minutes=1))
+    accepted(past_return, "past-first", "1", old)
+    accepted(past_return, "past-second", "1", old + timedelta(days=1))
+    accepted(TEST_OWNER, "test-first", "1", old)
+    accepted(TEST_OWNER, "test-second", "1", old + timedelta(days=1))
+
+    record_action(usage, legacy_player, "legacy-launch", "1", old)
+    games = GameRepository(session)
+    for owner in (legacy_player, REAL_OWNER):
+        game = games.create_game(owner, PlayerColor.WHITE)
+        games.append_moves(game.id, owner, game.revision, ("e2e4",))
+        session.scalars(select(GameMoveRow).where(GameMoveRow.game_id == game.id)).one().created_at = old
+    session.commit()
+
+    assert usage.cached_dashboard("real", now, period="all").daily[-1].returning_users == 2
+    session.commit()
+
+    accepted(REAL_OWNER, "second", "1", today)
+    accepted(REAL_OWNER, "second", "2", today + timedelta(minutes=1))
+    accepted(REAL_OWNER, "third", "1", today + timedelta(minutes=2))
+    session.commit()
+
+    month = usage.cached_dashboard("real", now, period="month")
+    all_time = usage.cached_dashboard("real", now, period="all")
+    assert month == usage.dashboard("real", now, period="month")
+    assert all_time == usage.dashboard("real", now, period="all")
+    assert [point.returning_users for point in month.daily[-3:]] == [1, 2, 3]
+    assert all_time.daily[0].returning_users == 1
+    assert all_time.daily[-1].returning_users == 3
+    quiet_day = usage.cached_dashboard("real", now + timedelta(days=1), period="month").daily[-1]
+    assert quiet_day.returning_users == 3
 
 
 def test_dashboard_groups_utc_timestamps_by_moscow_day_and_month(session: Session) -> None:
