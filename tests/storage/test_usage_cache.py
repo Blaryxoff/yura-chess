@@ -261,7 +261,7 @@ def test_schema_version_mismatch_rebuilds_the_cached_snapshot(session: Session) 
 
     cached = session.get(UsageDashboardCacheRow, ("real", "all"))
     assert cached is not None
-    cached.schema_version = 1
+    cached.schema_version = 2
     cached.totals = {"actions": 999}
     session.commit()
 
@@ -271,4 +271,4 @@ def test_schema_version_mismatch_rebuilds_the_cached_snapshot(session: Session) 
     assert refreshed == uncached
     rebuilt = session.get(UsageDashboardCacheRow, ("real", "all"))
     assert rebuilt is not None
-    assert rebuilt.schema_version == 2
+    assert rebuilt.schema_version == 3

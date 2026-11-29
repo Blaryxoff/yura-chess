@@ -397,7 +397,7 @@ def test_activity_in_more_than_one_session_does_not_count_without_accepted_moves
     assert sum(point.new_users for point in all_time.daily) == all_time.totals.users
 
 
-def test_returned_players_are_counted_once_across_sessions_and_report_periods(session: Session) -> None:
+def test_returned_players_are_counted_once_per_bucket_when_they_play_again(session: Session) -> None:
     usage = UsageRepository(session)
     legacy_player = "c" * 64
     same_day_player = "d" * 64
@@ -420,6 +420,7 @@ def test_returned_players_are_counted_once_across_sessions_and_report_periods(se
     accepted(same_day_player, "same-day-second", "1", yesterday + timedelta(minutes=1))
     accepted(past_return, "past-first", "1", old)
     accepted(past_return, "past-second", "1", old + timedelta(days=1))
+    accepted(past_return, "past-third", "1", yesterday)
     accepted(TEST_OWNER, "test-first", "1", old)
     accepted(TEST_OWNER, "test-second", "1", old + timedelta(days=1))
 
@@ -437,17 +438,19 @@ def test_returned_players_are_counted_once_across_sessions_and_report_periods(se
     accepted(REAL_OWNER, "second", "1", today)
     accepted(REAL_OWNER, "second", "2", today + timedelta(minutes=1))
     accepted(REAL_OWNER, "third", "1", today + timedelta(minutes=2))
+    accepted(past_return, "past-fourth", "1", today + timedelta(minutes=3))
+    accepted(same_day_player, "same-day-second", "2", today + timedelta(minutes=4))
     session.commit()
 
     month = usage.cached_dashboard("real", now, period="month")
     all_time = usage.cached_dashboard("real", now, period="all")
     assert month == usage.dashboard("real", now, period="month")
     assert all_time == usage.dashboard("real", now, period="all")
-    assert [point.returning_users for point in month.daily[-3:]] == [1, 2, 3]
+    assert [point.returning_users for point in month.daily[-3:]] == [0, 2, 2]
     assert all_time.daily[0].returning_users == 1
     assert all_time.daily[-1].returning_users == 3
     quiet_day = usage.cached_dashboard("real", now + timedelta(days=1), period="month").daily[-1]
-    assert quiet_day.returning_users == 3
+    assert quiet_day.returning_users == 0
 
 
 def test_dashboard_groups_utc_timestamps_by_moscow_day_and_month(session: Session) -> None:

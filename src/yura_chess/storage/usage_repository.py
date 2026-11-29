@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from typing import Literal
@@ -241,14 +240,12 @@ class UsageRepository:
             if period == "month"
             else self._monthly(source, reporting_day, limited=period == "year")
         )
-        first_returns = self._first_returns(source, _DAY_BUCKET if period == "month" else _MONTH_BUCKET)
-        previous_returns = sum(count for day, count in first_returns.items() if day < chart[0].day)
         return DashboardSnapshot(
             source=source,
             period=period,
             generated_at=generated_at,
             totals=self._totals(source, _period_cutoff(generated_at, period)),
-            daily=_cumulative_returns(chart, first_returns, previous_returns),
+            daily=chart,
         )
 
     def cached_dashboard(
@@ -264,38 +261,27 @@ class UsageRepository:
         end_month = reporting_day.replace(day=1)
         live_start = reporting_day if period == "month" else end_month
         chart_bucket = _DAY_BUCKET if period == "month" else _MONTH_BUCKET
-        first_returns = {
-            day: values["returning_users"] for day, values in buckets.items() if "returning_users" in values
-        }
-        for day, count in self._first_returns(source, chart_bucket, since=today).items():
-            first_returns[day] = first_returns.get(day, 0) + count
         buckets.update(self._buckets(source, chart_bucket, live_start))
         points: list[DailyUsage] = []
         if period == "month":
             days = (reporting_day - timedelta(days=29 - offset) for offset in range(30))
             points = [DailyUsage(day=day, **buckets.get(day, {})) for day in days]
         else:
-            month = (
-                _add_months(end_month, -11)
-                if period == "year"
-                else min(buckets.keys() | first_returns.keys(), default=end_month)
-            )
+            month = _add_months(end_month, -11) if period == "year" else min(buckets, default=end_month)
             while month <= end_month:
                 points.append(DailyUsage(day=month, **buckets.get(month, {})))
                 month = _add_months(month, 1)
-        daily = _cumulative_returns(points, first_returns, history.totals["returning_before_chart"])
-        return DashboardSnapshot(source, period, generated_at, totals, daily)
+        return DashboardSnapshot(source, period, generated_at, totals, tuple(points))
 
     def _history(self, source: DashboardSource, period: ChartPeriod, reporting_day: date) -> UsageDashboardCacheRow:
         cached = self._session.get(UsageDashboardCacheRow, (source, period), populate_existing=True)
-        if cached is not None and cached.reporting_day == reporting_day and cached.schema_version == 2:
+        if cached is not None and cached.reporting_day == reporting_day and cached.schema_version == 3:
             return cached
         cutoff = _period_cutoff(datetime.combine(reporting_day, time.min), period)
         today = _utc_start(reporting_day)
         chart_bucket = _DAY_BUCKET if period == "month" else _MONTH_BUCKET
         historical_totals = asdict(self._totals(source, cutoff, before=today))
         historical_totals["finished_games"] = 0
-        first_returns = self._first_returns(source, chart_bucket, before=today)
         month = reporting_day.replace(day=1)
         start = (
             reporting_day - timedelta(days=29)
@@ -306,15 +292,9 @@ class UsageRepository:
         )
         closed_before = _utc_start(reporting_day if period == "month" else month)
         buckets = self._buckets(source, chart_bucket, start, before=closed_before)
-        historical_totals["returning_before_chart"] = 0
-        for day, count in first_returns.items():
-            if start is not None and day < start:
-                historical_totals["returning_before_chart"] += count
-            else:
-                buckets.setdefault(day, {})["returning_users"] = count
         values = {
             "reporting_day": reporting_day,
-            "schema_version": 2,
+            "schema_version": 3,
             "totals": historical_totals,
             "buckets": {day.isoformat(): values for day, values in buckets.items()},
         }
@@ -324,12 +304,13 @@ class UsageRepository:
             self._session.expire(cached)
         return UsageDashboardCacheRow(source=source, period=period, **values)
 
-    def _first_returns(
-        self, source: DashboardSource, bucket: str, *, since: datetime | None = None, before: datetime | None = None
+    def _returning_players(
+        self, source: DashboardSource, bucket: str, since: datetime | None, before: datetime | None
     ) -> dict[date, int]:
         source_filter = "" if source == "all" else " AND u.traffic_source = :source"
+        upper_bound = " AND player_move_at < :before" if before is not None else ""
         active_owners = (
-            " AND r.owner_key IN (SELECT owner_key FROM usage_requests WHERE player_move_at >= :since)"
+            f" AND r.owner_key IN (SELECT owner_key FROM usage_requests WHERE player_move_at >= :since{upper_bound})"
             if since is not None
             else ""
         )
@@ -343,11 +324,12 @@ class UsageRepository:
                 WHERE r.player_move_at IS NOT NULL{request_bound}{source_filter}{active_owners}
                 GROUP BY r.owner_key, r.session_key
             ), ranked_sessions AS (
-                SELECT played_at, ROW_NUMBER() OVER (PARTITION BY owner_key ORDER BY played_at, session_key) AS position
+                SELECT owner_key, played_at,
+                       ROW_NUMBER() OVER (PARTITION BY owner_key ORDER BY played_at, session_key) AS position
                 FROM playing_sessions
             )
-            SELECT {report_date} AS event_day, COUNT(*) AS returned
-            FROM ranked_sessions WHERE position = 2{live_filter} GROUP BY event_day
+            SELECT {report_date} AS event_day, COUNT(DISTINCT owner_key) AS returned
+            FROM ranked_sessions WHERE position > 1{live_filter} GROUP BY event_day
         """)
         parameters = {"source": source, "since": since, "before": before}
         return {
@@ -546,6 +528,9 @@ class UsageRepository:
             "",
             "COUNT(*) puzzle_plays",
         )
+        since = _utc_start(start) if start is not None else None
+        for day, count in self._returning_players(source, bucket, since, before).items():
+            buckets.setdefault(day, {})["returning_users"] = count
         return buckets
 
     def _daily(self, source: DashboardSource, start: date, day_count: int) -> tuple[DailyUsage, ...]:
@@ -563,16 +548,6 @@ class UsageRepository:
             months.append(DailyUsage(day=month, **buckets.get(month, {})))
             month = _add_months(month, 1)
         return tuple(months)
-
-
-def _cumulative_returns(
-    points: Iterable[DailyUsage], first_returns: dict[date, int], previous_returns: int
-) -> tuple[DailyUsage, ...]:
-    chart = []
-    for point in points:
-        previous_returns += first_returns.get(point.day, 0)
-        chart.append(replace(point, returning_users=previous_returns))
-    return tuple(chart)
 
 
 def _key(*parts: str) -> str:
