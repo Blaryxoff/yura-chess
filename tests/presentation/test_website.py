@@ -32,10 +32,11 @@ def test_every_public_page_has_a_review_link_in_header_and_footer(html: str) -> 
 
 def test_review_guide_provides_the_steps_without_redirecting_readers_to_itself() -> None:
     html = website.REVIEWS_PAGE_HTML
+    hero = html.split("<header>", 1)[1].split("</header>", 1)[0]
     skill_section = html.split('<h2 id="skill-review-heading">', 1)[1].split('<h2 id="website-review-heading">', 1)[0]
 
     assert '<a href="/reviews" aria-current="page">Оставить отзыв</a>' in html
-    assert 'href="/reviews/dialogs?source=guide"' in html
+    assert '<a class="launch-action" href="/reviews/dialogs?source=guide">Оставить отзыв в Яндексе</a>' in hero
     assert "Яндекс ID" in skill_section
     assert "Оцените “Шахматы с Юрой”" in skill_section
     assert "звёзд" in skill_section
@@ -68,33 +69,28 @@ def test_review_guide_is_canonical_indexable_and_has_matching_structured_data() 
     assert page["url"] == canonical
 
 
-def test_landing_review_cta_tracks_clicks() -> None:
+def test_landing_review_cta_opens_yandex_dialogs() -> None:
     support = website.LANDING_PAGE_HTML.split('id="support"', 1)[1].split("</section>", 1)[0]
 
-    assert 'class="support-action" href="/reviews#review-form"' in support
-    assert 'href="/reviews/dialogs?source=landing"' in support
+    assert re.search(r'class="support-action"\s+href="/reviews/dialogs\?source=landing"', support)
+    assert "/reviews#review-form" not in support
 
 
-def test_reviews_page_offers_a_native_form_before_the_yandex_guides() -> None:
+def test_reviews_page_offers_a_native_form_after_the_yandex_guides() -> None:
     html = website.REVIEWS_PAGE_HTML
     form = html.split('id="review-form"', 1)[1].split("</form>", 1)[0]
 
     assert 'method="post" action="/reviews/submit#review-form"' in form
     assert '<h2 id="review-form-heading">Оценить навык</h2>' in form
+    assert "Публичный отзыв в Яндекс Диалогах помогает навыку стать заметнее" in form
+    assert "Если хотите поделиться отзывом без публикации, напишите мне через форму ниже." in form
     assert "Отзыв получит команда проекта. Пожалуйста, не указывайте личные данные." not in form
-    assert "<legend>Оценка</legend>" in form
+    assert 'name="rating"' not in form
     assert "<select" not in form
-    assert re.findall(r'type="radio" name="rating" value="([1-5])" required\s+aria-label="([^"]+)"', form) == [
-        ("1", "1 звезда"),
-        ("2", "2 звезды"),
-        ("3", "3 звезды"),
-        ("4", "4 звезды"),
-        ("5", "5 звёзд"),
-    ]
-    assert " checked" not in form
     assert '<label for="review-message">Отзыв</label>' in form
     assert 'name="message"' in form and 'maxlength="1000"' in form
-    assert html.index('id="review-form"') < html.index('id="skill-review-heading"')
+    assert html.index('id="skill-review-heading"') < html.index('id="website-review-heading"')
+    assert html.index('id="website-review-heading"') < html.index('id="review-form"') < html.index("<footer>")
 
 
 def test_story_page_links_family_archive_and_full_radio_recording() -> None:

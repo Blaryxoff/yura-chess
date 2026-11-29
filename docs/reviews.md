@@ -1,9 +1,9 @@
 # Review discovery and measurement
 
-The homepage, navigation and footer link to `/reviews`. Visitors can send the project team a rating from 1 to 5 and
-up to 1,000 characters of feedback without an account. The form stores the rating, text and submission time in MariaDB
-for the team to read. The page also explains how to publish a skill review in Yandex Dialogs or a website review in
-Yandex Browser.
+The main review buttons on the homepage and `/reviews` open the skill listing in Yandex Dialogs. Site navigation and
+the footer link to `/reviews`, which explains how to review the skill in Yandex Dialogs and the site in Yandex Browser.
+At the bottom of `/reviews`, visitors can send the project team up to 1,000 characters of private feedback without an
+account. MariaDB stores the text and submission time. Ratings from the earlier form are still available in the report.
 
 ## Read website submissions
 
@@ -14,7 +14,7 @@ submission, newest first. The default is 50 submissions.
 python -m yura_chess.feedback_report list-website
 ```
 
-The form requires Alembic revision `0025` and the updated [Nginx vhost](../deploy/nginx/yurachess.ru.conf).
+The form requires Alembic revision `0026` and the [Nginx vhost](../deploy/nginx/yurachess.ru.conf).
 
 ## Review prompts in Alice
 

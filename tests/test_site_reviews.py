@@ -12,7 +12,9 @@ from yura_chess.main import create_app
 from yura_chess.settings import Settings
 
 
+@pytest.mark.parametrize("rating", [None, 5], ids=["text-only", "previous-form"])
 def test_website_review_is_saved_and_read_by_the_operator(
+    rating: int | None,
     offline_settings: Settings,
     session_factory: sessionmaker[Session],
     database_engine: Engine,
@@ -23,10 +25,13 @@ def test_website_review_is_saved_and_read_by_the_operator(
     app.state.session_factory = session_factory
     client = TestClient(app)
     message = f"Удобно играть голосом ♟️\nСпасибо! 🐴 {uuid4()}"
+    data = {"message": f"  {message}  "}
+    if rating is not None:
+        data["rating"] = str(rating)
 
     response = client.post(
         "/reviews/submit",
-        data={"rating": "5", "message": f"  {message}  "},
+        data=data,
         headers={"Origin": "http://testserver", "Sec-Fetch-Site": "same-origin"},
         follow_redirects=False,
     )
@@ -45,22 +50,22 @@ def test_website_review_is_saved_and_read_by_the_operator(
     monkeypatch.setattr(feedback_report, "create_database_engine", lambda settings: database_engine)
     feedback_report.main(["list-website"])
     entries = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert [entry["rating"] for entry in entries if entry["message"] == message] == [5]
+    assert [entry["rating"] for entry in entries if entry["message"] == message] == [rating]
 
 
 @pytest.mark.parametrize(
     ("data", "headers", "status"),
     [
         ("rating=6&message=test", {}, 422),
-        ("rating=4&message=+++", {}, 422),
-        ("rating=4&message=" + "a" * 1001, {}, 422),
-        ("rating=4&message=%00", {}, 422),
-        ("rating=4&message=%FF", {}, 400),
+        ("message=+++", {}, 422),
+        ("message=" + "a" * 1001, {}, 422),
+        ("message=%00", {}, 422),
+        ("message=%FF", {}, 400),
         ("rating=4&rating=5&message=test", {}, 400),
-        ("rating=4&message=" + "a" * 16384, {}, 413),
-        ("rating=4&message=test", {"Origin": "https://example.org"}, 403),
-        ("rating=4&message=test", {"Sec-Fetch-Site": "cross-site"}, 403),
-        ('{"rating":"4","message":"test"}', {"Content-Type": "application/json"}, 415),
+        ("message=" + "a" * 16384, {}, 413),
+        ("message=test", {"Origin": "https://example.org"}, 403),
+        ("message=test", {"Sec-Fetch-Site": "cross-site"}, 403),
+        ('{"message":"test"}', {"Content-Type": "application/json"}, 415),
     ],
     ids=[
         "invalid-rating",
@@ -99,12 +104,12 @@ def test_review_storage_failure_preserves_the_escaped_draft(
     app = create_app(offline_settings)
     monkeypatch.setattr("yura_chess.adapters.site_reviews.session_scope", fail)
     app.state.session_factory = object()
-    response = TestClient(app).post("/reviews/submit", data={"rating": "5", "message": "</textarea><b>Отзыв</b>"})
+    response = TestClient(app).post("/reviews/submit", data={"message": "</textarea><b>Отзыв</b>"})
 
     assert response.status_code == 503
     assert response.headers["cache-control"] == "no-store"
     assert 'role="alert"' in response.text
-    assert 'aria-label="5 звёзд" checked' in response.text
+    assert 'name="rating"' not in response.text
     assert "</textarea><b>" not in response.text
     assert "&lt;/textarea&gt;&lt;b&gt;Отзыв&lt;/b&gt;" in response.text
 

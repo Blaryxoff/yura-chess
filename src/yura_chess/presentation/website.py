@@ -270,34 +270,7 @@ SITE_CSS = (
     .article li { color: var(--muted); }
     .article strong { color: var(--text); }
     .review-form { display: grid; gap: 18px; }
-    .review-form label, .review-rating legend { display: block; margin-bottom: 6px; font-weight: 700; }
-    .review-rating { min-width: 0; margin: 0; padding: 0; border: 0; }
-    .review-rating legend { padding: 0; }
-    .review-stars { display: flex; flex-wrap: wrap; }
-    .review-stars label {
-      position: relative;
-      display: grid;
-      width: 44px;
-      height: 44px;
-      margin: 0;
-      place-items: center;
-      border-radius: 8px;
-      color: var(--muted);
-      font: 34px/1 system-ui, sans-serif;
-    }
-    .review-stars input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-    .review-stars span::before { content: "☆"; }
-    .review-stars label:has(input:checked, ~ label input:checked) span::before { content: "★"; color: var(--gold); }
-    .review-stars label:hover { color: var(--gold); }
-    .review-stars label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: -2px; }
+    .review-form label { display: block; margin-bottom: 6px; font-weight: 700; }
     .review-form textarea {
       display: block;
       width: 100%;
@@ -428,8 +401,8 @@ SITE_CSS = (
       box-shadow: 0 14px 34px #e8b8542e;
     }
     .support-action:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
-    .support-links { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-    .support-link {
+    .support-donation { margin-top: 16px; }
+    .support-donation-link {
       display: inline-flex;
       min-height: 44px;
       align-items: center;
@@ -440,8 +413,8 @@ SITE_CSS = (
       text-decoration-color: #806d47;
       text-underline-offset: 4px;
     }
-    .support-link:hover { color: #f3ca78; text-decoration-color: currentColor; }
-    .support-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .support-donation-link:hover { color: #f3ca78; text-decoration-color: currentColor; }
+    .support-donation-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
     footer {
       display: grid;
       grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr);
@@ -1161,20 +1134,19 @@ LANDING_BODY = f"""    <header>
       <div class="support-copy">
         <h2>Как вам «Шахматы с&nbsp;Юрой»?</h2>
         <p class="support-intro">
-          Расскажите нам, что понравилось в игре и что стоит улучшить.
+          Поделитесь впечатлениями в Яндекс Диалогах. Ваш отзыв поможет другим игрокам найти навык.
         </p>
       </div>
       <div class="support-actions">
-        <a class="support-action" href="{REVIEWS_PATH}#review-form">Оставить отзыв о навыке</a>
-        <div class="support-links">
+        <a
+          class="support-action"
+          href="{REVIEWS_PATH}/dialogs?source=landing"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Оставить отзыв в Яндексе</a>
+        <div class="support-donation">
           <a
-            class="support-link"
-            href="{REVIEWS_PATH}/dialogs?source=landing"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Оценить в Яндексе</a>
-          <a
-            class="support-link"
+            class="support-donation-link"
             href="https://pay.cloudtips.ru/p/f604e20f"
             target="_blank"
             rel="noopener noreferrer nofollow"
@@ -1640,21 +1612,18 @@ _REVIEWS_PAGE_BODY = f"""    <header>
       <a class="piece home" href="{LANDING_PATH}" aria-label="На главную «Шахматы с Юрой»">♞</a>
       <h1>Оставить отзыв о<br>«Шахматах с Юрой»</h1>
       <p class="lead">
-        Расскажите, как вам игра и что мы можем улучшить.
+        Ваш отзыв в Яндекс Диалогах поможет другим игрокам найти навык.
       </p>
+      <div class="hero-actions">
+        <a class="launch-action" href="{REVIEWS_PATH}/dialogs?source=guide">Оставить отзыв в Яндексе</a>
+      </div>
     </header>
-
-    <section class="article" id="review-form" tabindex="-1"
-             aria-labelledby="review-form-heading"{{review_description}}>
-{{review_form}}
-    </section>
 
     <section class="article">
       <h2 id="skill-review-heading">Отзыв о навыке в Яндекс Диалогах</h2>
-      <p><a href="{REVIEWS_PATH}/dialogs?source=guide">Оставить отзыв в Яндексе</a></p>
       <ol class="steps">
         <li><strong>Откройте карточку навыка</strong>
-            Нажмите ссылку «Оставить отзыв в Яндексе» выше.
+            Нажмите кнопку «Оставить отзыв в Яндексе» выше.
             Откроется карточка «Шахматы с Юрой» в каталоге Яндекс Диалогов.</li>
         <li><strong>Войдите в Яндекс</strong>
             Войдите с вашим Яндекс ID, если Яндекс попросит авторизоваться.</li>
@@ -1691,35 +1660,28 @@ _REVIEWS_PAGE_BODY = f"""    <header>
         справку Яндекс Браузера об отзывах</a>.
       </p>
     </section>
+
+    <section class="article" id="review-form" tabindex="-1"
+             aria-labelledby="review-form-heading"{{review_description}}>
+{{review_form}}
+    </section>
 """
 
 
-def render_reviews_page(*, rating: str = "", message: str = "", error: str = "", submitted: bool = False) -> str:
+def render_reviews_page(*, message: str = "", error: str = "", submitted: bool = False) -> str:
     description = ' aria-describedby="review-form-notice"' if submitted or error else ""
     if submitted:
         form = f"""      <h2 id="review-form-heading">Спасибо за отзыв!</h2>
       <p id="review-form-notice">Ваш отзыв отправлен команде проекта.</p>
       <p><a href="{REVIEWS_PATH}">Вернуться на страницу отзывов</a></p>"""
     else:
-        stars = "\n".join(
-            f"""            <label>
-              <input type="radio" name="rating" value="{value}" required
-                     aria-label="{value} {word}"{" checked" if rating == str(value) else ""}>
-              <span aria-hidden="true"></span>
-            </label>"""
-            for value, word in enumerate(("звезда", "звезды", "звезды", "звезды", "звёзд"), start=1)
-        )
         notice = (
             f'\n      <p id="review-form-notice" class="review-error" role="alert">{escape(error)}</p>' if error else ""
         )
         form = f"""      <h2 id="review-form-heading">Оценить навык</h2>{notice}
+      <p>Публичный отзыв в Яндекс Диалогах помогает навыку стать заметнее, а другим игрокам — найти его.
+        Если хотите поделиться отзывом без публикации, напишите мне через форму ниже.</p>
       <form class="review-form" method="post" action="{REVIEW_SUBMIT_PATH}#review-form">
-        <fieldset class="review-rating">
-          <legend>Оценка</legend>
-          <div class="review-stars">
-{stars}
-          </div>
-        </fieldset>
         <div>
           <label for="review-message">Отзыв</label>
           <textarea id="review-message" name="message" rows="5" maxlength="{REVIEW_MESSAGE_MAX_LENGTH}"
@@ -1732,8 +1694,8 @@ def render_reviews_page(*, rating: str = "", message: str = "", error: str = "",
     return _document(
         title=_REVIEWS_TITLE,
         description=(
-            "Оставьте оценку и отзыв о «Шахматах с Юрой» прямо на сайте. "
-            "На странице также есть инструкции для Яндекс Диалогов и Яндекс Браузера."
+            "Оставьте отзыв о «Шахматах с Юрой» в Яндекс Диалогах. "
+            "Если не получилось, отправьте отзыв команде проекта через форму на сайте."
         ),
         path=REVIEWS_PATH,
         structured_data=[_page_schema(_REVIEWS_TITLE, REVIEWS_PATH), _breadcrumb_schema(_REVIEWS_TITLE, REVIEWS_PATH)],

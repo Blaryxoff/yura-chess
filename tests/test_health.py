@@ -221,8 +221,7 @@ def test_public_landing_page_describes_the_skill_for_everyone(
     assert 'rel="noopener noreferrer nofollow"' in response.text
     assert "Поддержать работу навыка" in response.text
     assert "Хотите помочь с оплатой сервера?" not in response.text
-    assert f'class="support-action" href="{REVIEWS_PATH}#review-form">Оставить отзыв о навыке' in response.text
-    assert f'href="{REVIEWS_PATH}/dialogs?source=landing"' in response.text
+    assert f'class="support-action"\n          href="{REVIEWS_PATH}/dialogs?source=landing"' in response.text
     assert '<link rel="icon" href="/favicon.svg"' in response.text
     assert '<link rel="canonical" href="https://yurachess.ru/">' in response.text
     assert '<meta property="og:type" content="website">' in response.text

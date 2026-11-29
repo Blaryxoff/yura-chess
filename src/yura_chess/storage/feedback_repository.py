@@ -49,7 +49,7 @@ class FeedbackRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def record_website_review(self, rating: int, message: str) -> None:
+    def record_website_review(self, rating: int | None, message: str) -> None:
         self._session.add(WebsiteReviewRow(rating=rating, message=message))
 
     def recent_website_reviews(self, limit: int) -> Sequence[WebsiteReviewRow]:

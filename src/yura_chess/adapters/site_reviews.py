@@ -23,10 +23,8 @@ RATINGS = {"1", "2", "3", "4", "5"}
 SUBMITTED_PAGE_HTML = render_reviews_page(submitted=True)
 
 
-def _review_error(code: int, error: str, *, rating: str = "", message: str = "") -> HTMLResponse:
-    return HTMLResponse(
-        render_reviews_page(rating=rating, message=message, error=error), status_code=code, headers=REVIEW_HEADERS
-    )
+def _review_error(code: int, error: str, *, message: str = "") -> HTMLResponse:
+    return HTMLResponse(render_reviews_page(message=message, error=error), status_code=code, headers=REVIEW_HEADERS)
 
 
 @router.api_route(REVIEW_SUBMITTED_PATH, methods=["GET", "HEAD"])
@@ -62,26 +60,25 @@ async def submit_website_review(request: Request) -> Response:
         return _review_error(400, "Не удалось прочитать данные формы. Заполните её ещё раз.")
 
     message = message.replace("\r\n", "\n").replace("\r", "\n").strip()
-    if rating not in RATINGS:
-        return _review_error(422, "Выберите оценку от 1 до 5.", message=message.replace("\x00", ""))
+    if rating and rating not in RATINGS:
+        return _review_error(
+            422, "Не удалось прочитать оценку. Отправьте отзыв ещё раз.", message=message.replace("\x00", "")
+        )
     if not message or "\x00" in message or len(message) > REVIEW_MESSAGE_MAX_LENGTH:
         return _review_error(
             422,
             f"Введите текст отзыва длиной до {REVIEW_MESSAGE_MAX_LENGTH} символов.",
-            rating=rating,
             message=message.replace("\x00", ""),
         )
 
     def save() -> None:
         with session_scope(request.app.state.session_factory) as session:
-            FeedbackRepository(session).record_website_review(int(rating), message)
+            FeedbackRepository(session).record_website_review(int(rating) if rating else None, message)
 
     try:
         await run_in_threadpool(save)
     except SQLAlchemyError as error:
         logger.warning("website review storage unavailable (%s)", type(error).__name__)
-        return _review_error(
-            503, "Не удалось сохранить отзыв. Попробуйте отправить его ещё раз.", rating=rating, message=message
-        )
+        return _review_error(503, "Не удалось сохранить отзыв. Попробуйте отправить его ещё раз.", message=message)
 
     return RedirectResponse(f"{REVIEW_SUBMITTED_PATH}#review-form", status_code=303, headers=REVIEW_HEADERS)
