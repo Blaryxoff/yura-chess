@@ -285,7 +285,7 @@ class BlockingProcess:
     def __init__(self, release: threading.Event) -> None:
         self.release = release
 
-    def best_move(self, board: chess.Board, search_time: float) -> str:
+    def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str:
         self.release.wait(timeout=5.0)
         return next(iter(board.legal_moves)).uci()
 

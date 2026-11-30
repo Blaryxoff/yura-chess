@@ -58,11 +58,12 @@ class FakeProcess:
         self.registry = registry
         self.closed = False
 
-    def best_move(self, board: chess.Board, search_time: float) -> str:
+    def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str:
+        self.registry.events.append(("move", level))
         return next(iter(board.legal_moves)).uci()
 
     def set_skill_level(self, skill_level: int) -> None:
-        self.registry.skill_levels.append(skill_level)
+        self.registry.events.append(("skill", skill_level))
 
     def analyse(self, board: chess.Board, search_time: float, multipv: int) -> PositionAnalysis:
         self.registry.requests.append((search_time, multipv))
@@ -83,7 +84,7 @@ class FakeRegistry:
     def __init__(self) -> None:
         self.processes: list[FakeProcess] = []
         self.requests: list[tuple[float, int]] = []
-        self.skill_levels: list[int] = []
+        self.events: list[tuple[str, int | None]] = []
         self.block: threading.Event | None = None
         self.failure: Exception | None = None
 
@@ -189,7 +190,7 @@ async def test_analysis_uses_a_fixed_full_strength_level() -> None:
     finally:
         await pool.stop()
 
-    assert registry.skill_levels == [4, 20, 7]
+    assert registry.events == [("move", 4), ("skill", 20), ("move", 7)]
 
 
 async def test_analysis_never_takes_the_last_idle_worker_from_moves() -> None:

@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from functools import partial
 from time import monotonic
 from typing import Protocol, TypeVar
@@ -20,6 +20,8 @@ import chess.engine
 from starlette.concurrency import run_in_threadpool
 
 from yura_chess.domain.analysis import PositionAnalysis, analysis_from_info
+from yura_chess.domain.game import MAX_SKILL_LEVEL
+from yura_chess.domain.strength import choose_move, move_loss_budget
 from yura_chess.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -29,6 +31,9 @@ _T = TypeVar("_T")
 # The engine's own search limit is the real deadline; this only bounds the wait
 # for a thread that ignored it, and such a thread makes its worker unusable.
 _DEADLINE_GRACE_SECONDS = 0.25
+_CANDIDATE_DEPTH = 8
+_CANDIDATE_TIME_SECONDS = 0.18
+_CANDIDATE_COUNT = 8
 
 
 class EngineUnavailableError(RuntimeError):
@@ -42,7 +47,7 @@ class EngineSearchTimeoutError(RuntimeError):
 class EngineProcess(Protocol):
     """One UCI process. Every method blocks and runs off the event loop."""
 
-    def best_move(self, board: chess.Board, search_time: float) -> str: ...
+    def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str: ...
 
     def analyse(self, board: chess.Board, search_time: float, multipv: int) -> PositionAnalysis: ...
 
@@ -58,6 +63,7 @@ class StockfishProcess:
     def __init__(self, path: str, threads: int, hash_mb: int, skill_level: int) -> None:
         self._engine = chess.engine.SimpleEngine.popen_uci(path)
         self._engine.configure({"Threads": threads, "Hash": hash_mb, "Skill Level": skill_level})
+        self._default_skill_level = skill_level
         self._skill_level = skill_level
 
     def set_skill_level(self, skill_level: int) -> None:
@@ -66,11 +72,24 @@ class StockfishProcess:
         self._engine.configure({"Skill Level": skill_level})
         self._skill_level = skill_level
 
-    def best_move(self, board: chess.Board, search_time: float) -> str:
-        result = self._engine.play(board, chess.engine.Limit(time=search_time))
-        if result.move is None:
+    def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str:
+        loss_budget = move_loss_budget(board, level) if level is not None else None
+        self.set_skill_level(MAX_SKILL_LEVEL if level is not None else self._default_skill_level)
+        if loss_budget is None:
+            move = self._engine.play(board, chess.engine.Limit(time=search_time)).move
+            uci = move.uci() if move is not None else None
+        else:
+            limit = chess.engine.Limit(time=min(search_time, _CANDIDATE_TIME_SECONDS), depth=_CANDIDATE_DEPTH)
+            multipv = max(1, min(_CANDIDATE_COUNT, board.legal_moves.count()))
+            with self._engine.analysis(board, limit, multipv=multipv) as search:
+                lines = _last_completed_lines(search, multipv)
+                best_move = search.wait().move
+            uci = choose_move(analysis_from_info(board, lines), loss_budget)
+            if uci is None and best_move is not None:
+                uci = best_move.uci()
+        if uci is None:
             raise EngineSearchTimeoutError("engine returned no move")
-        return result.move.uci()
+        return uci
 
     def analyse(self, board: chess.Board, search_time: float, multipv: int) -> PositionAnalysis:
         # The skill level stays as configured: an analysis must never change how
@@ -80,6 +99,26 @@ class StockfishProcess:
 
     def close(self) -> None:
         self._engine.close()
+
+
+def _last_completed_lines(infos: Iterable[chess.engine.InfoDict], multipv: int) -> list[chess.engine.InfoDict]:
+    completed: list[chess.engine.InfoDict] = []
+    lines: list[chess.engine.InfoDict] = []
+    for info in infos:
+        depth = info.get("depth")
+        if depth is None or "score" not in info or not info.get("pv"):
+            continue
+        rank = info.get("multipv", 1)
+        if rank == 1:
+            lines = []
+        if rank != len(lines) + 1 or (lines and lines[0]["depth"] != depth):
+            continue
+        if info.get("upperbound") or info.get("lowerbound"):
+            continue
+        lines.append(info)
+        if len(lines) == multipv:
+            completed = lines
+    return completed
 
 
 def stockfish_factory(settings: Settings) -> ProcessFactory:
@@ -110,11 +149,7 @@ class _Worker:
 
     def run(self, board: chess.Board, search_time: float, skill_level: int | None) -> str:
         with self._lock:
-            process = self._ready()
-            configure = getattr(process, "set_skill_level", None)
-            if skill_level is not None and configure is not None:
-                configure(skill_level)
-            return process.best_move(board, search_time)
+            return self._ready().best_move(board, search_time, level=skill_level)
 
     def analyse(
         self,

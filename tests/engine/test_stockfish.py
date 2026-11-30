@@ -2,6 +2,7 @@
 
 import asyncio
 import threading
+from contextlib import nullcontext
 
 import chess
 import chess.engine
@@ -43,7 +44,7 @@ class FakeProcess:
         self.registry = registry
         self.closed = False
 
-    def best_move(self, board: chess.Board, search_time: float) -> str:
+    def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str:
         self.registry.searches.append(search_time)
         if self.registry.barrier is not None:
             self.registry.barrier.wait(timeout=2.0)
@@ -246,3 +247,76 @@ async def test_shutdown_closes_every_process_and_refuses_new_searches() -> None:
     assert pool.ready_workers == 0
     with pytest.raises(EngineUnavailableError):
         await pool.best_move(chess.Board())
+
+
+async def test_spoken_level_controls_the_uci_search_and_the_reply(monkeypatch: pytest.MonkeyPatch) -> None:
+    board = chess.Board()
+    calls: list[tuple[str, chess.engine.Limit, int, int | None]] = []
+    skills: list[int] = []
+
+    def line(uci: str, score: int, rank: int, depth: int = 3, **bounds: bool) -> chess.engine.InfoDict:
+        return {
+            "pv": [chess.Move.from_uci(uci)],
+            "score": chess.engine.PovScore(chess.engine.Cp(score), chess.WHITE),
+            "depth": depth,
+            "multipv": rank,
+            **bounds,
+        }
+
+    class Search(list[chess.engine.InfoDict]):
+        def wait(self) -> chess.engine.BestMove:
+            return chess.engine.BestMove(chess.Move.from_uci("e2e4"), None)
+
+    class UciEngine:
+        def configure(self, options: dict[str, int]) -> None:
+            skills.append(options["Skill Level"])
+
+        def analysis(self, position: chess.Board, limit: chess.engine.Limit, *, multipv: int) -> nullcontext[Search]:
+            calls.append(("analyse", limit, skills[-1], multipv))
+            return nullcontext(
+                Search(
+                    [
+                        line("e2e4", 40, 1),
+                        line("d2d4", 30, 2),
+                        line("g1h3", -120, 3),
+                        line("a2a4", -1000, 4),
+                        line("a2a3", -1010, 5),
+                        line("b2b3", -1020, 6),
+                        line("b2b4", -1030, 7),
+                        line("c2c4", -1040, 8),
+                        line("e2e4", 50, 1, depth=4),
+                        line("g2g4", -140, 2, depth=4, lowerbound=True),
+                        line("h2h4", -160, 3, depth=3),
+                    ]
+                )
+            )
+
+        def play(self, position: chess.Board, limit: chess.engine.Limit) -> chess.engine.PlayResult:
+            calls.append(("play", limit, skills[-1], None))
+            return chess.engine.PlayResult(chess.Move.from_uci("e2e4"), None)
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(chess.engine.SimpleEngine, "popen_uci", lambda path: UciEngine())
+    pool = StockfishPool(
+        engine_settings(engine_pool_size=1, engine_move_time_seconds=0.19),
+    )
+    await pool.start()
+
+    try:
+        beginner = await pool.best_move(board, skill_level=0)
+        advanced = await pool.best_move(board, search_time=0.12, skill_level=19)
+        strongest = await pool.best_move(board, skill_level=20)
+        plain = await pool.best_move(board)
+    finally:
+        await pool.stop()
+
+    assert calls == [
+        ("analyse", chess.engine.Limit(time=0.18, depth=8), 20, 8),
+        ("analyse", chess.engine.Limit(time=0.12, depth=8), 20, 8),
+        ("play", chess.engine.Limit(time=0.19), 20, None),
+        ("play", chess.engine.Limit(time=0.19), 5, None),
+    ]
+    assert beginner == "g1h3"
+    assert advanced == strongest == plain == "e2e4"

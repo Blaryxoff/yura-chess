@@ -858,7 +858,7 @@ def test_readiness_counts_ready_engine_workers_without_searching(offline_setting
     searches = 0
 
     class NeverSearchedProcess:
-        def best_move(self, board: object, search_time: float) -> str:
+        def best_move(self, board: object, search_time: float, *, level: int | None = None) -> str:
             nonlocal searches
             searches += 1
             return "e2e4"
@@ -948,7 +948,7 @@ def test_a_missing_stockfish_binary_does_not_block_startup(offline_settings: Set
 class _StubProcess:
     """Stands in for a live Stockfish so readiness does not need a host binary."""
 
-    def best_move(self, board: object, search_time: float) -> str:
+    def best_move(self, board: object, search_time: float, *, level: int | None = None) -> str:
         return "e2e4"
 
     def close(self) -> None:
