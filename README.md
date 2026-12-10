@@ -198,14 +198,24 @@ uv run pytest                                    # весь набор
 uv run pytest tests/voice/test_move_resolver.py  # точечный прогон
 ```
 
-Строка `YURA_CHESS_TEST_DATABASE_URL` из `.env.example` уже указывает на эту базу
-на порту `3307`; проверьте, что пароль в ней совпадает с `MARIADB_ROOT_PASSWORD`.
+Для Docker-варианта задайте `YURA_CHESS_TEST_DATABASE_URL` вручную после запуска
+контейнера. На этом Mac используйте отдельную постоянную базу DBngin из инструкции
+ниже.
 
-На этом Mac для локальных тестов используется MariaDB 12.3 из DBngin вместо
-Docker: `open -a DBngin`, затем создайте только одноразовую базу
-`yura_chess_codex_test` на `127.0.0.1:3307`. Запускайте тесты с
-`YURA_CHESS_TEST_DATABASE_URL=mysql+pymysql://root@127.0.0.1:3307/yura_chess_codex_test?charset=utf8mb4`
-и `YURA_CHESS_TEST_MARIADB_VERSION=12.3`; после проверки удалите эту базу.
+На этом Mac для локальных тестов используется постоянная база `test-yura-chess`
+в MariaDB 12.3 из DBngin: `open -a DBngin`, затем один раз создайте базу на
+`127.0.0.1:3307`:
+
+```bash
+mysql --protocol=tcp -h127.0.0.1 -P3307 -uroot \
+  -e 'CREATE DATABASE IF NOT EXISTS `test-yura-chess` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+```
+
+Запускайте тесты с
+`YURA_CHESS_TEST_DATABASE_URL=mysql+pymysql://root@127.0.0.1:3307/test-yura-chess?charset=utf8mb4`
+и `YURA_CHESS_TEST_MARIADB_VERSION=12.3`. База сохраняется между прогонами.
+Фикстуры применяют миграции и очищают тестовые таблицы, поэтому удалять базу
+после проверки не нужно.
 MySQL 8.0.33 на порту `3306` для этих тестов не подходит. В тестовых соединениях
 MariaDB 12.3 отключается `innodb_snapshot_isolation`, чтобы сохранить поведение
 блокировок MariaDB 11.4 без изменения настроек DBngin.

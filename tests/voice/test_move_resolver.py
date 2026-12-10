@@ -574,6 +574,16 @@ def test_captured_direct_exit_imperatives_close_the_skill(utterance: str) -> Non
         "назови предыдущий ход",
         "ну ка повтори ход",
         "повтори ход свой",
+        "повтори ход последний",
+        "повторите ход",
+        "повтори пожалуйста ход",
+        "повтори ход пожалуйста",
+        "повтори твой ход",
+        "можешь повторить свой ход",
+        "повтори ход еще раз",
+        "повтори ход который ты сделала",
+        "повтори ход который был твой",
+        "свой ход повтори",
         "повторить свой ход",
         "еще раз назови ход",
         "повтори ходы",
@@ -581,6 +591,18 @@ def test_captured_direct_exit_imperatives_close_the_skill(utterance: str) -> Non
 )
 def test_captured_read_only_position_requests_are_routed(utterance: str) -> None:
     assert route(utterance, chess.Board()).kind is CommandKind.POSITION_QUERY
+
+
+@pytest.mark.parametrize(
+    "utterance",
+    [
+        "повтори ход конем на эф три",
+        "повтори ход пешкой е два е четыре",
+        "не повторяй ход",
+    ],
+)
+def test_last_move_aliases_do_not_capture_move_commands_or_negation(utterance: str) -> None:
+    assert route(utterance, chess.Board()).kind is not CommandKind.POSITION_QUERY
 
 
 @pytest.mark.parametrize(

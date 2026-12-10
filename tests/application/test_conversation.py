@@ -613,7 +613,9 @@ async def test_a_direct_exit_still_leaves_without_a_question(
     assert unchanged.moves == ()
 
 
+@pytest.mark.parametrize("utterance", ["повтори свой ход", "повтори ход последний", "повторите ход"])
 async def test_your_turn_and_repeat_your_move_answer_from_canonical_state(
+    utterance: str,
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
 ) -> None:
@@ -624,13 +626,81 @@ async def test_your_turn_and_repeat_your_move_answer_from_canonical_state(
     state = ConversationState(game.id, game.revision)
     conversation = subject(session_factory, offline_settings)
 
-    repeated = await conversation.handle(OWNER, "повтори свой ход", context(1), state)
+    repeated = await conversation.handle(OWNER, utterance, context(1), state)
     prompted = await conversation.handle(OWNER, "алиса твой ход", context(2), repeated.state)
 
     assert "e7" in repeated.speech.text and "e5" in repeated.speech.text
     assert "Ваш ход" in prompted.speech.text
     with session_scope(session_factory) as session:
         assert GameRepository(session).load(game.id, OWNER).moves == ("e2e4", "e7e5")
+
+
+async def test_last_move_repeat_without_a_game_explains_that_a_game_is_needed(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+
+    reply = await conversation.handle(OWNER, "повторите ход", context(1))
+
+    assert reply.speech.text == "Партии сейчас нет. Скажите «новая игра»."
+    assert reply.state.game_id is None
+
+
+async def test_last_move_repeat_before_any_move_says_that_there_are_no_moves(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    with session_scope(session_factory) as session:
+        game = GameRepository(session).create_game(OWNER, PlayerColor.WHITE)
+    conversation = subject(session_factory, offline_settings)
+
+    reply = await conversation.handle(
+        OWNER, "повтори ход последний", context(1), ConversationState(game.id, game.revision)
+    )
+
+    assert reply.speech.text == "Ходов еще не было."
+    assert reply.state.revision == game.revision
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game.id, OWNER).moves == ()
+
+
+async def test_last_move_repeat_inside_a_puzzle_keeps_the_attempt_unchanged(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    offered = await conversation.handle(OWNER, "дай задачу", context(1, new=True))
+    before = PuzzleService(session_factory).find_open(OWNER)
+    assert before is not None
+
+    reply = await conversation.handle(OWNER, "повторите ход", context(2), offered.state)
+
+    after = PuzzleService(session_factory).find_open(OWNER)
+    assert after is not None
+    assert "ход" in reply.speech.text.lower()
+    assert after.attempt == before.attempt
+    assert reply.state.pending_action is None
+
+
+async def test_last_move_repeat_replaces_a_pending_confirmation_without_mutating_the_game(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    with session_scope(session_factory) as session:
+        repository = GameRepository(session)
+        game = repository.create_game(OWNER, PlayerColor.WHITE)
+        game = repository.append_moves(game.id, OWNER, game.revision, ("e2e4", "e7e5"))
+    conversation = subject(session_factory, offline_settings)
+    asked = await conversation.handle(OWNER, "сдаюсь", context(1), ConversationState(game.id, game.revision))
+
+    reply = await conversation.handle(OWNER, "повторите ход", context(2), asked.state)
+
+    assert reply.speech.text == "Последний ход: пешка e7 e5."
+    assert reply.state.pending_action is None
+    with session_scope(session_factory) as session:
+        unchanged = GameRepository(session).load(game.id, OWNER)
+    assert (unchanged.moves, unchanged.revision) == (game.moves, game.revision)
 
 
 async def test_plural_move_repeat_request_clarifies_without_mutating_history(
