@@ -228,7 +228,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if cached is not None:
             if monotonic() - cached[0] < DASHBOARD_CACHE_SECONDS:
                 return cached[1]
-            if not snapshot_locks[key].locked():
+            if not snapshot_locks.setdefault(key, asyncio.Lock()).locked():
                 asyncio.create_task(refresh_dashboard_snapshot(key, source, period))
             return cached[1]
         async with snapshot_locks.setdefault(key, asyncio.Lock()):
