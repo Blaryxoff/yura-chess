@@ -1324,9 +1324,6 @@ STATISTICS_PAGE_HTML = _document(
     body="""    <header>
       <a class="piece home" href="/" aria-label="На главную «Шахматы с Юрой»">♞</a>
       <h1>Статистика навыка</h1>
-      <p class="lead">
-        Общая статистика «Шахмат с Юрой». В ней нет имён и открытых идентификаторов игроков.
-      </p>
 """
     + _launch_cta(STATISTICS_PATH)
     + """    </header>

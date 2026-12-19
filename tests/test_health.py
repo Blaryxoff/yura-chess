@@ -543,6 +543,7 @@ def test_statistics_expose_the_chart_data_as_a_table(
     assert 'class="stats-chart" aria-hidden="true"' in response.text
     assert 'role="img"' not in response.text
     assert "<h1>Статистика навыка</h1>" in response.text
+    assert "Общая статистика «Шахмат с Юрой»" not in response.text
     assert "<h2>Статистика</h2>" not in response.text
     assert '<a href="/statistics" aria-current="page">Статистика</a>' in response.text
     assert 'aria-label="Подробная статистика"' in response.text
