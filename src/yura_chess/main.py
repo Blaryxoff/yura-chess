@@ -107,6 +107,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     pool = StockfishPool(app.state.settings, process_factory=getattr(app.state, "engine_process_factory", None))
     app.state.engine_pool = pool
     await pool.start()
+    app.state.dashboard_precomputed = {}
+    try:
+        app.state.dashboard_precomputed = await run_in_threadpool(_purge_retained_data, app)
+    except Exception:  # noqa: BLE001 - maintenance failure must not block game startup
+        logger.exception("initial maintenance failed")
     maintenance = asyncio.create_task(_maintenance_loop(app))
     try:
         yield
@@ -120,14 +125,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 async def _maintenance_loop(app: FastAPI) -> None:
     while True:
         try:
-            await run_in_threadpool(_purge_retained_data, app)
+            precomputed = await run_in_threadpool(_purge_retained_data, app)
+            if precomputed:
+                app.state.dashboard_precomputed = precomputed
         except Exception:  # noqa: BLE001 - maintenance failure must not stop games
             logger.exception("maintenance failed")
         await asyncio.sleep(app.state.settings.maintenance_interval_seconds)
 
 
-def _purge_retained_data(app: FastAPI) -> None:
+def _purge_retained_data(app: FastAPI) -> dict[tuple[DashboardSource, ChartPeriod], DashboardSnapshot]:
     now = datetime.now(UTC).replace(tzinfo=None)
+    precomputed: dict[tuple[DashboardSource, ChartPeriod], DashboardSnapshot] = {}
     with session_scope(app.state.session_factory) as session:
         TranscriptRepository(session).purge_expired(now, app.state.settings.asr_transcript_retention_days)
         games = GameRepository(session)
@@ -140,8 +148,10 @@ def _purge_retained_data(app: FastAPI) -> None:
             usage = UsageRepository(session)
             for period in ("month", "all"):
                 usage.warm_dashboard_cache("real", now, period=period)
+                precomputed["real", period] = usage.dashboard("real", period=period)
             app.state.dashboard_warm_day = reporting_day
     app.state.board_images.maintain_cache()
+    return precomputed
 
 
 def _database_component(app: FastAPI) -> str:
@@ -211,6 +221,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     async def dashboard_snapshot(source: DashboardSource, period: ChartPeriod) -> DashboardSnapshot | None:
         key = (source, period)
+        precomputed = app.state.dashboard_precomputed.pop(key, None)
+        if precomputed is not None:
+            snapshots[key] = (monotonic(), precomputed)
         cached = snapshots.get(key)
         if cached is not None:
             if monotonic() - cached[0] < DASHBOARD_CACHE_SECONDS:

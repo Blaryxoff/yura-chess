@@ -920,6 +920,9 @@ def test_periodic_maintenance_includes_remote_board_cleanup(monkeypatch: pytest.
         def warm_dashboard_cache(self, source: str, now: object, *, period: str) -> None:
             calls.append(f"dashboard-{source}-{period}")
 
+        def dashboard(self, source: str, *, period: str) -> DashboardSnapshot:
+            return DashboardSnapshot(source, period, datetime(2026, 7, 24), UsageTotals(0, 0, 0, 0, 0, 0, 0, 0), ())
+
     monkeypatch.setattr("yura_chess.main.session_scope", fake_session_scope)
     monkeypatch.setattr("yura_chess.main.TranscriptRepository", TranscriptRepository)
     monkeypatch.setattr("yura_chess.main.GameRepository", GameRepository)
