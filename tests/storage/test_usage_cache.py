@@ -252,6 +252,24 @@ def test_production_dashboard_api_persists_and_reuses_cache_row(session: Session
     assert len(session.scalars(select(UsageDashboardCacheRow)).all()) == 1
 
 
+def test_warm_dashboard_cache_rebuilds_history_without_live_delta(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    record_action(UsageRepository(session), REAL_OWNER, "warm", "1", YESTERDAY)
+    session.commit()
+
+    def fail_live_delta(*args, **kwargs):
+        raise AssertionError("warming the cache must not query the live delta")
+
+    monkeypatch.setattr(UsageRepository, "_incremental_totals", fail_live_delta)
+    UsageRepository(session).warm_dashboard_cache("real", NOW, period="month")
+    session.commit()
+
+    cached = session.get(UsageDashboardCacheRow, ("real", "month"))
+    assert cached is not None
+    assert cached.reporting_day.isoformat() == "2026-07-24"
+
+
 def test_schema_version_mismatch_rebuilds_the_cached_snapshot(session: Session) -> None:
     usage = UsageRepository(session)
     record_action(usage, REAL_OWNER, "versioned", "1", YESTERDAY)

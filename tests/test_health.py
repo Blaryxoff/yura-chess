@@ -913,11 +913,19 @@ def test_periodic_maintenance_includes_remote_board_cleanup(monkeypatch: pytest.
         def purge_expired(self, now: object, retention_days: int) -> None:
             calls.append("reviews")
 
+    class UsageRepository:
+        def __init__(self, session: object) -> None:
+            return None
+
+        def warm_dashboard_cache(self, source: str, now: object, *, period: str) -> None:
+            calls.append(f"dashboard-{source}-{period}")
+
     monkeypatch.setattr("yura_chess.main.session_scope", fake_session_scope)
     monkeypatch.setattr("yura_chess.main.TranscriptRepository", TranscriptRepository)
     monkeypatch.setattr("yura_chess.main.GameRepository", GameRepository)
     monkeypatch.setattr("yura_chess.main.AnalysisRepository", AnalysisRepository)
     monkeypatch.setattr("yura_chess.main.ReviewRepository", ReviewRepository)
+    monkeypatch.setattr("yura_chess.main.UsageRepository", UsageRepository)
     app = SimpleNamespace(
         state=SimpleNamespace(
             session_factory=object(),
@@ -933,8 +941,24 @@ def test_periodic_maintenance_includes_remote_board_cleanup(monkeypatch: pytest.
     )
 
     _purge_retained_data(app)
+    _purge_retained_data(app)
 
-    assert calls == ["transcripts", "replays", "test-games", "analysis", "reviews", "images"]
+    assert calls == [
+        "transcripts",
+        "replays",
+        "test-games",
+        "analysis",
+        "reviews",
+        "dashboard-real-month",
+        "dashboard-real-all",
+        "images",
+        "transcripts",
+        "replays",
+        "test-games",
+        "analysis",
+        "reviews",
+        "images",
+    ]
 
 
 def test_a_missing_stockfish_binary_does_not_block_startup(offline_settings: Settings) -> None:

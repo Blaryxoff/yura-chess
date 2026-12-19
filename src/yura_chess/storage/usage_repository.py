@@ -273,6 +273,12 @@ class UsageRepository:
                 month = _add_months(month, 1)
         return DashboardSnapshot(source, period, generated_at, totals, tuple(points))
 
+    def warm_dashboard_cache(
+        self, source: DashboardSource, now: datetime | None = None, period: ChartPeriod = "month"
+    ) -> None:
+        reporting_day = _moscow_day(now or datetime.now(UTC).replace(tzinfo=None))
+        self._history(source, period, reporting_day)
+
     def _history(self, source: DashboardSource, period: ChartPeriod, reporting_day: date) -> UsageDashboardCacheRow:
         cached = self._session.get(UsageDashboardCacheRow, (source, period), populate_existing=True)
         if cached is not None and cached.reporting_day == reporting_day and cached.schema_version == 3:
@@ -366,12 +372,8 @@ class UsageRepository:
                  WHERE prior.session_key = r.session_key AND prior.created_at < :today
                  {previous_time}{previous_source} AND {prior_action}
                )) AS sessions,
-              (SELECT COUNT(DISTINCT g.id) FROM games g JOIN usage_users u ON u.owner_key = g.owner_key
-               JOIN game_moves m ON m.game_id = g.id AND m.actor = 'player'
-               WHERE m.created_at >= :today{source_filter} AND NOT EXISTS (
-                 SELECT 1 FROM game_moves prior WHERE prior.game_id = g.id AND prior.actor = 'player'
-                 AND prior.created_at < :today{previous_time}
-               )) AS engaged_games,
+              (SELECT COUNT(*) FROM games g JOIN usage_users u ON u.owner_key = g.owner_key
+               WHERE g.last_player_move_at >= :today{source_filter}) AS engaged_games,
               (SELECT COUNT(*) FROM game_moves m JOIN games g ON g.id = m.game_id
                JOIN usage_users u ON u.owner_key = g.owner_key
                WHERE m.actor = 'player' AND m.created_at >= :today{source_filter}) AS player_moves,
@@ -400,7 +402,14 @@ class UsageRepository:
             return lower + upper
 
         request_time = window("r.created_at")
-        launch_time = " WHERE 1=1" + window("s.launched_at")
+        launch_time = window("r.created_at")
+        launch_before = (
+            " AND NOT EXISTS ("
+            "SELECT 1 FROM usage_requests prior "
+            "WHERE prior.session_key = r.session_key AND prior.created_at < :cutoff)"
+            if cutoff is not None
+            else ""
+        )
         move_time = window("m.created_at")
         finish_time = window("g.updated_at")
         puzzle_time = window("p.created_at")
@@ -408,11 +417,10 @@ class UsageRepository:
         statement = text(
             f"""
             SELECT
-              (SELECT COUNT(*) FROM (
-                 SELECT r.session_key, MIN(r.created_at) AS launched_at
-                 FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
-                 WHERE 1=1{source_filter} GROUP BY r.session_key
-               ) s{launch_time}) AS launches,
+              (SELECT COUNT(DISTINCT r.session_key)
+               FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
+               WHERE 1=1{source_filter}{launch_time}
+               {launch_before}) AS launches,
               (SELECT COUNT(*) FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
                WHERE {action}{source_filter}{request_time}) AS actions,
               (SELECT COUNT(DISTINCT r.owner_key) FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
@@ -420,9 +428,9 @@ class UsageRepository:
               (SELECT COUNT(DISTINCT r.session_key)
                FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
                WHERE {action}{source_filter}{request_time}) AS sessions,
-              (SELECT COUNT(DISTINCT g.id) FROM games g JOIN usage_users u ON u.owner_key = g.owner_key
-               JOIN game_moves m ON m.game_id = g.id AND m.actor = 'player'
-               WHERE 1=1{source_filter}{move_time}) AS engaged_games,
+              (SELECT COUNT(*) FROM games g JOIN usage_users u ON u.owner_key = g.owner_key
+               WHERE g.last_player_move_at IS NOT NULL{source_filter}
+               {window("g.last_player_move_at")}) AS engaged_games,
               (SELECT COUNT(*) FROM game_moves m JOIN games g ON g.id = m.game_id
                JOIN usage_users u ON u.owner_key = g.owner_key
                WHERE m.actor = 'player'{source_filter}{move_time}) AS player_moves,

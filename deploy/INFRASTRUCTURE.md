@@ -138,14 +138,16 @@ Secrets that exist only on Firebat and never in git:
   timestamps to Moscow time before applying day, month and period boundaries.
 - `usage_dashboard_cache` stores historical totals and closed chart buckets for
   each source/period (at most nine rows). It survives application restarts and is
-  rebuilt on the first report of each Moscow day. The existing 60-second response
-  cache refreshes today's contribution and the current chart bucket; indexed
-  history lookups exclude previously counted users, sessions and games.
+  rebuilt by the application maintenance loop before the first public report of
+  each Moscow day. The existing 60-second response cache refreshes today's
+  contribution and the current chart bucket; indexed history lookups exclude
+  previously counted users, sessions and games.
   Completed-game totals always use current statuses. Late request corrections,
   source reclassification and undo of historical moves appear at the next daily
   rebuild. The table is disposable: `DELETE FROM usage_dashboard_cache` forces
-  a rebuild without changing canonical events or game state. The first report
-  after migration, eviction or midnight still pays the historical aggregation cost.
+  a rebuild without changing canonical events or game state. If maintenance is
+  unavailable after migration, eviction or midnight, the first report rebuilds
+  the missing historical cache inline.
 - Health checks: the container healthcheck polls `/health/live` (liveness only —
   a restart cannot repair a degraded pool or a down database), while
   `/health/ready` (database connection, schema and ready worker count) is polled

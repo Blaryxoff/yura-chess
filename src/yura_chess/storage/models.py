@@ -48,6 +48,7 @@ class GameRow(Base):
             "created_at",
             "id",
         ),
+        Index("ix_games_last_player_move_owner", "last_player_move_at", "owner_key"),
     )
 
     id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)
@@ -79,6 +80,7 @@ class GameRow(Base):
 
 class GameMoveRow(Base):
     __tablename__ = "game_moves"
+    __table_args__ = (Index("ix_game_moves_created_actor_game", "created_at", "actor", "game_id"),)
 
     game_id: Mapped[str] = mapped_column(CHAR(36), ForeignKey("games.id", ondelete="CASCADE"), primary_key=True)
     ply: Mapped[int] = mapped_column(Integer, primary_key=True)

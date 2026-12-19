@@ -8,6 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -83,9 +84,11 @@ from yura_chess.storage.usage_repository import (
 )
 
 logger = logging.getLogger(__name__)
+MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 
-# Matches the public Cache-Control max-age the page already advertises.
+# Keep the first uncached report below nginx's five-second upstream timeout.
 DASHBOARD_CACHE_SECONDS = 60.0
+DASHBOARD_REFRESH_TIMEOUT_SECONDS = 4.0
 
 
 class HealthResponse(BaseModel):
@@ -132,6 +135,12 @@ def _purge_retained_data(app: FastAPI) -> None:
         games.purge_test_games(now, app.state.settings.test_game_retention_days)
         AnalysisRepository(session).purge_expired(now, app.state.settings.analysis_checkpoint_retention_days)
         ReviewRepository(session).purge_expired(now, app.state.settings.review_state_retention_days)
+        reporting_day = now.replace(tzinfo=UTC).astimezone(MOSCOW_TZ).date()
+        if getattr(app.state, "dashboard_warm_day", None) != reporting_day:
+            usage = UsageRepository(session)
+            for period in ("month", "all"):
+                usage.warm_dashboard_cache("real", now, period=period)
+            app.state.dashboard_warm_day = reporting_day
     app.state.board_images.maintain_cache()
 
 
@@ -173,39 +182,47 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     snapshots: dict[tuple[DashboardSource, ChartPeriod], tuple[float, DashboardSnapshot]] = {}
     snapshot_locks: dict[tuple[DashboardSource, ChartPeriod], asyncio.Lock] = {}
 
-    async def dashboard_snapshot(source: DashboardSource, period: ChartPeriod) -> DashboardSnapshot | None:
-        key = (source, period)
-
-        def fresh() -> DashboardSnapshot | None:
-            cached = snapshots.get(key)
-            if cached is None or monotonic() - cached[0] >= DASHBOARD_CACHE_SECONDS:
-                return None
-            return cached[1]
-
+    async def refresh_dashboard_snapshot(
+        key: tuple[DashboardSource, ChartPeriod], source: DashboardSource, period: ChartPeriod
+    ) -> DashboardSnapshot | None:
         def load() -> DashboardSnapshot:
             with session_scope(app.state.session_factory) as session:
                 return UsageRepository(session).dashboard(source, period=period)
 
-        snapshot = fresh()
-        if snapshot is not None:
-            return snapshot
         async with snapshot_locks.setdefault(key, asyncio.Lock()):
-            snapshot = fresh()
-            if snapshot is not None:
+            cached = snapshots.get(key)
+            snapshot = cached[1] if cached is not None else None
+            if cached is not None and monotonic() - cached[0] < DASHBOARD_CACHE_SECONDS:
                 return snapshot
             try:
-                snapshot = await run_in_threadpool(load)
+                snapshot = await asyncio.wait_for(run_in_threadpool(load), timeout=DASHBOARD_REFRESH_TIMEOUT_SECONDS)
+            except TimeoutError:
+                logger.warning("dashboard snapshot %s/%s refresh timed out", source, period)
+                if snapshot is not None:
+                    snapshots[key] = (monotonic(), snapshot)
+                return snapshot
             except Exception:  # noqa: BLE001 - the page is worth more than its counters
                 logger.exception("dashboard snapshot %s/%s is unavailable", source, period)
-                stale = snapshots.get(key)
-                if stale is None:
-                    return None
-                # Re-stamped so a sustained outage costs one query per window, not one
-                # per request, each waiting out the same timeout before serving this.
-                snapshots[key] = (monotonic(), stale[1])
-                return stale[1]
+                if snapshot is not None:
+                    snapshots[key] = (monotonic(), snapshot)
+                return snapshot
             snapshots[key] = (monotonic(), snapshot)
             return snapshot
+
+    async def dashboard_snapshot(source: DashboardSource, period: ChartPeriod) -> DashboardSnapshot | None:
+        key = (source, period)
+        cached = snapshots.get(key)
+        if cached is not None:
+            if monotonic() - cached[0] < DASHBOARD_CACHE_SECONDS:
+                return cached[1]
+            if not snapshot_locks[key].locked():
+                asyncio.create_task(refresh_dashboard_snapshot(key, source, period))
+            return cached[1]
+        async with snapshot_locks.setdefault(key, asyncio.Lock()):
+            cached = snapshots.get(key)
+            if cached is not None:
+                return cached[1]
+        return await refresh_dashboard_snapshot(key, source, period)
 
     def dashboard_page(request: Request, html: str, *, degraded: bool) -> HTMLResponse:
         response = HTMLResponse(
