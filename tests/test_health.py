@@ -843,6 +843,50 @@ def test_analytics_failure_keeps_serving_the_last_good_counters(
     assert "stats-summary-value" in degraded.text
 
 
+def test_statistics_first_refresh_after_expiry_serves_new_counters(
+    monkeypatch: pytest.MonkeyPatch,
+    offline_settings: Settings,
+) -> None:
+    snapshots = [
+        DashboardSnapshot(
+            "real",
+            "all",
+            datetime(2026, 7, 23, 12, 0, 0),
+            UsageTotals(0, 0, 1, 0, 0, 0, 0, 0),
+            (),
+        ),
+        DashboardSnapshot(
+            "real",
+            "all",
+            datetime(2026, 7, 23, 12, 1, 0),
+            UsageTotals(0, 0, 2, 0, 0, 0, 0, 0),
+            (),
+        ),
+    ]
+
+    @contextmanager
+    def fake_session_scope(session_factory: object) -> Iterator[object]:
+        yield object()
+
+    class Repository:
+        def __init__(self, session: object) -> None:
+            return None
+
+        def dashboard(self, source: str, *, period: str) -> DashboardSnapshot:
+            return snapshots.pop(0)
+
+    monkeypatch.setattr("yura_chess.main.session_scope", fake_session_scope)
+    monkeypatch.setattr("yura_chess.main.UsageRepository", Repository)
+    monkeypatch.setattr("yura_chess.main.DASHBOARD_CACHE_SECONDS", 0.0)
+    with TestClient(create_app(offline_settings)) as client:
+        first = client.get("/")
+        refreshed = client.get("/")
+
+    assert first.status_code == refreshed.status_code == 200
+    assert '<div class="stats-summary-value">1</div>' in first.text
+    assert '<div class="stats-summary-value">2</div>' in refreshed.text
+
+
 def test_readiness_reports_an_unreachable_database(offline_settings: Settings) -> None:
     with TestClient(create_app(offline_settings)) as client:
         response = client.get("/health/ready")
