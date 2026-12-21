@@ -355,20 +355,23 @@ class UsageRepository:
               (SELECT COUNT(DISTINCT r.session_key)
                FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
                WHERE r.created_at >= :today{source_filter} AND NOT EXISTS (
-                 SELECT 1 FROM usage_requests prior JOIN usage_users prior_u ON prior_u.owner_key = prior.owner_key
+                 SELECT 1 FROM usage_requests prior FORCE INDEX (ix_usage_requests_session_created)
+                 JOIN usage_users prior_u ON prior_u.owner_key = prior.owner_key
                  WHERE prior.session_key = r.session_key AND prior.created_at < :today{previous_source}
                )) AS launches,
               (SELECT COUNT(*) FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
                WHERE r.created_at >= :today AND {action}{source_filter}) AS actions,
               (SELECT COUNT(DISTINCT r.owner_key) FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
                WHERE r.created_at >= :today AND {action}{source_filter} AND NOT EXISTS (
-                 SELECT 1 FROM usage_requests prior WHERE prior.owner_key = r.owner_key
+                 SELECT 1 FROM usage_requests prior FORCE INDEX (ix_usage_requests_owner_created)
+                 WHERE prior.owner_key = r.owner_key
                  AND prior.created_at < :today{previous_time} AND {prior_action}
                )) AS users,
               (SELECT COUNT(DISTINCT r.session_key)
                FROM usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key
                WHERE r.created_at >= :today AND {action}{source_filter} AND NOT EXISTS (
-                 SELECT 1 FROM usage_requests prior JOIN usage_users prior_u ON prior_u.owner_key = prior.owner_key
+                 SELECT 1 FROM usage_requests prior FORCE INDEX (ix_usage_requests_session_created)
+                 JOIN usage_users prior_u ON prior_u.owner_key = prior.owner_key
                  WHERE prior.session_key = r.session_key AND prior.created_at < :today
                  {previous_time}{previous_source} AND {prior_action}
                )) AS sessions,
