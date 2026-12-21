@@ -219,7 +219,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             snapshots[key] = (monotonic(), snapshot)
             return snapshot
 
-    async def dashboard_snapshot(source: DashboardSource, period: ChartPeriod) -> DashboardSnapshot | None:
+    def schedule_dashboard_refresh(
+        key: tuple[DashboardSource, ChartPeriod], source: DashboardSource, period: ChartPeriod
+    ) -> None:
+        lock = snapshot_locks.setdefault(key, asyncio.Lock())
+        if not lock.locked():
+            asyncio.create_task(refresh_dashboard_snapshot(key, source, period))
+
+    async def dashboard_snapshot(
+        source: DashboardSource, period: ChartPeriod, *, allow_stale: bool = False
+    ) -> DashboardSnapshot | None:
         key = (source, period)
         precomputed = app.state.dashboard_precomputed.pop(key, None)
         if precomputed is not None:
@@ -227,6 +236,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         cached = snapshots.get(key)
         if cached is not None:
             if monotonic() - cached[0] < DASHBOARD_CACHE_SECONDS:
+                return cached[1]
+            if allow_stale:
+                schedule_dashboard_refresh(key, source, period)
                 return cached[1]
             return await refresh_dashboard_snapshot(key, source, period)
         async with snapshot_locks.setdefault(key, asyncio.Lock()):
@@ -245,7 +257,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
     async def landing_page(request: Request) -> HTMLResponse:
-        snapshot = await dashboard_snapshot("real", "all")
+        snapshot = await dashboard_snapshot("real", "all", allow_stale=True)
         summary = render_summary_unavailable() if snapshot is None else render_summary(snapshot)
         return dashboard_page(request, render_landing_page(summary), degraded=snapshot is None)
 

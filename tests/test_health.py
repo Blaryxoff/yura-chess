@@ -2,6 +2,8 @@ import json
 import mimetypes
 import os
 import re
+import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -879,12 +881,57 @@ def test_statistics_first_refresh_after_expiry_serves_new_counters(
     monkeypatch.setattr("yura_chess.main.UsageRepository", Repository)
     monkeypatch.setattr("yura_chess.main.DASHBOARD_CACHE_SECONDS", 0.0)
     with TestClient(create_app(offline_settings)) as client:
-        first = client.get("/")
-        refreshed = client.get("/")
+        first = client.get(STATISTICS_PATH)
+        refreshed = client.get(STATISTICS_PATH)
 
     assert first.status_code == refreshed.status_code == 200
-    assert '<div class="stats-summary-value">1</div>' in first.text
-    assert '<div class="stats-summary-value">2</div>' in refreshed.text
+    assert '<span class="visually-hidden">1</span>' in first.text
+    assert '<span class="visually-hidden">2</span>' in refreshed.text
+
+
+def test_landing_serves_stale_counters_while_refresh_runs_in_background(
+    monkeypatch: pytest.MonkeyPatch,
+    offline_settings: Settings,
+) -> None:
+    snapshot = DashboardSnapshot(
+        "real",
+        "all",
+        datetime(2026, 7, 23, 12, 0, 0),
+        UsageTotals(0, 0, 1, 0, 0, 0, 0, 0),
+        (),
+    )
+    refresh_started = threading.Event()
+    release_refresh = threading.Event()
+
+    @contextmanager
+    def fake_session_scope(session_factory: object) -> Iterator[object]:
+        yield object()
+
+    class Repository:
+        def __init__(self, session: object) -> None:
+            return None
+
+        def dashboard(self, source: str, *, period: str) -> DashboardSnapshot:
+            refresh_started.set()
+            release_refresh.wait(2)
+            return snapshot
+
+    monkeypatch.setattr("yura_chess.main.session_scope", fake_session_scope)
+    monkeypatch.setattr("yura_chess.main.UsageRepository", Repository)
+    monkeypatch.setattr("yura_chess.main._purge_retained_data", lambda app: {("real", "all"): snapshot})
+    monkeypatch.setattr("yura_chess.main.DASHBOARD_CACHE_SECONDS", 0.0)
+    with TestClient(create_app(offline_settings)) as client:
+        first = client.get("/")
+        started = refresh_started.wait(1)
+        second_started = time.monotonic()
+        second = client.get("/")
+        elapsed = time.monotonic() - second_started
+        release_refresh.set()
+
+    assert first.status_code == second.status_code == 200
+    assert started
+    assert elapsed < 0.5
+    assert '<div class="stats-summary-value">1</div>' in second.text
 
 
 def test_readiness_reports_an_unreachable_database(offline_settings: Settings) -> None:
