@@ -32,8 +32,8 @@ OWNER = "p" * 64
 # Shipped catalogue entries the tests drive end to end.
 # All of them sit in the default `medium` band, so a plain request can reach them.
 MATE_IN_ONE = "001cr"
-MATE_IN_TWO = "000hf"
-LONG_LINE = "00008"
+MATE_IN_TWO = "003Tx"
+LONG_LINE = "0017R"
 
 
 class FakeEngine:
