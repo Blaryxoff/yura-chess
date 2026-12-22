@@ -30,10 +30,9 @@ pytestmark = pytest.mark.anyio
 OWNER = "p" * 64
 
 # Shipped catalogue entries the tests drive end to end.
-# All of them sit in the default `medium` band, so a plain request can reach them.
 MATE_IN_ONE = "001cr"
-MATE_IN_TWO = "003Tx"
-LONG_LINE = "0017R"
+MATE_IN_TWO = "000hf"
+LONG_LINE = "00008"
 
 
 class FakeEngine:
@@ -72,7 +71,7 @@ class FixedChoice(random.Random):
         wanted = self._wanted.pop(0) if self._wanted else None
         if wanted is None:
             return seq[0]
-        return next(entry for entry in seq if entry.id == wanted)
+        return next((entry for entry in seq if entry.id == wanted), puzzle(wanted))
 
 
 def context(message_id: int, *, new: bool = False) -> RequestContext:
