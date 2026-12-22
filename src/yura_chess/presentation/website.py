@@ -158,6 +158,40 @@ SITE_CSS = (
     h3 { margin: 26px 0 10px; font-size: clamp(20px, 2.6vw, 24px); color: var(--gold); }
     section > h2:not(:first-child) { margin-top: 26px; }
     .lead { max-width: 900px; margin: 0 auto; color: var(--muted); font-size: clamp(19px, 3vw, 24px); }
+    .puzzle-hero {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .puzzle-hero .piece {
+      display: block;
+      margin-bottom: 14px;
+      font-size: clamp(48px, 7vw, 72px);
+      line-height: .8;
+    }
+    .puzzle-hero h1 {
+      max-width: 760px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 6vw, 64px);
+      letter-spacing: -.025em;
+    }
+    .puzzle-hero .lead {
+      max-width: 680px;
+      margin: 22px 0 0;
+      font-size: clamp(18px, 2.4vw, 21px);
+      line-height: 1.5;
+    }
+    .puzzle-count {
+      margin: 22px 0 0;
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 750;
+    }
+    .puzzle-hero .hero-actions {
+      justify-content: flex-start;
+      margin-top: 26px;
+    }
     .hero-actions {
       display: flex;
       justify-content: center;
@@ -1905,7 +1939,7 @@ PUZZLES_PAGE_HTML = _document(
     ),
     path=PUZZLES_PATH,
     structured_data=[_page_schema(_PUZZLES_TITLE, PUZZLES_PATH), _PUZZLES_CRUMB_SCHEMA],
-    body=f"""    <header>
+    body=f"""    <header class="puzzle-hero">
       <a class="piece home" href="{LANDING_PATH}" aria-label="На главную «Шахматы с Юрой»">♝</a>
       <h1>{_PUZZLES_TITLE}</h1>
       <p class="lead">
