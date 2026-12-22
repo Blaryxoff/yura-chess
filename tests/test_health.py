@@ -192,7 +192,7 @@ def test_public_landing_page_describes_the_skill_for_everyone(
     assert "Как узнать все команды?" in response.text
     assert "Задача на мат в два хода" in response.text
     assert 'class="command-list"' in response.text
-    assert response.text.index('class="site-top"') < response.text.index("<header>")
+    assert response.text.index('class="site-top"') < response.text.index("<header")
     assert response.text.count('aria-label="Разделы сайта"') == 1
     assert f'class="launch-action" href="{ALICE_LAUNCH_PATH}?page=/"' in response.text
     assert "Запустить в браузере" in response.text
@@ -615,7 +615,7 @@ def test_secondary_pages_are_crawlable_and_self_describing(
     # Getting home must not depend on the browser's back button.
     assert 'class="piece home" href="/"' in response.text
     assert f'<a href="{path}" aria-current="page">' in response.text
-    assert response.text.index('class="site-top"') < response.text.index("<header>")
+    assert response.text.index('class="site-top"') < response.text.index("<header")
     assert response.text.count('aria-label="Разделы сайта"') == 1
     assert response.text.count('class="footer-brand"') == 1
     assert response.text.count('class="footer-nav"') == 1
