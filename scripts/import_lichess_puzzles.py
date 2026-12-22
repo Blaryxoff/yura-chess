@@ -162,14 +162,14 @@ def read_source(source_csv: Path) -> list[Puzzle]:
     with source_csv.open(encoding="utf-8", newline="") as handle:
         reader = csv.reader(handle)
         header = next(reader, None)
-        if header != HEADER:
+        if header not in (HEADER, [*HEADER, "DailyDate"]):
             raise PuzzleImportError(f"unexpected header {header!r}")
         for row in reader:
             if not row:
                 continue
-            if len(row) != len(HEADER):
+            if len(row) < len(HEADER):
                 continue
-            puzzle = parse_row(dict(zip(HEADER, row, strict=True)))
+            puzzle = parse_row(dict(zip(HEADER, row[: len(HEADER)], strict=True)))
             if puzzle is not None:
                 puzzles.append(puzzle)
     if not puzzles:

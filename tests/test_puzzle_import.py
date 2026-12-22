@@ -163,6 +163,17 @@ def test_a_source_with_an_unexpected_header_is_rejected(tmp_path: Path) -> None:
         importer.import_puzzles(source, VERSION, tmp_path / "out")
 
 
+def test_the_current_lichess_schema_with_daily_date_is_accepted(tmp_path: Path) -> None:
+    source = tmp_path / "source.csv"
+    with SAMPLE.open(encoding="utf-8", newline="") as handle, source.open("w", encoding="utf-8", newline="") as output:
+        reader = csv.reader(handle)
+        writer = csv.writer(output)
+        for index, row in enumerate(reader):
+            writer.writerow([*row, "DailyDate" if index == 0 else "2026-12-01"])
+
+    assert run(tmp_path / "out", source)
+
+
 def test_a_source_without_a_single_usable_row_is_rejected(tmp_path: Path) -> None:
     source = rewrite_sample(tmp_path, "", Themes="endgame")
     rows = source.read_text(encoding="utf-8").splitlines()

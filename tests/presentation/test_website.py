@@ -76,6 +76,10 @@ def test_landing_review_cta_opens_yandex_dialogs() -> None:
     assert "/reviews#review-form" not in support
 
 
+def test_puzzles_page_states_the_catalogue_size() -> None:
+    assert f"В каталоге {len(website.catalogue())} шахматных задач" in website.PUZZLES_PAGE_HTML
+
+
 def test_reviews_page_offers_a_native_form_after_the_yandex_guides() -> None:
     html = website.REVIEWS_PAGE_HTML
     form = html.split('id="review-form"', 1)[1].split("</form>", 1)[0]

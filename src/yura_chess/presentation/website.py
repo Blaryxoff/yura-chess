@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from yura_chess.domain.puzzle import catalogue
 from yura_chess.presentation.dashboard import DASHBOARD_CSS
 from yura_chess.presentation.dashboard import STATISTICS_PATH as DASHBOARD_STATISTICS_PATH
 from yura_chess.presentation.social_card import CARD_HEIGHT, CARD_WIDTH, SOCIAL_CARD_ALT, SOCIAL_CARD_PATH
@@ -1911,6 +1912,7 @@ PUZZLES_PAGE_HTML = _document(
         Задача читается вслух — позицию нужно удержать в голове и найти решение на слух.
         Такие задачи помогают тренировать расчёт вариантов и умение удерживать позицию в голове.
       </p>
+      <p class="puzzle-count">В каталоге {len(catalogue())} шахматных задач разного уровня.</p>
 {_launch_cta(PUZZLES_PATH)}
     </header>
 
