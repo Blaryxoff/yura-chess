@@ -1,8 +1,8 @@
 {
   "bucket_counts": {
-    "high": 320,
-    "low": 320,
-    "medium": 320
+    "high": 319,
+    "low": 317,
+    "medium": 324
   },
   "columns": [
     "id",
@@ -15,7 +15,7 @@
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "max_solver_moves": 4,
-  "output_hash": "sha256:b2e32f7fc327ac25ec7e40fb1be1deea82415a94703ffe3ecc08a14f91dd021b",
+  "output_hash": "sha256:e65d75f3fabb0dca373b9156c15e46bd028e45c9c9cb38cc6055c4778e6b2d25",
   "puzzle_count": 960,
   "rating_buckets": {
     "high": [
