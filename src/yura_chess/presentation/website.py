@@ -163,21 +163,6 @@ SITE_CSS = (
       margin: 0 auto;
       text-align: left;
     }
-    .puzzle-hero .piece {
-      display: block;
-      margin-bottom: 14px;
-      font-size: clamp(48px, 7vw, 72px);
-      line-height: .8;
-    }
-    .puzzle-hero h1 {
-      max-width: none;
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(36px, 4.5vw, 54px);
-      line-height: 1.08;
-      white-space: nowrap;
-      letter-spacing: -.025em;
-    }
     .puzzle-hero .lead {
       max-width: 680px;
       margin: 22px 0 0;
@@ -553,7 +538,6 @@ SITE_CSS = (
       .story-hero, .story-chapter--split { grid-template-columns: 1fr; }
       .story-hero { gap: 28px; padding: 32px 8px 48px; }
       .story-hero h1 { max-width: none; }
-      .puzzle-hero h1 { white-space: normal; }
       .story-hero-image { width: min(100%, 520px); margin-inline: auto; transform: rotate(1deg); }
       .story-chapter--split.story-chapter--reverse .story-photo { order: 0; }
       .story-photo-pair { gap: 12px; }
