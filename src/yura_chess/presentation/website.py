@@ -168,11 +168,15 @@ SITE_CSS = (
       font-size: clamp(18px, 2.4vw, 21px);
       line-height: 1.5;
     }
-    .puzzle-count {
-      margin: 22px 0 0;
-      color: var(--gold);
-      font-size: 16px;
-      font-weight: 750;
+    .puzzle-catalog-note {
+      margin: 24px 0 0;
+      padding: 14px 18px;
+      border-left: 2px solid var(--gold);
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .puzzle-catalog-note strong {
+      color: var(--text);
     }
     .puzzle-hero .hero-actions {
       justify-content: center;
@@ -1932,7 +1936,6 @@ PUZZLES_PAGE_HTML = _document(
         Задача читается вслух — позицию нужно удержать в голове и найти решение на слух.
         Такие задачи помогают тренировать расчёт вариантов и умение удерживать позицию в голове.
       </p>
-      <p class="puzzle-count">В каталоге {len(catalogue())} шахматных задач разного уровня.</p>
 {_launch_cta(PUZZLES_PATH)}
     </header>
 
@@ -1941,6 +1944,9 @@ PUZZLES_PAGE_HTML = _document(
       <p>
         Скажите <code>«дай задачу»</code>. Прогресс задач хранится отдельно от партии, поэтому
         начатая игра никуда не денется: <code>«вернуться к партии»</code> возвращает к ней в той же позиции.
+      </p>
+      <p class="puzzle-catalog-note">
+        <strong>{len(catalogue())} задач</strong> уже ждут своего решения — от первых матов до коротких комбинаций.
       </p>
 
       <h2>Темы задач</h2>

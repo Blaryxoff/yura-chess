@@ -77,7 +77,9 @@ def test_landing_review_cta_opens_yandex_dialogs() -> None:
 
 
 def test_puzzles_page_states_the_catalogue_size() -> None:
-    assert f"В каталоге {len(website.catalogue())} шахматных задач" in website.PUZZLES_PAGE_HTML
+    html = website.PUZZLES_PAGE_HTML
+    assert f"<strong>{len(website.catalogue())} задач</strong>" in html
+    assert html.rindex('<section class="article">') < html.rindex("puzzle-catalog-note")
 
 
 def test_reviews_page_offers_a_native_form_after_the_yandex_guides() -> None:
