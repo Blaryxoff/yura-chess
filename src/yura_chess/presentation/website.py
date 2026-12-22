@@ -161,11 +161,10 @@ SITE_CSS = (
     .puzzle-hero {
       max-width: 900px;
       margin: 0 auto;
-      text-align: left;
     }
     .puzzle-hero .lead {
       max-width: 680px;
-      margin: 22px 0 0;
+      margin: 22px auto 0;
       font-size: clamp(18px, 2.4vw, 21px);
       line-height: 1.5;
     }
@@ -176,7 +175,7 @@ SITE_CSS = (
       font-weight: 750;
     }
     .puzzle-hero .hero-actions {
-      justify-content: flex-start;
+      justify-content: center;
       margin-top: 26px;
     }
     .hero-actions {
