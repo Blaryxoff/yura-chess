@@ -340,7 +340,7 @@ Project ссылка `/contribute/` ведёт к руководству, а н�
 > завершённую партию или решать шахматные задачи на слух. Экранная доска есть только как дополнение.
 >
 > Навык бесплатный, без рекламы и покупок. Исходный код открыт:
-> https://github.com/Blaryxoff/yura-chess
+> https://github.com/0xblaryx/yura-chess
 >
 > Запуск: «Алиса, запусти навык Шахматы с Юрой».
 >
@@ -386,7 +386,7 @@ Project ссылка `/contribute/` ведёт к руководству, а н�
 >
 > Accessibility page: {link to `/accessibility` with `source` from the table}
 >
-> Source code: https://github.com/Blaryxoff/yura-chess
+> Source code: https://github.com/0xblaryx/yura-chess
 
 ## 1. Каталоги навыков Алисы
 
@@ -969,7 +969,7 @@ Rusblind перечисляет 56 самостоятельных библиот
 Команда:
 
 ```bash
-gh repo edit Blaryxoff/yura-chess \
+gh repo edit 0xblaryx/yura-chess \
   --description 'Голосовые шахматы для Яндекс Алисы: партия против Stockfish, тренер, разбор партий и задачи — полностью без экрана' \
   --homepage 'https://yurachess.ru' \
   --add-topic chess --add-topic yandex-alice --add-topic voice-assistant \
