@@ -152,7 +152,7 @@ Stockfish — оптимизирующий поиск, а не арбитр пр
 Сайт проекта: [yurachess.ru](https://yurachess.ru/?source=habr_1).
 Про игру без экрана — [отдельная страница](https://yurachess.ru/accessibility?source=habr_1),
 про тренировку вслепую — [здесь](https://yurachess.ru/blindfold?source=habr_1).
-Код: [github.com/Blaryxoff/yura-chess](https://github.com/Blaryxoff/yura-chess).
+Код: [github.com/0xblaryx/yura-chess](https://github.com/0xblaryx/yura-chess).
 
 Что я сознательно не привожу: цифр точности распознавания. Корпус реальных фраз
 собирается с июля, но исторический результат показывает поведение той версии,

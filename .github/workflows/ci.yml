@@ -77,7 +77,7 @@ jobs:
               echo "validating $file"
               profile=app
               case "$file" in deploy/*) profile=release ;; esac
-              YURA_CHESS_IMAGE=ghcr.io/blaryxoff/yura-chess:ci \
+              YURA_CHESS_IMAGE=ghcr.io/0xblaryx/yura-chess:ci \
                 docker compose --file "$file" --profile "$profile" config --quiet
             else
               echo "::notice::$file is absent; nothing to validate"

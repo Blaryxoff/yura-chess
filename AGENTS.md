@@ -75,24 +75,9 @@ Before implementation, read the active product and dev plans under `docs/plans/`
 <!-- devkit-toolkit:start -->
 ## devkit-toolkit
 
-Devkit policy:
-
-- Skill selection starts from the catalog metadata. Activate only the smallest directly relevant set; do not open candidate skills or conduct documents merely to compare them.
-- On Claude Code, activation means calling `Skill(<catalog-slug>)` before starting that workflow; mentioning a skill in prose does not activate it.
-- A code-changing request requires the coder skill before any edit tool. Claude Code invokes `Skill(devkit-core--coder)`; Codex loads `devkit-coder`. Claude Skill tool arguments use directory slugs such as `devkit-core--coder`, not frontmatter names such as `devkit-coder`.
-- A stack/framework architecture or design request not covered by another core workflow uses `Skill(devkit-core--devkit-router)` on Claude Code or `devkit` on Codex.
-- After reading the selected `SKILL.md`, begin grounding in the user's target immediately. Load references and conduct only when a specific file, layer, risk, or decision requires them; never scan a conduct directory wholesale.
-- Review/test/QA routing follows `plugins/core/conduct/review-routing.md`: `docs/plans/**` uses plan-reviewer; code or a whole branch uses reviewer-deep plus reviewer-business-logic; "test"/"протестируй" uses browser.
-- `devkit-plan-creator` and `devkit-plan-reviewer` require the literal token `ralphex`, except that a review target under `docs/plans/**` may invoke plan-reviewer. Claude Code's built-in `/plan` mode invokes neither.
-- When a skill applies, state which one and why, then activate it. When none applies, proceed without mentioning skill evaluation.
-- Before a top-level final response when completed work may have revealed durable project knowledge, apply
-  `~/.claude/agentic-devkit/plugins/core/conduct/learning-capture-gate.md`. When a candidate passes, Claude Code calls
-  `Skill(devkit-core--learn)`; Codex/Cursor activate `devkit-learn` through their native skill mechanism. Otherwise finish
-  silently. Dispatched subagents never run this gate.
-
 Enabled plugins define eligible conduct, not mandatory context. Follow the loading policy below only when the task
-touches that plugin. Start from its index and open further documents only for concrete layers or risks; never read a
-conduct directory wholesale.
+touches that plugin. Start from its index and open further documents only to resolve concrete layers, risks or decisions
+raised by the target.
 
 ### devkit-core
 
@@ -101,4 +86,8 @@ conduct directory wholesale.
 ### devkit-frontend
 
 - ~/.claude/agentic-devkit/plugins/frontend/conduct/overview.md
+
+### devkit-css
+
+- ~/.claude/agentic-devkit/plugins/css/conduct/overview.md
 <!-- devkit-toolkit:end -->
