@@ -2416,7 +2416,8 @@ _CATEGORY_PHRASES = (
     "задача на мат в один ход",
     "следующая задача",
     "покажи решение",
-    "какая у меня серия",
+    "моя серия",
+    "моя статистика",
     "вернуться к партии",
     # Speech.
     "что ты услышал",
@@ -3627,8 +3628,8 @@ async def test_the_record_counts_only_games_played_out_to_mate_or_a_draw(
     reply = await conversation.handle(OWNER, "мои результаты", context(1))
 
     assert reply.speech.text == (
-        "Я считаю только партии, которые закончились матом или ничьей. Всего партий: 3. "
-        "Побед: 1. Поражений: 1. Ничьих: 1. Самый высокий уровень, на котором вы выиграли: 7."
+        "Вы сыграли до конца 3 партии. 1 победа, 1 поражение, 1 ничья. "
+        "Рекорд — победа на уровне 7. Всего вы сделали 8 ходов. Решённых задач пока нет."
     )
     with session_scope(session_factory) as session:
         assert len(GameRepository(session).find_played_out(OWNER)) == 3
@@ -3642,7 +3643,7 @@ async def test_a_player_without_a_played_out_game_hears_what_is_counted(
 
     reply = await conversation.handle(OWNER, "статистика", context(1))
 
-    assert reply.speech.text == "Я считаю только партии, которые закончились матом или ничьей. Таких партий пока нет."
+    assert reply.speech.text == "Вы пока не закончили ни одной партии и не решили ни одной задачи."
 
 
 def _levels(settings: Settings) -> Settings:

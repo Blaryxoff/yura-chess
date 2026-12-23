@@ -37,6 +37,7 @@ def test_help_opens_with_the_instruction_in_every_mode(utterance: str, mode: Hel
     assert answer.speech.text.startswith(SKILL_INTRO)
     assert "«новая игра белыми уровень пять»" in answer.speech.text
     assert "«пешка е два е четыре»" in answer.speech.text
+    assert "«задача дня»" in answer.speech.spoken()
     assert "Разделы справки" in answer.speech.text
 
 
@@ -69,6 +70,32 @@ def test_help_ends_with_the_current_state_and_the_expected_command(mode: HelpMod
     # The state closes the reply instead of opening it: as an opening it read as
     # a move prompt, at the end it tells the player what to say next.
     assert answer_help("помощь", mode).speech.text.endswith(tail)
+
+
+def test_puzzle_help_distinguishes_daily_challenge_from_ordinary_mate_in_one() -> None:
+    speech = add_pauses(answer_help("справка про задачи", HelpMode.NO_GAME).speech, PauseStyle.EXTENDED)
+
+    assert "«задача дня»" in speech.text
+    assert "для всех" in speech.text
+    assert "в полночь по Москве" in speech.text
+    assert "«задача на мат в один ход»" in speech.text
+    assert len(speech.text) <= TEXT_LIMIT
+    assert len(speech.spoken()) <= TTS_LIMIT
+
+
+@pytest.mark.parametrize("mode", list(HelpMode))
+def test_daily_help_explains_confirmation_and_free_repeats(mode: HelpMode) -> None:
+    speech = add_pauses(answer_help("справка про задачи", mode).speech, PauseStyle.EXTENDED)
+    assert "Ошиблись? Попробуйте ещё раз" in speech.text
+    assert "Если подсказка или ответ прервут серию, я переспрошу" in speech.text
+    assert "«Да» прервёт серию" in speech.text
+    assert "«нет» сохранит" in speech.text
+    assert "На тренировке отвечаю сразу" in speech.text
+    assert "«следующая задача» открывает тренировку" in speech.text
+    assert "«вернуться к партии», затем «продолжить»" in speech.text
+    assert "повтори задачу" in speech.text
+    assert len(speech.text) <= TEXT_LIMIT
+    assert len(speech.spoken()) <= TTS_LIMIT
 
 
 def test_settings_help_names_the_sound_switch() -> None:
@@ -124,3 +151,16 @@ def test_every_rules_page_fits_the_alice_limits(mode: HelpMode) -> None:
         if next_answer is None or next_answer.state == answer.state:
             break
         answer = next_answer
+
+
+@pytest.mark.parametrize("mode", list(HelpMode))
+def test_personal_stats_and_streak_have_separate_spoken_examples(mode: HelpMode) -> None:
+    game = answer_help("справка про партию", mode).speech
+    puzzles = answer_help("справка про задачи", mode).speech
+    assert "«моя статистика»" in game.text
+    assert "«моя серия»" in puzzles.text
+    assert "сколько игроков вас опережают" in puzzles.text
+    assert "«какая у меня серия»" not in puzzles.text
+    for speech in (game, puzzles):
+        assert len(speech.text) <= TEXT_LIMIT
+        assert len(add_pauses(speech, PauseStyle.EXTENDED).spoken()) <= TTS_LIMIT

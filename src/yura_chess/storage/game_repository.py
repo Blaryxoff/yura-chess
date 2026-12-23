@@ -220,6 +220,15 @@ class GameRepository:
         )
         return self._session.scalar(statement)
 
+    def player_move_count(self, owner_key: str) -> int:
+        statement = (
+            select(func.count())
+            .select_from(GameMoveRow)
+            .join(GameRow, GameRow.id == GameMoveRow.game_id)
+            .where(GameRow.owner_key == owner_key, GameMoveRow.actor == MoveActor.PLAYER.value)
+        )
+        return self._session.execute(statement).scalar_one()
+
     def find_played_out(self, owner_key: str) -> list[GameState]:
         statement = select(GameRow).where(GameRow.owner_key == owner_key, GameRow.status == GameStatus.FINISHED.value)
         return [_to_state(row) for row in self._session.scalars(statement)]

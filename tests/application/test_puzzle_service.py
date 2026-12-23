@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import random
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime, timedelta
+from threading import Barrier
 
 import chess
 import pytest
@@ -10,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
+from yura_chess.application import puzzle_service
 from yura_chess.application.command_router import CommandKind, PuzzleQuestion, PuzzleRequest, route
 from yura_chess.application.conversation import ConversationService
 from yura_chess.application.game_service import RequestContext
@@ -18,11 +22,11 @@ from yura_chess.domain.analysis import PositionAnalysis
 from yura_chess.domain.game import PlayerColor
 from yura_chess.domain.puzzle import Puzzle, PuzzleAttemptStatus, PuzzleBucket, PuzzleProfile, catalogue
 from yura_chess.presentation.help_speech import HelpState, HelpTopic
-from yura_chess.presentation.move_speech import SoundEvent
+from yura_chess.presentation.move_speech import SoundEvent, spell_square
 from yura_chess.settings import Settings
 from yura_chess.storage.database import session_scope
 from yura_chess.storage.game_repository import GameRepository
-from yura_chess.storage.models import UsagePuzzlePlayRow
+from yura_chess.storage.models import PUZZLE_ID_LENGTH, PuzzleAttemptRow, UsagePuzzlePlayRow, UsageUserRow
 from yura_chess.storage.puzzle_repository import PuzzleRepository
 
 pytestmark = pytest.mark.anyio
@@ -327,8 +331,8 @@ def test_three_clean_solves_raise_the_difficulty_by_one_step(
     for step in range(3):
         start(puzzles, step * 2 + 1)
         solved = puzzles.play(OWNER, open_puzzle(puzzles), "d7e8", context(step * 2 + 2))
-        # The announced series is the one the player is on, promotion or not.
-        assert f"Ваша серия: {step + 1}." in solved.speech.text
+        assert "сери" not in solved.speech.text.lower()
+        assert "Задача решена" in solved.speech.text
         if step < 2:
             assert profile(session_factory).bucket is PuzzleBucket.MEDIUM
 
@@ -507,7 +511,7 @@ def test_the_series_is_reported_without_touching_the_attempt(
 
     reply = puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.STREAK), context(2), open_puzzle(puzzles))
 
-    assert "серия" in reply.speech.text or "решено задач" in reply.speech.text
+    assert reply.speech.text == "Серии пока нет. Впереди никого."
     assert reply.active is True
     assert attempt(session_factory, MATE_IN_ONE).revision == before.revision
 
@@ -568,7 +572,7 @@ async def test_a_current_puzzle_question_without_one_explains_how_to_start(
     assert puzzles.find_open(OWNER) is None
 
 
-@pytest.mark.parametrize("utterance", ["какие задачи я решал", "сколько задач я решил", "история моих задач"])
+@pytest.mark.parametrize("utterance", ["какие задачи я решал", "история моих задач"])
 async def test_history_questions_give_an_honest_read_only_answer(
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
@@ -581,8 +585,8 @@ async def test_history_questions_give_an_honest_read_only_answer(
 
     reply = await conversation.handle(OWNER, utterance, context(2), opened.state)
 
-    assert "пока не считаю" in reply.speech.text
-    assert "какая у меня серия" in reply.speech.text
+    assert "Списка" in reply.speech.text
+    assert "Вы пока не решили ни одной задачи." in reply.speech.text
     assert attempt(session_factory, MATE_IN_TWO) == before
 
 
@@ -769,3 +773,443 @@ def test_puzzle_commands_are_routed_before_the_game_commands() -> None:
     # A game command that merely mentions another game stays a game command.
     assert route("сыграем еще партию").kind is CommandKind.REMATCH
     assert route("сдаюсь", chess.Board()).kind is CommandKind.RESIGN
+
+
+def test_daily_challenge_rolls_over_at_moscow_midnight(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime(2026, 12, 23, 20, 59, 59, tzinfo=UTC)
+
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return now.astimezone(tz)
+
+    monkeypatch.setattr(puzzle_service, "datetime", Clock)
+    puzzles = service(session_factory)
+    daily = PuzzleRequest(PuzzleQuestion.DAILY)
+    for phrase in ("задача дня", "дай задачу дня", "покажи задачу дня"):
+        assert route(phrase).puzzle == daily
+    assert route("не давай задачу дня").puzzle is None
+    first = puzzles.answer(OWNER, daily, context(1), None)
+    opened = open_puzzle(puzzles)
+    assert opened.attempt.puzzle_id.startswith("20261223:")
+    other = "q" * 64
+    assert puzzles.answer(other, daily, context(2), None).speech == first.speech
+    puzzles.hint(OWNER, opened, context(3))
+    hinted = open_puzzle(puzzles)
+    assert hinted.attempt.hints == 1
+    assert "не засчитается" in puzzles.answer(OWNER, daily, context(4), hinted).speech.text
+    assert open_puzzle(puzzles) == hinted
+    previous = open_puzzle(puzzles, other)
+    now = datetime(2026, 12, 23, 21, tzinfo=UTC)
+    assert puzzles.answer(OWNER, daily, context(1), hinted) == first
+    assert puzzles.find_open(OWNER) is None
+    puzzles.answer(OWNER, daily, context(5), None)
+    today = open_puzzle(puzzles)
+    assert today.attempt.puzzle_id.startswith("20261224:")
+    assert today.puzzle.id != opened.puzzle.id
+    assert today.attempt.hints == 0
+    assert puzzles.find_open(other) is None
+    puzzles.play(OWNER, today, today.expected, context(6))
+    assert profile(session_factory).clean_streak == 0
+    practice = service(session_factory, MATE_IN_ONE)
+    start(practice, 7)
+    regular = open_puzzle(practice)
+    assert regular.attempt.puzzle_id == MATE_IN_ONE
+    assert "уже решили" in puzzles.answer(OWNER, daily, context(8), regular).speech.text
+    assert open_puzzle(practice) == regular
+    assert profile(session_factory).clean_streak == 0
+    late = puzzles.play(other, previous, previous.expected, context(9))
+    assert "Новая задача" in late.speech.text
+    assert puzzles.personal_stats(other) == (0, 0)
+
+
+def test_daily_pool_has_distinct_voice_solvable_positions() -> None:
+    pool = puzzle_service.daily_catalogue()
+    assert len(pool) == 1000
+    positions = set()
+    for puzzle in pool:
+        assert len(f"20261224:{puzzle.id}") <= PUZZLE_ID_LENGTH
+        setup, solution = puzzle.moves
+        board = chess.Board(puzzle.fen)
+        board.push_uci(setup)
+        assert len(board.piece_map()) <= 8
+        positions.add(board.board_fen())
+        spoken = f"{spell_square(solution[:2])} {spell_square(solution[2:])}"
+        assert route(spoken, board).move == solution
+        board.push_uci(solution)
+        assert board.is_checkmate()
+    assert len(positions) == len(pool)
+
+
+@pytest.mark.parametrize("help_kind", ["hint", "solution"])
+def test_daily_help_cannot_be_erased_by_reopening(session_factory: sessionmaker[Session], help_kind: str) -> None:
+    puzzles = service(session_factory)
+    daily = PuzzleRequest(PuzzleQuestion.DAILY)
+    puzzles.answer(OWNER, daily, context(1), None)
+    current = open_puzzle(puzzles)
+    if help_kind == "hint":
+        puzzles.hint(OWNER, current, context(2))
+        puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.EXIT), context(3), open_puzzle(puzzles))
+    else:
+        puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.SOLUTION), context(2), current)
+    puzzles.answer(OWNER, daily, context(4), None)
+    reopened = open_puzzle(puzzles)
+    reply = puzzles.play(OWNER, reopened, reopened.expected, context(5))
+    assert "не входит в серию" in reply.speech.text
+    assert profile(session_factory).clean_streak == 0
+    assert attempt(session_factory, current.attempt.puzzle_id).streak == 0
+
+
+def test_daily_rewards_count_calendar_days_and_replay_once(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    day = date(2026, 12, 28)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    puzzles = service(session_factory)
+    daily = PuzzleRequest(PuzzleQuestion.DAILY)
+    for i in range(10):
+        puzzles.answer(OWNER, daily, context(i * 10 + 1), None)
+        current = open_puzzle(puzzles)
+        if i == 7:
+            puzzles.hint(OWNER, current, context(i * 10 + 2))
+            current = open_puzzle(puzzles)
+        else:
+            puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.REPEAT), context(i * 10 + 2), current)
+        move = context(i * 10 + 3)
+        result = puzzles.play(OWNER, current, current.expected, move)
+        assert puzzles.play(OWNER, current, current.expected, move) == result
+        expected = i + 1 if i < 7 else (0 if i == 7 else 1)
+        assert attempt(session_factory, current.attempt.puzzle_id).streak == expected
+        if i == 2:
+            assert "Три дня подряд" in result.speech.text
+        if i == 6:
+            assert "Целая неделя" in result.speech.text
+        query = puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.STREAK), context(i * 10 + 4), None)
+        assert (f"Ваша серия — {expected} " if expected else "Серии пока нет.") in query.speech.text
+        day += timedelta(days=2 if i == 8 else 1)
+
+
+@pytest.mark.parametrize("phrase", ["помоги решить задачу", "помоги с задачей", "дай подсказку"])
+async def test_requesting_puzzle_help_keeps_the_position_and_disqualifies_the_solve(
+    session_factory: sessionmaker[Session], offline_settings: Settings, phrase: str
+) -> None:
+    puzzles = service(session_factory)
+    conversation = ConversationService(session_factory, FakeEngine(), offline_settings, puzzles)
+    opened = await conversation.handle(OWNER, "задача дня", context(1, new=True))
+    before = open_puzzle(puzzles)
+    reply = await conversation.handle(OWNER, phrase, context(2), opened.state)
+    assert reply.speech.text == "С подсказкой день не засчитается. Подсказать?"
+    assert open_puzzle(puzzles) == before
+    confirmed = await conversation.handle(OWNER, "да", context(3), reply.state)
+    assert "Подсказка:" in confirmed.speech.text and "решение — мат" not in confirmed.speech.text
+    assert confirmed.state.pending_action is None
+    after = open_puzzle(puzzles)
+    assert before.puzzle == after.puzzle
+    assert after.attempt.hints == 1
+    solved = puzzles.play(OWNER, after, after.expected, context(4))
+    assert "не входит в серию" in solved.speech.text
+    assert profile(session_factory).clean_streak == 0
+
+
+@pytest.mark.parametrize("days", [3, 7, 14, 30, 100, 365])
+def test_daily_milestones_reward_long_runs(days: int) -> None:
+    assert "!" in puzzle_service._daily_praise(days)
+    assert not puzzle_service._daily_praise(0)
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Сколько дней в моей серии?",
+        "Сколько дней длится моя серия?",
+        "Сколько игроков меня обгоняют?",
+        "Сколько дней подряд я решаю задачу дня?",
+        "Сколько дней я решаю задачи подряд?",
+        "Сколько дней подряд я решаю задачи?",
+        "Сколько игроков впереди меня?",
+        "Сколько человек меня опережают?",
+        "У скольких игроков серия длиннее моей?",
+        "Сколько игроков выше меня?",
+        "Сколько людей впереди меня?",
+    ],
+)
+def test_daily_streak_questions(phrase: str) -> None:
+    assert route(phrase).puzzle == PuzzleRequest(PuzzleQuestion.DAILY_STREAK)
+
+
+@pytest.mark.parametrize("phrase", ["Моя серия", "Какая у меня серия?"])
+def test_general_streak_questions(phrase: str) -> None:
+    assert route(phrase).puzzle == PuzzleRequest(PuzzleQuestion.STREAK)
+
+
+def test_daily_credit_varies_and_keeps_milestones() -> None:
+    rewards = [puzzle_service._daily_praise(days) for days in range(1, 9)]
+    assert len({reward.split("!")[0] for reward in rewards[1:]}) >= 3
+    assert "Первый день" in rewards[0]
+    assert "Три дня подряд" in rewards[2]
+    assert "Целая неделя" in rewards[6]
+    assert all(len(reward) <= 52 for reward in rewards)
+    assert not puzzle_service._daily_praise(0)
+
+
+async def test_daily_help_confirmation_expires_with_the_attempt(
+    session_factory: sessionmaker[Session], offline_settings: Settings
+) -> None:
+    puzzles = service(session_factory, MATE_IN_ONE)
+    conversation = ConversationService(session_factory, FakeEngine(), offline_settings, puzzles)
+    opened = await conversation.handle(OWNER, "задача дня", context(1, new=True))
+    warning = await conversation.handle(OWNER, "подскажи", context(2), opened.state)
+    start(puzzles, 3)
+    practice = open_puzzle(puzzles)
+    stale = await conversation.handle(OWNER, "да", context(4), warning.state)
+    assert "изменилась" in stale.speech.text
+    assert open_puzzle(puzzles) == practice
+    immediate = await conversation.handle(OWNER, "подскажи", context(5), stale.state)
+    assert "Подсказка:" in immediate.speech.text
+
+
+@pytest.mark.parametrize(
+    "phrase, response, answer",
+    [
+        ("подскажи", "да подскажи", "Подсказка:"),
+        ("покажи решение", "да покажи решение", "Решение:"),
+    ],
+)
+async def test_daily_help_warning_names_the_streak_at_risk(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    phrase: str,
+    response: str,
+    answer: str,
+) -> None:
+    day = date(2026, 12, 1)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    puzzles = service(session_factory)
+    for i in range(7):
+        puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.DAILY), context(2 * i), None)
+        opened = open_puzzle(puzzles)
+        puzzles.play(OWNER, opened, opened.expected, context(2 * i + 1))
+        day += timedelta(days=1)
+    conversation = ConversationService(session_factory, FakeEngine(), offline_settings, puzzles)
+    today = await conversation.handle(OWNER, "задача дня", context(15, new=True))
+    warning = await conversation.handle(OWNER, phrase, context(16), today.state)
+    assert "из 7 дней" in warning.speech.text and "прервёт" in warning.speech.text
+    assert len(warning.speech.text) <= 65
+    confirmed = await conversation.handle(OWNER, response, context(17), warning.state)
+    assert answer in confirmed.speech.text
+    score = await conversation.handle(OWNER, "какая у меня серия", context(18), confirmed.state)
+    assert "Серии пока нет." in score.speech.text
+
+
+def test_daily_ranking_addresses_the_player(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    today = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: today)
+    key = puzzle_service._daily_key(today)
+    now = datetime(2026, 12, 23, 10)
+    with session_factory.begin() as db:
+        for owner, days in ((OWNER, 7), ("a" * 64, 8), ("b" * 64, 9), ("c" * 64, 10)):
+            db.add(UsageUserRow(owner_key=owner, traffic_source="real", first_seen_at=now, last_seen_at=now))
+            db.add(PuzzleAttemptRow(owner_key=owner, puzzle_id=key, status="solved", streak=days))
+    reply = service(session_factory).answer(OWNER, PuzzleRequest(PuzzleQuestion.DAILY_STREAK), context(1), None)
+    assert reply.speech.text == "Ваша серия — 7 дней. Впереди вас 3 игрока."
+
+
+def test_wrong_daily_move_keeps_streak_until_a_hint_or_midnight(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    puzzles = service(session_factory)
+    daily = PuzzleRequest(PuzzleQuestion.DAILY)
+    stats = PuzzleRequest(PuzzleQuestion.DAILY_STREAK)
+    puzzles.answer(OWNER, daily, context(1), None)
+    yesterday = open_puzzle(puzzles)
+    puzzles.play(OWNER, yesterday, yesterday.expected, context(2))
+    day += timedelta(days=1)
+    puzzles.answer(OWNER, daily, context(3), None)
+    today = open_puzzle(puzzles)
+    board = today.board()
+    wrong = next(m.uci() for m in board.legal_moves if not board.san(m).endswith("#"))
+    first = puzzles.play(OWNER, today, wrong, context(4))
+    assert "ещё раз" in first.speech.text
+    assert puzzles.play(OWNER, today, wrong, context(4)) == first
+    retried = open_puzzle(puzzles)
+    assert retried.attempt.mistakes == 1 and retried.eligible_today()
+    assert "1 день" in puzzles.answer(OWNER, stats, context(5), retried).speech.text
+    puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.EXIT), context(6), retried)
+    puzzles.answer(OWNER, daily, context(7), None)
+    reopened = open_puzzle(puzzles)
+    assert reopened.eligible_today() and reopened.puzzle == today.puzzle
+    solved = puzzles.play(OWNER, reopened, reopened.expected, context(8))
+    assert "2 дня" in solved.speech.text
+    repeated = puzzles.answer(OWNER, daily, context(9), None)
+    assert "2 дня" in repeated.speech.text and "завтра" in repeated.speech.text.lower()
+    assert puzzles.find_open(OWNER) is None
+    assert profile(session_factory) == PuzzleProfile(OWNER)
+
+
+def test_daily_reveals_do_not_demote_practice(session_factory: sessionmaker[Session]) -> None:
+    puzzles = service(session_factory)
+    baseline = PuzzleProfile(OWNER, clean_streak=2)
+    store_profile(session_factory, baseline)
+    for offset in (0, 2):
+        puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.DAILY), context(1 + offset), None)
+        puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.SOLUTION), context(2 + offset), open_puzzle(puzzles))
+    assert profile(session_factory) == baseline
+
+
+def test_daily_hints_are_piece_square_move(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: date(2026, 12, 23))
+    puzzles = service(session_factory)
+    puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.DAILY), context(1), None)
+    current = open_puzzle(puzzles)
+    first = puzzles.hint(OWNER, current, context(2))
+    assert "ладья" in first.speech.text.lower()
+    assert puzzles.hint(OWNER, current, context(2)) == first
+    second = puzzles.hint(OWNER, open_puzzle(puzzles), context(3))
+    assert "h1" in second.speech.text
+    third = puzzles.hint(OWNER, open_puzzle(puzzles), context(4))
+    assert "g1" in third.speech.text and "h1" in third.speech.text
+
+
+def test_next_candidates_never_include_daily_or_just_solved_practice(
+    session_factory: sessionmaker[Session],
+) -> None:
+    reserved = {p.id for p in puzzle_service.daily_catalogue()}
+
+    class StrictChoice(random.Random):
+        previous = ""
+
+        def choice(self, seq):
+            assert seq
+            assert not {entry.id for entry in seq} & (reserved | {self.previous})
+            self.previous = seq[0].id
+            return seq[0]
+
+    puzzles = PuzzleService(session_factory, StrictChoice())
+    daily = PuzzleRequest(PuzzleQuestion.DAILY)
+    puzzles.answer(OWNER, daily, context(1), None)
+    current = open_puzzle(puzzles)
+    puzzles.play(OWNER, current, current.expected, context(2))
+    for i, theme in enumerate(("mateIn1", "mateIn1", None, "mateIn2", "fork")):
+        request = PuzzleRequest(PuzzleQuestion.NEXT, theme=theme)
+        puzzles.answer(OWNER, request, context(3 + i * 2), None)
+        practice = open_puzzle(puzzles)
+        if i < 2:
+            puzzles.play(OWNER, practice, practice.expected, context(4 + i * 2))
+        else:
+            puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.EXIT), context(4 + i * 2), practice)
+
+
+@pytest.mark.parametrize(
+    "n,expected",
+    [
+        (0, "игроков"),
+        (1, "игрок"),
+        (2, "игрока"),
+        (4, "игрока"),
+        (5, "игроков"),
+        (11, "игроков"),
+        (12, "игроков"),
+        (13, "игроков"),
+        (14, "игроков"),
+        (21, "игрок"),
+        (22, "игрока"),
+        (101, "игрок"),
+    ],
+)
+def test_daily_rank_plural_forms(n: int, expected: str) -> None:
+    assert puzzle_service.plural_form(n, ("игрок", "игрока", "игроков")) == expected
+
+
+async def test_stale_help_confirmation_cannot_spend_credit_after_a_wrong_move_or_midnight(
+    session_factory: sessionmaker[Session], offline_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    puzzles = service(session_factory)
+    conversation = ConversationService(session_factory, FakeEngine(), offline_settings, puzzles)
+    today = await conversation.handle(OWNER, "хочу задачу дня", context(1, new=True))
+    warning = await conversation.handle(OWNER, "подскажи", context(2), today.state)
+    current = open_puzzle(puzzles)
+    board = current.board()
+    wrong = next(m.uci() for m in board.legal_moves if not board.san(m).endswith("#"))
+    puzzles.play(OWNER, current, wrong, context(3))
+    stale = await conversation.handle(OWNER, "да", context(4), warning.state)
+    assert "изменилась" in stale.speech.text
+    assert open_puzzle(puzzles).eligible_today()
+    again = await conversation.handle(OWNER, "покажи решение", context(5), stale.state)
+    assert "день не засчитается" in again.speech.text
+    day += timedelta(days=1)
+    after = await conversation.handle(OWNER, "да", context(6), again.state)
+    assert "изменилась" in after.speech.text
+    assert puzzles.find_open(OWNER) is None
+    await conversation.handle(OWNER, "открой задачу дня", context(7), after.state)
+    assert open_puzzle(puzzles).eligible_today()
+
+
+def test_daily_hint_and_solve_race_cannot_award_both(session_factory: sessionmaker[Session]) -> None:
+    puzzles = service(session_factory)
+    puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.DAILY), context(1), None)
+    current = open_puzzle(puzzles)
+    barrier = Barrier(2, timeout=5)
+
+    def solve():
+        barrier.wait()
+        return puzzles.play(OWNER, current, current.expected, context(2))
+
+    def hint():
+        barrier.wait()
+        return puzzles.hint(OWNER, current, context(3))
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        result = workers.submit(solve)
+        help_result = workers.submit(hint)
+        solved, helped = result.result(), help_result.result()
+    stored = attempt(session_factory, current.attempt.puzzle_id)
+    assert (stored.streak, stored.hints) in {(1, 0), (0, 1)}
+    assert ("Первый день" in solved.speech.text) == (stored.streak == 1)
+    assert ("Подсказка:" in helped.speech.text) == (stored.hints == 1)
+    assert puzzles.play(OWNER, current, current.expected, context(2)) == solved
+    assert puzzles.hint(OWNER, current, context(3)) == helped
+
+
+def test_daily_schedule_is_independent_of_catalogue_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    from yura_chess.domain import puzzle as domain
+
+    day = date(2026, 12, 23)
+    expected = puzzle_service._daily_key(day)
+    shuffled = list(domain.daily_catalogue())
+    random.Random(67).shuffle(shuffled)
+    monkeypatch.setattr(domain, "daily_catalogue", lambda: tuple(shuffled))
+    domain.daily_schedule.cache_clear()
+    try:
+        assert puzzle_service._daily_key(day) == expected
+        assert puzzle_service._daily_key(day + timedelta(days=1)) != expected
+    finally:
+        domain.daily_schedule.cache_clear()
+
+
+@pytest.mark.parametrize("n,unit", [(1, "дня"), (2, "дней"), (11, "дней"), (21, "дня"), (22, "дней"), (101, "дня")])
+def test_streak_warning_uses_genitive_days(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch, n: int, unit: str
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    with session_factory.begin() as db:
+        db.add(
+            PuzzleAttemptRow(
+                owner_key=OWNER, puzzle_id=puzzle_service._daily_key(day - timedelta(days=1)), status="solved", streak=n
+            )
+        )
+    puzzles = service(session_factory)
+    puzzles.answer(OWNER, PuzzleRequest(PuzzleQuestion.DAILY), context(1), None)
+    warning = puzzles.help_warning(open_puzzle(puzzles), PuzzleQuestion.HINT)
+    assert f"из {n} {unit}." in warning.text

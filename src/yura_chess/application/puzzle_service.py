@@ -24,11 +24,13 @@ from __future__ import annotations
 import json
 import random
 from dataclasses import dataclass, replace
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import chess
 from sqlalchemy.orm import Session, sessionmaker
 
-from yura_chess.application.command_router import PuzzleQuestion, PuzzleRequest
+from yura_chess.application.command_router import PendingPuzzleAction, PuzzleQuestion, PuzzleRequest
 from yura_chess.application.game_service import RequestContext
 from yura_chess.domain.puzzle import (
     CLEAN_SOLVES_TO_PROMOTE,
@@ -38,9 +40,13 @@ from yura_chess.domain.puzzle import (
     PuzzleAttemptStatus,
     PuzzleProfile,
     catalogue,
+    daily_catalogue,
+    daily_schedule,
 )
 from yura_chess.presentation.move_speech import PIECE_NAMES, SoundEvent, Speech, describe_move
+from yura_chess.presentation.player_stats import solved_text, streak_text
 from yura_chess.presentation.position_speech import read_board
+from yura_chess.presentation.russian import plural_form
 from yura_chess.storage.database import run_transaction_with_deadlock_retry, session_scope
 from yura_chess.storage.game_repository import GameRepository
 from yura_chess.storage.models import RequestReplayRow
@@ -58,6 +64,24 @@ class OpenPuzzle:
 
     puzzle: Puzzle
     attempt: PuzzleAttempt
+
+    @property
+    def is_replay(self) -> bool:
+        return ":" in self.attempt.puzzle_id and self.attempt.puzzle_id.startswith("r")
+
+    def expired(self) -> bool:
+        if ":" not in self.attempt.puzzle_id:
+            return False
+        day = _moscow_day()
+        key = _replay_key(day) if self.is_replay else _daily_key(day)
+        return self.attempt.puzzle_id != key
+
+    def eligible_today(self) -> bool:
+        return (
+            not self.attempt.hints
+            and ":" in self.attempt.puzzle_id
+            and self.attempt.puzzle_id == _daily_key(_moscow_day())
+        )
 
     def board(self) -> chess.Board:
         """The position as the player sees it right now."""
@@ -86,6 +110,70 @@ class PuzzleReply:
     sound: SoundEvent | None = None
 
 
+def _daily_puzzle(day: date) -> Puzzle:
+    pool = daily_schedule()
+    return pool[day.toordinal() % len(pool)]
+
+
+def _daily_key(day: date) -> str:
+    return f"{day:%Y%m%d}:{_daily_puzzle(day).id}"
+
+
+def _replay_key(day: date) -> str:
+    # A separate, dated slot keeps the scored attempt immutable, including during a replay.
+    return f"r{day.toordinal()}:{_daily_puzzle(day).id}"
+
+
+_EXPIRED = Speech.of("Новая задача уже доступна. Скажите «задача дня».")
+
+
+def _previous_streak(repository: PuzzleRepository, owner: str, today: date) -> int:
+    previous = repository.find_attempt(owner, _daily_key(today - timedelta(days=1)))
+    return previous.streak if previous is not None and previous.status is PuzzleAttemptStatus.SOLVED else 0
+
+
+_DAY_CREDIT = (
+    "Уже {days} подряд!",
+    "Ваша серия — {days}!",
+    "Ещё один день! Теперь {days} подряд.",
+    "Серия продлена до {total}!",
+)
+
+
+def _day_count(days: int) -> str:
+    return f"{days} {plural_form(days, ('день', 'дня', 'дней'))}"
+
+
+def _daily_praise(streak: int) -> str:
+    if not streak:
+        return ""
+    milestones = {
+        1: "Первый день засчитан!",
+        3: "Три дня подряд!",
+        7: "Целая неделя без подсказок!",
+        14: "Две недели подряд!",
+        30: "Тридцать дней без пропусков!",
+        100: "Сто дней подряд! Браво!",
+        365: "Целый год без пропусков!",
+    }
+    if streak in milestones:
+        return f" {milestones[streak]}"
+    credit = _DAY_CREDIT[(streak - 2) % len(_DAY_CREDIT)]
+    unit = plural_form(streak, ("дня", "дней", "дней"))
+    return " " + credit.format(days=_day_count(streak), total=f"{streak} {unit}")
+
+
+def _current_streak(repository: PuzzleRepository, owner_key: str, today: date) -> int:
+    current = repository.find_attempt(owner_key, _daily_key(today))
+    if current and (current.status is PuzzleAttemptStatus.SOLVED or current.hints):
+        return current.streak
+    return _previous_streak(repository, owner_key, today)
+
+
+def _moscow_day() -> date:
+    return datetime.now(ZoneInfo("Europe/Moscow")).date()
+
+
 class PuzzleService:
     """Run one owner's puzzle attempt; no game, and no engine, is involved."""
 
@@ -97,14 +185,26 @@ class PuzzleService:
         self._session_factory = session_factory
         self._random = random_source or random.Random()
 
-    def find_open(self, owner_key: str) -> OpenPuzzle | None:
-        """The unfinished puzzle this owner is on, if there is one."""
+    def personal_stats(self, owner_key: str) -> tuple[int, int]:
+        """Return distinct solved positions and the current daily streak."""
         with session_scope(self._session_factory) as session:
-            attempt = PuzzleRepository(session).find_active_attempt(owner_key)
-        if attempt is None:
-            return None
-        puzzle = _find_puzzle(attempt.puzzle_id)
-        return OpenPuzzle(puzzle, attempt) if puzzle is not None else None
+            repository = PuzzleRepository(session)
+            return repository.solved_count(owner_key), _current_streak(repository, owner_key, _moscow_day())
+
+    def find_open(self, owner_key: str) -> OpenPuzzle | None:
+        return self.find_for_turn(owner_key)[0]
+
+    def find_for_turn(self, owner_key: str) -> tuple[OpenPuzzle | None, bool]:
+        """Signal expiration so a late puzzle move cannot land on the player's game."""
+        with session_scope(self._session_factory) as session:
+            repository = PuzzleRepository(session)
+            attempt = repository.find_active_attempt(owner_key)
+            opened = _open_attempt(attempt) if attempt else None
+            if opened is None or not opened.expired():
+                return opened, False
+            if repository.is_current(owner_key, opened.attempt):
+                self._close(repository, opened.attempt, showed_solution=False, counted=False)
+            return None, True
 
     def replayed_response(self, owner_key: str, context: RequestContext) -> PuzzleReply | None:
         """Return an exact stored puzzle answer before routing can reinterpret it."""
@@ -125,20 +225,21 @@ class PuzzleService:
         context: RequestContext,
         open_puzzle: OpenPuzzle | None,
     ) -> PuzzleReply:
-        """Answer one puzzle command; read-only questions never claim the request."""
-        if request.question is PuzzleQuestion.STREAK:
-            return self._streak(owner_key, open_puzzle is not None)
-        if request.question is PuzzleQuestion.HISTORY:
+        """Store changing ranking answers for exact replay alongside puzzle actions."""
+        if request.question is PuzzleQuestion.DAILY_EXPIRED:
+            return PuzzleReply(_EXPIRED, active=open_puzzle is not None)
+        if request.question is PuzzleQuestion.DAILY_UNAVAILABLE:
             return PuzzleReply(
-                Speech.of(
-                    "Полную историю решений и общее число решенных задач я пока не считаю. "
-                    "Могу назвать текущую серию: скажите «какая у меня серия»."
-                ),
+                Speech.of("Задача дня — мат в один ход. Новая появится в полночь по Москве."),
                 active=open_puzzle is not None,
             )
-        if request.question is PuzzleQuestion.REPEAT:
+        if request.question in {PuzzleQuestion.HINT, PuzzleQuestion.REPEAT}:
+            if open_puzzle is not None and open_puzzle.expired():
+                return PuzzleReply(_EXPIRED, active=False)
             if open_puzzle is None:
                 return PuzzleReply(Speech.of("Сейчас нет задачи. Скажите «дай задачу»."), active=False)
+            if request.question is PuzzleQuestion.HINT:
+                return self.hint(owner_key, open_puzzle, context)
             return self.present(open_puzzle, lead="Повторяю. ")
         return run_transaction_with_deadlock_retry(
             self._session_factory,
@@ -158,7 +259,23 @@ class PuzzleService:
         if not created:
             return _stored_reply(replay) or self._replayed(owner_key, PuzzleRepository(session))
         puzzles = PuzzleRepository(session)
-        if request.question is PuzzleQuestion.EXIT:
+        if open_puzzle and open_puzzle.expired() and request.question is PuzzleQuestion.SOLUTION:
+            return self._finalize(games, replay, PuzzleReply(_EXPIRED, active=False))
+        if (
+            open_puzzle is not None
+            and request.question
+            in {PuzzleQuestion.EXIT, PuzzleQuestion.SOLUTION, PuzzleQuestion.START, PuzzleQuestion.NEXT}
+            and not puzzles.is_current(owner_key, open_puzzle.attempt)
+        ):
+            return self._finalize(games, replay, self._replayed(owner_key, puzzles))
+        if request.question in {PuzzleQuestion.HISTORY, PuzzleQuestion.SOLVED_COUNT}:
+            lead = "Списка решённых задач пока нет. " if request.question is PuzzleQuestion.HISTORY else ""
+            reply = PuzzleReply(
+                Speech.of(lead + solved_text(puzzles.solved_count(owner_key))), active=open_puzzle is not None
+            )
+        elif request.question in {PuzzleQuestion.STREAK, PuzzleQuestion.DAILY_STREAK, PuzzleQuestion.RANK}:
+            reply = self._streak(puzzles, owner_key, open_puzzle is not None, request.question)
+        elif request.question is PuzzleQuestion.EXIT:
             if open_puzzle is not None:
                 self._close(puzzles, open_puzzle.attempt, showed_solution=False)
             reply = PuzzleReply(
@@ -183,7 +300,11 @@ class PuzzleService:
             if not created:
                 return _stored_reply(replay) or self._replayed(owner_key, PuzzleRepository(session))
             puzzles = PuzzleRepository(session)
-            puzzles.record_play(owner_key, open_puzzle.puzzle.id)
+            if open_puzzle.expired():
+                return self._finalize(games, replay, PuzzleReply(_EXPIRED, active=False))
+            if not puzzles.is_current(owner_key, open_puzzle.attempt):
+                return self._finalize(games, replay, self._replayed(owner_key, puzzles))
+            puzzles.record_play(owner_key, open_puzzle.attempt.puzzle_id)
             board = open_puzzle.board()
             expected = chess.Move.from_uci(open_puzzle.expected)
             move = chess.Move.from_uci(move_uci)
@@ -199,7 +320,9 @@ class PuzzleService:
                 )
                 reply = PuzzleReply(
                     Speech.of(
-                        f"Ход {_phrase(board, move)} задачу не решает. "
+                        "Это не мат. Попробуйте ещё раз."
+                        if ":" in attempt.puzzle_id
+                        else f"Ход {_phrase(board, move)} задачу не решает. "
                         "Назовите другой ход или скажите «покажи решение»."
                     ),
                     active=True,
@@ -209,7 +332,7 @@ class PuzzleService:
             return self._finalize(games, replay, reply)
 
     def hint(self, owner_key: str, open_puzzle: OpenPuzzle, context: RequestContext) -> PuzzleReply:
-        """Four escalating hints; a re-delivered request advances none of them."""
+        """Daily puzzles skip the theme hint because their goal is already known."""
         with session_scope(self._session_factory) as session:
             games = GameRepository(session)
             replay, created = self._claim(games, owner_key, context)
@@ -217,6 +340,11 @@ class PuzzleService:
                 return _stored_reply(replay) or self._replayed(owner_key, PuzzleRepository(session))
             puzzles = PuzzleRepository(session)
             attempt = open_puzzle.attempt
+            if open_puzzle.expired():
+                return self._finalize(games, replay, PuzzleReply(_EXPIRED, active=False))
+            if not puzzles.is_current(owner_key, attempt):
+                return self._finalize(games, replay, self._replayed(owner_key, puzzles))
+            daily = ":" in attempt.puzzle_id
             stage = min(attempt.hints + 1, MAX_PUZZLE_HINT)
             puzzles.advance(
                 attempt.owner_key,
@@ -228,7 +356,7 @@ class PuzzleService:
             )
             board = open_puzzle.board()
             reply = PuzzleReply(
-                Speech.of(_hint_text(board, chess.Move.from_uci(open_puzzle.expected), stage)),
+                Speech.of(_hint_text(board, chess.Move.from_uci(open_puzzle.expected), stage + int(daily))),
                 active=True,
             )
             return self._finalize(games, replay, reply)
@@ -236,20 +364,66 @@ class PuzzleService:
     def abandon(self, owner_key: str, open_puzzle: OpenPuzzle) -> None:
         """Leave the puzzle behind because the player asked for a game instead."""
         with session_scope(self._session_factory) as session:
-            self._close(PuzzleRepository(session), open_puzzle.attempt, showed_solution=False)
+            repository = PuzzleRepository(session)
+            if repository.is_current(owner_key, open_puzzle.attempt):
+                self._close(repository, open_puzzle.attempt, showed_solution=False)
 
     @staticmethod
     def resume_prompt(open_puzzle: OpenPuzzle) -> Speech:
         """Ask about the unfinished puzzle, not about an unfinished game."""
         board = open_puzzle.board()
         side = "белых" if board.turn == chess.WHITE else "черных"
+        if open_puzzle.expired():
+            return _EXPIRED
+        if open_puzzle.is_replay:
+            return Speech.of("Продолжить повтор задачи дня без зачёта?")
         return Speech.of(f"У вас есть нерешенная задача, ход {side}. Продолжить ее?")
+
+    def daily_retry(self, owner_key: str) -> tuple[PendingPuzzleAction, Speech] | None:
+        with session_scope(self._session_factory) as session:
+            attempt = PuzzleRepository(session).find_attempt(owner_key, _daily_key(_moscow_day()))
+        if attempt is None or attempt.status not in {PuzzleAttemptStatus.FAILED, PuzzleAttemptStatus.SOLVED}:
+            return None
+        prompt = (
+            "Вы уже решили задачу дня. Повторить без зачёта?"
+            if attempt.status is PuzzleAttemptStatus.SOLVED
+            else "Вы уже слышали решение. Попробовать ещё раз без зачёта?"
+        )
+        return PendingPuzzleAction(PuzzleQuestion.DAILY, attempt.puzzle_id, attempt.revision), Speech.of(prompt)
+
+    def help_warning(self, open_puzzle: OpenPuzzle, question: PuzzleQuestion) -> Speech:
+        with session_scope(self._session_factory) as session:
+            days = _previous_streak(PuzzleRepository(session), open_puzzle.attempt.owner_key, _moscow_day())
+        hint = question is PuzzleQuestion.HINT
+        prompt = "Подсказать?" if hint else "Показать решение?"
+        if days:
+            unit = plural_form(days, ("дня", "дней", "дней"))
+            if hint:
+                return Speech.of(f"Подсказка прервёт серию из {days} {unit}. {prompt}")
+            return Speech.of(f"Если покажу ответ, серия из {days} {unit} прервётся. {prompt}")
+        condition = "С подсказкой" if hint else "Если покажу ответ,"
+        return Speech.of(f"{condition} день не засчитается. {prompt}")
 
     def present(self, open_puzzle: OpenPuzzle, lead: str = "") -> PuzzleReply:
         """Read the position out; the attempt itself is not touched."""
         board = open_puzzle.board()
         side = "белых" if board.turn == chess.WHITE else "черных"
-        reading = read_board(board).speech.text
+        daily = ":" in open_puzzle.attempt.puzzle_id
+        reading = read_board(board, complete=daily).speech.text
+        if daily:
+            if open_puzzle.expired():
+                return PuzzleReply(_EXPIRED, active=False)
+            if lead:
+                intro = f"{lead}Ход {side}."
+            elif open_puzzle.is_replay:
+                intro = f"Мат в один ход. Ход {side}."
+            else:
+                rule = "Для серии решите без подсказок." if not open_puzzle.attempt.hints else "День не засчитается."
+                intro = f"Задача дня — мат в один ход. {rule} Ход {side}."
+            return PuzzleReply(
+                Speech.of(f"{intro} {reading} Назовите ход."),
+                active=True,
+            )
         return PuzzleReply(
             Speech.of(f"{lead}Задача, ход {side}. {reading} Назовите лучший ход."),
             active=True,
@@ -263,9 +437,44 @@ class PuzzleService:
         open_puzzle: OpenPuzzle | None,
     ) -> PuzzleReply:
         """Pick the next puzzle by theme, or by the difficulty this owner is at."""
-        current = open_puzzle.puzzle.id if open_puzzle is not None else None
-        # Skipping the open puzzle must never leave nothing to choose from.
-        pool = [entry for entry in catalogue() if entry.id != current] or list(catalogue())
+        if request.question is PuzzleQuestion.DAILY:
+            day = _moscow_day()
+            chosen = _daily_puzzle(day)
+            key = _daily_key(day)
+            if request.retry is not None:
+                repository.load_profile(owner_key, for_update=True)
+                original = repository.find_attempt(owner_key, key)
+                if (
+                    original is None
+                    or request.retry.puzzle_id != key
+                    or original.revision != request.retry.revision
+                    or original.status not in {PuzzleAttemptStatus.FAILED, PuzzleAttemptStatus.SOLVED}
+                ):
+                    return PuzzleReply(
+                        Speech.of("Задача изменилась. Скажите «задача дня»."), active=open_puzzle is not None
+                    )
+                if original.status is PuzzleAttemptStatus.SOLVED:
+                    replay = repository.start_attempt(owner_key, _replay_key(day), replay=True)
+                    return replace(self.present(OpenPuzzle(chosen, replay)), sound=SoundEvent.START)
+            if open_puzzle is not None and open_puzzle.is_replay and not open_puzzle.expired():
+                return self.present(open_puzzle)
+            attempt = repository.start_attempt(owner_key, key, daily=True)
+            if attempt.status is PuzzleAttemptStatus.SOLVED:
+                result = (
+                    f"Ваша серия — {_day_count(attempt.streak)}."
+                    if attempt.streak
+                    else "С подсказкой день не засчитан."
+                )
+                return PuzzleReply(
+                    Speech.of(f"Вы уже решили задачу дня. {result} Новая будет завтра."),
+                    active=open_puzzle is not None,
+                )
+            return replace(self.present(OpenPuzzle(chosen, attempt)), sound=SoundEvent.START)
+        profile = repository.load_profile(owner_key, for_update=True)
+        exclude = repository.last_practice_id(owner_key) if request.question is PuzzleQuestion.NEXT else None
+        if open_puzzle is not None and ":" not in open_puzzle.attempt.puzzle_id:
+            exclude = open_puzzle.puzzle.id
+        pool = [entry for entry in catalogue() if entry.id != exclude]
         if request.theme is not None:
             pool = [entry for entry in pool if request.theme in entry.themes]
             if not pool:
@@ -279,12 +488,12 @@ class PuzzleService:
             # asks for the solution or explicitly exits puzzle mode.
             self._close(repository, open_puzzle.attempt, showed_solution=False, counted=False)
         if request.theme is None:
-            profile = repository.load_profile(owner_key)
             # The bucket narrows the choice; it never empties it.
             pool = [entry for entry in pool if entry.bucket is profile.bucket] or pool
         chosen = self._random.choice(pool)
         attempt = repository.start_attempt(owner_key, chosen.id)
-        return replace(self.present(OpenPuzzle(chosen, attempt)), sound=SoundEvent.START)
+        lead = "Тренировка. " if request.question is PuzzleQuestion.NEXT else ""
+        return replace(self.present(OpenPuzzle(chosen, attempt), lead), sound=SoundEvent.START)
 
     def _accept(
         self,
@@ -297,6 +506,8 @@ class PuzzleService:
         puzzle = open_puzzle.puzzle
         index = _applied(open_puzzle.attempt.node)
         found = _phrase(board, move)
+        if ":" in open_puzzle.attempt.puzzle_id:
+            return self._solved(repository, open_puzzle, f"{found[0].upper()}{found[1:]}.")
         if index + 1 >= len(puzzle.moves):
             return self._solved(repository, open_puzzle, f"Верно: {found}. Задача решена.")
         after = board.copy(stack=False)
@@ -324,9 +535,22 @@ class PuzzleService:
 
     def _solved(self, repository: PuzzleRepository, open_puzzle: OpenPuzzle, lead: str) -> PuzzleReply:
         clean = open_puzzle.attempt.mistakes == 0 and open_puzzle.attempt.hints == 0
-        profile = self._finish(repository, open_puzzle.attempt, PuzzleAttemptStatus.SOLVED, solved=True, clean=clean)
-        series = f" Ваша серия: {profile.clean_streak}." if clean else ""
-        return PuzzleReply(Speech.of(f"{lead}{series}{_MORE}"), active=False, sound=SoundEvent.SUCCESS)
+        attempt = open_puzzle.attempt
+        daily = ":" in attempt.puzzle_id
+        invitation = _MORE
+        days = None
+        if daily:
+            today = _moscow_day()
+            if open_puzzle.expired():
+                return PuzzleReply(_EXPIRED, active=False)
+            if not open_puzzle.is_replay:
+                days = _previous_streak(repository, attempt.owner_key, today) + 1 if not attempt.hints else 0
+            invitation = ""
+        self._finish(repository, attempt, PuzzleAttemptStatus.SOLVED, solved=True, clean=clean, daily_streak=days)
+        series = ""
+        if days is not None:
+            series = " С подсказкой решение не входит в серию." if attempt.hints else _daily_praise(days)
+        return PuzzleReply(Speech.of(f"{lead}{series}{invitation}"), active=False, sound=SoundEvent.SUCCESS)
 
     def _reveal(self, repository: PuzzleRepository, open_puzzle: OpenPuzzle) -> PuzzleReply:
         """Say the whole remaining line and close the attempt as a failure."""
@@ -336,19 +560,26 @@ class PuzzleService:
             move = chess.Move.from_uci(uci)
             phrases.append(_phrase(board, move))
             board.push(move)
-        self._finish(repository, open_puzzle.attempt, PuzzleAttemptStatus.FAILED, solved=False, clean=False)
-        return PuzzleReply(Speech.of(f"Решение: {', '.join(phrases)}.{_MORE}"), active=False)
+        attempt = open_puzzle.attempt
+        if ":" in attempt.puzzle_id:
+            attempt = repository.advance(
+                attempt.owner_key, attempt.puzzle_id, attempt.revision, attempt.node, attempt.mistakes, MAX_PUZZLE_HINT
+            )
+        self._finish(repository, attempt, PuzzleAttemptStatus.FAILED, solved=False, clean=False)
+        more = "" if ":" in attempt.puzzle_id else _MORE
+        return PuzzleReply(Speech.of(f"Решение: {', '.join(phrases)}.{more}"), active=False)
 
-    def _streak(self, owner_key: str, active: bool) -> PuzzleReply:
-        with session_scope(self._session_factory) as session:
-            profile = PuzzleRepository(session).load_profile(owner_key)
-        return PuzzleReply(
-            Speech.of(
-                f"Подряд без ошибок и подсказок решено задач: {profile.clean_streak}. "
-                f"Сложность сейчас {_BUCKET_NAMES[profile.bucket]}."
-            ),
-            active=active,
-        )
+    @staticmethod
+    def _streak(repository: PuzzleRepository, owner_key: str, active: bool, question: PuzzleQuestion) -> PuzzleReply:
+        today = _moscow_day()
+        today_id = _daily_key(today)
+        days = _current_streak(repository, owner_key, today)
+        ahead = repository.count_daily_ahead(owner_key, today_id, _daily_key(today - timedelta(days=1)), days)
+        players = plural_form(ahead, ("игрок", "игрока", "игроков"))
+        comparison = f"Впереди вас {ahead} {players}." if ahead else "Впереди никого."
+        if question is PuzzleQuestion.RANK and days:
+            comparison = f"Вы на {ahead + 1}-м месте."
+        return PuzzleReply(Speech.of(f"{streak_text(days)} {comparison}"), active=active)
 
     def _replayed(self, owner_key: str, repository: PuzzleRepository) -> PuzzleReply:
         """A re-delivered request changes nothing and says where the attempt stands."""
@@ -365,8 +596,8 @@ class PuzzleService:
         showed_solution: bool,
         counted: bool | None = None,
     ) -> None:
-        """Leaving after a wrong move is a failure; leaving a clean attempt is not."""
-        failed = showed_solution or attempt.mistakes > 0
+        """Only practice penalizes leaving after a wrong move."""
+        failed = showed_solution or (attempt.mistakes > 0 and ":" not in attempt.puzzle_id)
         counts = failed if counted is None else counted
         status = PuzzleAttemptStatus.FAILED if counts else PuzzleAttemptStatus.ABANDONED
         self._finish(repository, attempt, status, solved=False, clean=False, counted=counts)
@@ -379,19 +610,20 @@ class PuzzleService:
         solved: bool,
         clean: bool,
         counted: bool = True,
-    ) -> PuzzleProfile:
+        daily_streak: int | None = None,
+    ) -> None:
         """Close the attempt and store the difficulty it leaves, in one flush."""
         profile = repository.load_profile(attempt.owner_key, for_update=True)
-        if counted:
+        if counted and ":" not in attempt.puzzle_id:
             profile = _next_profile(profile, solved=solved, clean=clean)
-        _, stored = repository.finish_attempt(
+        repository.finish_attempt(
             attempt.owner_key,
             attempt.puzzle_id,
             attempt.revision,
             status,
             profile,
+            daily_streak=(daily_streak or 0) if ":" in attempt.puzzle_id else None,
         )
-        return stored
 
     @staticmethod
     def _claim(
@@ -421,13 +653,6 @@ class PuzzleService:
     ) -> PuzzleReply:
         repository.store_response(replay, _reply_payload(reply))
         return reply
-
-
-_BUCKET_NAMES = {
-    "low": "простая",
-    "medium": "средняя",
-    "high": "высокая",
-}
 
 
 def _reply_payload(reply: PuzzleReply) -> str:
@@ -491,8 +716,9 @@ def _next_profile(profile: PuzzleProfile, solved: bool, clean: bool) -> PuzzlePr
 
 
 def _find_puzzle(puzzle_id: str) -> Puzzle | None:
-    for entry in catalogue():
-        if entry.id == puzzle_id:
+    catalogue_id = puzzle_id.rpartition(":")[2]
+    for entry in daily_catalogue() if ":" in puzzle_id else catalogue():
+        if entry.id == catalogue_id:
             return entry
     return None
 

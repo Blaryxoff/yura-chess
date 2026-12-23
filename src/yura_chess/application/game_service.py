@@ -265,7 +265,9 @@ class GameService:
 
     def player_record(self, owner_key: str) -> PlayerRecord:
         with session_scope(self._session_factory) as session:
-            games = GameRepository(session).find_played_out(owner_key)
+            repository = GameRepository(session)
+            games = repository.find_played_out(owner_key)
+            moves = repository.player_move_count(owner_key)
         wins = losses = draws = 0
         strongest_win: int | None = None
         for game in games:
@@ -279,7 +281,7 @@ class GameService:
                 strongest_win = max(strongest_win or 0, game.engine.skill_level)
             else:
                 losses += 1
-        return PlayerRecord(wins, losses, draws, strongest_win)
+        return PlayerRecord(wins, losses, draws, strongest_win, moves)
 
     def request_was_seen(self, owner_key: str, request: RequestContext) -> bool:
         """Check a replay key before conversation-only behavior can bypass it."""

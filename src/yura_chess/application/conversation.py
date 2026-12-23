@@ -16,6 +16,7 @@ from yura_chess.application.command_router import (
     CommandKind,
     LevelIntent,
     PendingClarification,
+    PendingPuzzleAction,
     PersonaRequest,
     PersonaWish,
     PreferenceChange,
@@ -52,7 +53,7 @@ from yura_chess.domain.preferences import (
     PauseStyle,
     PlayerPreferences,
 )
-from yura_chess.domain.results import GameEnd, PlayerRecord, TurnResult, TurnStatus
+from yura_chess.domain.results import GameEnd, TurnResult, TurnStatus
 from yura_chess.presentation import help_speech
 from yura_chess.presentation.commentary import comment_on
 from yura_chess.presentation.feedback_speech import REVIEW_DISMISSED, REVIEW_INSTRUCTIONS
@@ -70,6 +71,7 @@ from yura_chess.presentation.move_speech import (
     describe_move,
     spell_square,
 )
+from yura_chess.presentation.player_stats import personal_summary
 from yura_chess.presentation.position_speech import answer_position_query, describe_recent_moves
 from yura_chess.presentation.response_composer import (
     BoardCard,
@@ -178,6 +180,7 @@ class PendingAction:
     review: ReviewRequest | None = None
     # The coaching question asked in an honest game, answered once the trainer is on.
     training: TrainingRequest | None = None
+    puzzle_action: PendingPuzzleAction | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -254,6 +257,7 @@ class ConversationService:
         if replayed_puzzle is not None:
             replay_state = replace(
                 prior_state,
+                pending_action=None,
                 last_heard=route(utterance).normalized.text or prior_state.last_heard,
                 clarification=None,
                 position_page=0,
@@ -400,7 +404,7 @@ class ConversationService:
             last_heard=state.last_heard,
             confidence_threshold=self._settings.voice_move_confidence_threshold,
         )
-        open_puzzle = self._puzzles.find_open(owner_key)
+        open_puzzle, expired = self._puzzles.find_for_turn(owner_key)
         mode = _help_mode(game, open_puzzle is not None)
         help_navigation = (
             help_speech.navigate(utterance, state.help, mode) or help_speech.bare_topic(utterance, mode)
@@ -435,6 +439,26 @@ class ConversationService:
             reviewing=False,
         )
 
+        if expired and (
+            routed.kind
+            in {
+                CommandKind.MOVE,
+                CommandKind.ILLEGAL_MOVE,
+                CommandKind.CLARIFY,
+                CommandKind.REPEAT_REPLY,
+                CommandKind.REPEAT_SLOW,
+                CommandKind.DONT_KNOW,
+            }
+            or (routed.training and routed.training.question is TrainingQuestion.HINT)
+            or (
+                routed.puzzle
+                and routed.puzzle.question in {PuzzleQuestion.HINT, PuzzleQuestion.REPEAT, PuzzleQuestion.SOLUTION}
+            )
+        ):
+            return ConversationReply(
+                Speech.of("Новая задача уже доступна. Скажите «задача дня»."), replace(next_state, pending_action=None)
+            )
+
         if routed.kind is CommandKind.PLATFORM:
             saved = "Партия сохранена. " if game is not None and game.status is GameStatus.ACTIVE else ""
             return ConversationReply(
@@ -467,7 +491,9 @@ class ConversationService:
 
         pending_action = state.pending_action
         pending_confirmation = (
-            confirmation_answer(utterance, pending_action.kind) if pending_action is not None else None
+            confirmation_answer(utterance, pending_action.kind, puzzle_help=pending_action.puzzle_action is not None)
+            if pending_action is not None
+            else None
         )
 
         if routed.kind is CommandKind.REPEAT_REPLY:
@@ -568,6 +594,37 @@ class ConversationService:
             CommandKind.BOARD_SETUP,
             CommandKind.SCREEN,
         }
+        if pending_action is not None and pending_action.puzzle_action is not None:
+            puzzle_action = pending_action.puzzle_action
+            explicit_yes = {PuzzleQuestion.HINT: "да подскажи", PuzzleQuestion.SOLUTION: "да покажи решение"}
+            if routed.normalized.text == explicit_yes.get(puzzle_action.question):
+                pending_confirmation = True
+            if pending_confirmation is not None:
+                cleared = replace(next_state, pending_action=None)
+                if puzzle_action.question is PuzzleQuestion.DAILY:
+                    if not pending_confirmation:
+                        return ConversationReply(Speech.of("Хорошо. Новая задача будет завтра."), cleared)
+                    retry = self._puzzles.answer(
+                        owner_key, PuzzleRequest(PuzzleQuestion.DAILY, retry=puzzle_action), request, open_puzzle
+                    )
+                    return self._with_puzzle_card(
+                        owner_key, ConversationReply(retry.speech, cleared, sound=retry.sound), preferences
+                    )
+                if (
+                    open_puzzle is None
+                    or open_puzzle.attempt.puzzle_id != puzzle_action.puzzle_id
+                    or open_puzzle.attempt.revision != puzzle_action.revision
+                    or not open_puzzle.eligible_today()
+                ):
+                    return ConversationReply(Speech.of("Задача изменилась. Скажите «задача дня»."), cleared)
+                if not pending_confirmation:
+                    return ConversationReply(Speech.of("Хорошо. Ваш ход."), cleared)
+                answered = self._puzzles.answer(owner_key, PuzzleRequest(puzzle_action.question), request, open_puzzle)
+                return self._with_puzzle_card(owner_key, ConversationReply(answered.speech, cleared), preferences)
+            if routed.kind is not CommandKind.UNKNOWN:
+                next_state = replace(next_state, pending_action=None)
+                pending_action = None
+
         if pending_action is not None and routed.kind in pending_overrides:
             next_state = replace(next_state, pending_action=None)
             pending_action = None
@@ -679,6 +736,20 @@ class ConversationService:
                     self._review.dictate(owner_key, reviewed, review_step),
                     replace(self._with_game(next_state, reviewed), reviewing=True),
                 )
+        if (
+            routed.puzzle is not None
+            and routed.puzzle.question is PuzzleQuestion.DAILY
+            and not (open_puzzle and open_puzzle.is_replay)
+        ):
+            retry_prompt = self._puzzles.daily_retry(owner_key)
+            if retry_prompt is not None:
+                action, prompt = retry_prompt
+                pending_retry = PendingAction(CommandKind.PUZZLE, utterance[:255], puzzle_action=action)
+                return ConversationReply(
+                    prompt,
+                    replace(next_state, pending_action=pending_retry),
+                )
+
         # An open puzzle owns moves and hints: they are judged against its own
         # position, so they must not reach the game's move resolution at all.
         if open_puzzle is not None:
@@ -843,8 +914,9 @@ class ConversationService:
             )
 
         if routed.kind is CommandKind.RESULTS:
+            solved, days = self._puzzles.personal_stats(owner_key)
             return ConversationReply(
-                _record_speech(self._games.player_record(owner_key)),
+                personal_summary(self._games.player_record(owner_key), solved, days),
                 self._with_game(next_state, game) if game is not None else next_state,
             )
 
@@ -1066,31 +1138,22 @@ class ConversationService:
             # Asking for a game ends the puzzle rather than keeping both open.
             self._puzzles.abandon(owner_key, open_puzzle)
             return None
-        if routed.kind is CommandKind.PUZZLE and routed.puzzle is not None:
-            answered = self._puzzles.answer(owner_key, routed.puzzle, request, open_puzzle)
-            return ConversationReply(
-                answered.speech,
-                state,
-                sound=answered.sound,
-            )
+        puzzle_request = routed.puzzle
         if routed.kind is CommandKind.DONT_KNOW:
-            answered = self._puzzles.answer(
-                owner_key,
-                PuzzleRequest(PuzzleQuestion.SOLUTION),
-                request,
-                open_puzzle,
-            )
-            return ConversationReply(
-                answered.speech,
-                state,
-                sound=answered.sound,
-            )
-        if (
-            routed.kind is CommandKind.TRAINING
-            and routed.training is not None
-            and routed.training.question is TrainingQuestion.HINT
-        ):
-            return ConversationReply(self._puzzles.hint(owner_key, open_puzzle, request).speech, state)
+            puzzle_request = PuzzleRequest(PuzzleQuestion.SOLUTION)
+        elif routed.training is not None and routed.training.question is TrainingQuestion.HINT:
+            puzzle_request = PuzzleRequest(PuzzleQuestion.HINT)
+        if puzzle_request is not None:
+            question = puzzle_request.question
+            if question in {PuzzleQuestion.HINT, PuzzleQuestion.SOLUTION} and open_puzzle.eligible_today():
+                attempt = open_puzzle.attempt
+                confirmation = PendingPuzzleAction(question, attempt.puzzle_id, attempt.revision)
+                prompt = PendingAction(CommandKind.PUZZLE, utterance[:255], puzzle_action=confirmation)
+                return ConversationReply(
+                    self._puzzles.help_warning(open_puzzle, question), replace(state, pending_action=prompt)
+                )
+            answered = self._puzzles.answer(owner_key, puzzle_request, request, open_puzzle)
+            return ConversationReply(answered.speech, state, sound=answered.sound)
         if routed.kind is CommandKind.MOVE and routed.move is not None:
             played = self._puzzles.play(owner_key, open_puzzle, routed.move, request)
             return ConversationReply(played.speech, state, sound=played.sound)
@@ -1576,7 +1639,10 @@ class ConversationService:
         effective_kind = interpreted_kind or routed.kind
         resolution = routed.resolution if effective_kind is routed.kind else None
         confirmation = pending_action is not None and (
-            confirmation_answer(routed.normalized.text, pending_action.kind) is not None
+            confirmation_answer(
+                routed.normalized.text, pending_action.kind, puzzle_help=pending_action.puzzle_action is not None
+            )
+            is not None
             or (pending_action.kind is CommandKind.CONTINUE and routed.kind is CommandKind.CONTINUE)
         )
         empty = not routed.normalized.text
@@ -1708,19 +1774,6 @@ def _harder_level(result: TurnResult, game: GameState | None) -> int | None:
     if game.engine.skill_level >= MAX_SKILL_LEVEL:
         return None
     return min(MAX_SKILL_LEVEL, game.engine.skill_level + REMATCH_LEVEL_STEP)
-
-
-def _record_speech(record: PlayerRecord) -> Speech:
-    counted = "Я считаю только партии, которые закончились матом или ничьей."
-    if record.total == 0:
-        return Speech.of(f"{counted} Таких партий пока нет.")
-    text = (
-        f"{counted} Всего партий: {record.total}. "
-        f"Побед: {record.wins}. Поражений: {record.losses}. Ничьих: {record.draws}."
-    )
-    if record.strongest_win is not None:
-        text += f" Самый высокий уровень, на котором вы выиграли: {record.strongest_win}."
-    return Speech.of(text)
 
 
 def _conversational_reply(

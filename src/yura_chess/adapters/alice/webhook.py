@@ -14,6 +14,7 @@ import hmac
 import json
 import logging
 import re
+from dataclasses import asdict
 from hashlib import sha256
 from time import monotonic
 from typing import Literal
@@ -47,6 +48,8 @@ from yura_chess.adapters.yandex_images import BoardImageService
 from yura_chess.application.command_router import (
     CommandKind,
     PendingClarification,
+    PendingPuzzleAction,
+    PuzzleQuestion,
     RematchColor,
     RematchRequest,
     ReviewQuestion,
@@ -434,7 +437,26 @@ def _pending_action(
             )
         except ValueError:
             training = None
-    pending = PendingAction(command, utterance[:255], rematch=rematch, review=review, training=training)
+    puzzle_action = None
+    action_raw = raw.get("puzzle_action")
+    if action_raw is not None:
+        if command is not CommandKind.PUZZLE or not isinstance(action_raw, dict):
+            return None
+        question = action_raw.get("question")
+        puzzle_id = action_raw.get("puzzle_id")
+        revision = action_raw.get("revision")
+        if (
+            question not in (PuzzleQuestion.HINT, PuzzleQuestion.SOLUTION, PuzzleQuestion.DAILY)
+            or not isinstance(puzzle_id, str)
+            or len(puzzle_id) > 16
+            or type(revision) is not int
+            or revision < 1
+        ):
+            return None
+        puzzle_action = PendingPuzzleAction(PuzzleQuestion(question), puzzle_id, revision)
+    pending = PendingAction(
+        command, utterance[:255], rematch=rematch, review=review, training=training, puzzle_action=puzzle_action
+    )
     if payload is not None and salt is not None:
         expected_message_id = raw.get("expected_message_id")
         signature = raw.get("signature")
@@ -469,11 +491,11 @@ def _conversation_state(payload: AliceRequest, salt: SecretStr | None = None) ->
     last_reply_raw = raw.get("last_reply")
     page = raw.get("position_page", 0)
     stuck = raw.get("stuck_turns", 0)
-    help_raw = raw.get("help")
+    action_raw = raw.get("help")
     help_state = None
-    if isinstance(help_raw, dict):
-        topic = help_raw.get("topic")
-        help_page = help_raw.get("page", 0)
+    if isinstance(action_raw, dict):
+        topic = action_raw.get("topic")
+        help_page = action_raw.get("page", 0)
         help_state = help_speech.restore(
             topic if isinstance(topic, str) else None,
             help_page if isinstance(help_page, int) else 0,
@@ -525,6 +547,7 @@ def _session_state_update(
                     if pending.training is not None
                     else None
                 ),
+                puzzle_action=pending.puzzle_action,
                 expected_message_id=expected_message_id,
                 signature=(
                     _pending_signature(pending, payload.session.session_id, expected_message_id, salt)
@@ -621,6 +644,8 @@ def _pending_signature(
         "session_id": session_id,
         "expected_message_id": expected_message_id,
     }
+    if pending.puzzle_action is not None:
+        signed["puzzle_action"] = asdict(pending.puzzle_action)
     if pending.training is not None:
         signed["training"] = {
             "question": pending.training.question.value,

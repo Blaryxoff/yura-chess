@@ -1,0 +1,1000 @@
+{"bucket": "low", "fen": "8/8/8/8/8/4K3/1k3Q2/1q6 b - - 5 53", "id": "00T85", "moves": ["b2c1", "f2d2"], "rating": 1037, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/5p2/2B1p3/4B1K1/5P2/8/5b2/8 w - - 3 50", "id": "7FPOQ", "moves": ["g5f6", "f2h4"], "rating": 629, "themes": ["bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2k5/1p5R/3K4/P5r1/8/1p6/8/8 b - - 1 46", "id": "0156I", "moves": ["g5b5", "h7h8"], "rating": 1344, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1K6/1P6/3k4/8/8/8/6rp/2R5 w - - 9 71", "id": "7FYIx", "moves": ["b8c8", "g2g8"], "rating": 1382, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2k5/8/1K1Q4/2P5/8/8/8/1q6 w - - 13 67", "id": "01R6L", "moves": ["b6c6", "b1b7"], "rating": 796, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "R7/8/5p2/8/8/1P3k1K/Pr6/8 w - - 2 46", "id": "01uXH", "moves": ["h3h4", "b2h2"], "rating": 683, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/R7/6K1/7P/8/6p1/8/7r b - - 3 58", "id": "02Pxu", "moves": ["g3g2", "a7a8"], "rating": 839, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R3P1/5k1K/8/1r6/8/8/8 w - - 0 55", "id": "02Qrx", "moves": ["g7g8q", "b4h4"], "rating": 703, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/7P/5n2/8/8/pk6/1p6/1K6 w - - 1 56", "id": "03lYh", "moves": ["h7h8q", "a3a2"], "rating": 772, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5p2/4bKpk/5P2/1R6/8/8/8 b - - 0 46", "id": "03xrP", "moves": ["e6f5", "b4h4"], "rating": 734, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5kr1/2R5/5K1p/8/6P1/8/8/8 b - - 4 61", "id": "04I75", "moves": ["g8g4", "c7c8"], "rating": 1175, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5k2/7K/R7/p2B2P1/1b6/8/5r2 w - - 3 59", "id": "04haU", "moves": ["g4g5", "f1h1"], "rating": 756, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "r7/7R/6PK/5k1P/8/8/8/8 w - - 3 85", "id": "04tSk", "moves": ["g6g7", "a8a6"], "rating": 933, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5k2/3b4/8/4R1BP/4p1K1/5r2/8 w - - 1 51", "id": "058yx", "moves": ["g3h3", "f2h2"], "rating": 978, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/4N2p/5P2/6p1/6n1/5k1K/7P/8 w - - 0 51", "id": "05hfp", "moves": ["f6f7", "g4f2"], "rating": 972, "themes": ["endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "R7/P7/8/5p2/5k1p/8/6PK/r7 w - - 10 69", "id": "05jQI", "moves": ["h2h3", "a1h1"], "rating": 949, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/KPk5/8/8/5P2/1r1p3P/3R4 w - - 2 47", "id": "05jY1", "moves": ["b6b7", "b2a2"], "rating": 1423, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/2R5/k1p3r1/P1K5/8/8 b - - 5 57", "id": "05nXK", "moves": ["a4a3", "c5a5"], "rating": 924, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/3rk1p1/4p3/6Q1/1P3K2/r7/8/8 b - - 2 56", "id": "06aAU", "moves": ["e7d6", "g5c5"], "rating": 1440, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "3R4/8/5K1k/6p1/4Pn2/7r/8/8 b - - 2 59", "id": "06e6U", "moves": ["h3e3", "d8h8"], "rating": 610, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3K4/2R5/3Pk3/8/8/6r1/6P1/8 w - - 2 54", "id": "06rvM", "moves": ["d6d7", "g3g8"], "rating": 1170, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5p1p/R3k3/4p1PK/4r3/8/8 b - - 7 64", "id": "07oyn", "moves": ["e5f4", "a5f5"], "rating": 707, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2K5/r2P4/2k5/8/8/8/8/8 w - - 4 79", "id": "07rDL", "moves": ["d7d8q", "a7a8"], "rating": 961, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "5k2/8/4Q1K1/8/5p1P/p7/p7/8 b - - 2 49", "id": "088TL", "moves": ["a2a1q", "e6f7"], "rating": 1053, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/2K4k/5P2/2P3Q1/P2q4/8/4r3 b - - 10 55", "id": "09JqR", "moves": ["d3a3", "g4g6"], "rating": 862, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/1R6/2B5/1P6/8/4k2p/2r5/5K2 w - - 0 53", "id": "09gMn", "moves": ["b7h7", "c2c1"], "rating": 1493, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1K6/P7/2qk4/8/8/8/8/8 w - - 27 66", "id": "09jUo", "moves": ["a7a8q", "c6c7"], "rating": 1054, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1B6/4pp2/2b2k1p/5P2/5K2/8/8 b - - 2 46", "id": "0A3Dq", "moves": ["h5h4", "b7e4"], "rating": 698, "themes": ["bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/2R5/p4K1P/2p5/8/8/8/6r1 b - - 4 59", "id": "0AAwI", "moves": ["g1h1", "c7c8"], "rating": 1237, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1R1P4/8/3K4/1p5r/3k4 b - - 6 87", "id": "0AHve", "moves": ["b2b1q", "b5b1"], "rating": 788, "themes": ["endgame", "hangingPiece", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7k/5K2/8/8/p4R2/r7/8/8 b - - 1 64", "id": "0AsAa", "moves": ["a3a1", "f4h4"], "rating": 720, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/p3R3/8/8/2P5/3kp3/Pr6/4K3 w - - 2 43", "id": "0BFcC", "moves": ["c4c5", "b2b1"], "rating": 1216, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/8/3rpn2/5k2/5P2/4K3/8 b - - 0 50", "id": "0BQWq", "moves": ["d5b5", "g8g4"], "rating": 644, "themes": ["endgame", "epauletteMate", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/8/8/4rpk1/1R6/5r2/3K4/8 b - - 20 54", "id": "0BZff", "moves": ["g5h6", "b4h4"], "rating": 981, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2R5/8/5Kpk/5N2/5rP1/8 b - - 2 61", "id": "0BrHk", "moves": ["g4f3", "c6h6"], "rating": 1184, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/p7/8/3Q3P/r3r1PK/3k4 b - - 16 54", "id": "0CAsd", "moves": ["a2d2", "d3b1"], "rating": 964, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "4k3/4P3/2p1KP2/6Bp/8/8/1p6/8 b - - 0 47", "id": "0CPF2", "moves": ["b2b1q", "f6f7"], "rating": 660, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5rp1/8/6RP/kp6/8/P7/1K6 b - - 3 62", "id": "0DKJw", "moves": ["a4a3", "g5a5"], "rating": 864, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4R3/8/8/8/5nP1/P1r4B/5k1K/8 w - - 4 76", "id": "0DOEK", "moves": ["g4g5", "c3h3"], "rating": 659, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6Q1/8/5q2/4p1k1/5p2/5P2/5K2 b - - 5 89", "id": "0EIUd", "moves": ["g4f4", "g7g3"], "rating": 902, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/kp6/6K1/N5R1/3P2P1/3q4/8 w - - 2 38", "id": "0FJr6", "moves": ["g5h4", "d2h6"], "rating": 1327, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6rk/2R1R2p/8/8/8/4K3/2Pr4/8 b - - 22 52", "id": "0FmJ6", "moves": ["d2d8", "e7h7"], "rating": 847, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/Q5p1/p2k2P1/K7/2q5 w - - 4 58", "id": "0GVsh", "moves": ["a4g4", "c1b2"], "rating": 1148, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/1r6/6R1/1p3p2/5K1k/8/8 b - - 3 64", "id": "0Gcd2", "moves": ["b4b3", "g5h5"], "rating": 1159, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/Pb6/8/8/6k1/4Q1p1/7p/7K w - - 2 66", "id": "0GePL", "moves": ["e3e4", "b7e4"], "rating": 845, "themes": ["endgame", "hangingPiece", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/pR6/3pK3/4b3/r7/8/8/8 b - - 3 44", "id": "0H1V6", "moves": ["a7a5", "b7b8"], "rating": 1153, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/8/8/5K2/3Q4/4pk2/8/6q1 b - - 3 57", "id": "0Hf1n", "moves": ["g1f2", "d4g4"], "rating": 1574, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/6k1/6p1/5p2/4q3/6R1/5R1P/6K1 w - - 0 58", "id": "0Hodl", "moves": ["f2g2", "e4e1"], "rating": 923, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/R5k1/1p4P1/2p2K2/P7/8/6r1/8 b - - 3 55", "id": "0JG5Q", "moves": ["g7h6", "a7h7"], "rating": 1064, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6pk/8/5K2/5P2/2R5/8/5r2 b - - 6 55", "id": "0JK4G", "moves": ["h7h6", "c3h3"], "rating": 936, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/rP5p/5Kpk/8/8/8/8/R7 b - - 0 52", "id": "0KNf1", "moves": ["a7b7", "a1h1"], "rating": 675, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2q5/8/8/5r2/4K3/Q1k5/8 b - - 5 66", "id": "0Kakp", "moves": ["c2d1", "a2d2"], "rating": 943, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/P1PN1n2/1P4k1/6p1/6K1 w - - 4 46", "id": "0LZkH", "moves": ["a4a5", "f4h3"], "rating": 1292, "themes": ["endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/P6k/4Q3/4ppK1/8/6qP/8/8 w - - 0 61", "id": "0Lnst", "moves": ["g5f5", "g3f4"], "rating": 1455, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7r/P7/8/8/6p1/R4pk1/8/5K2 w - - 2 53", "id": "0LvnR", "moves": ["a7a8q", "h8h1"], "rating": 910, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/5q2/7p/6pk/4Q3/5P2/6K1/8 b - - 6 70", "id": "0MTBH", "moves": ["f7g6", "e4g4"], "rating": 949, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2RK4/3R4/8/3P4/1q1k4/8/8/8 w - - 20 80", "id": "0McFo", "moves": ["c8c7", "b4f8"], "rating": 1214, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/kpQ5/1p6/7p/8/q5BK/8 b - - 0 60", "id": "0MfaT", "moves": ["a2c4", "c6a8"], "rating": 1115, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "Q6R/8/5k2/4p3/7P/5KP1/8/5q2 w - - 1 55", "id": "0Mg13", "moves": ["f3g4", "f1f5"], "rating": 1158, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/7p/6pK/8/7P/2Q1krr1/8 b - - 5 65", "id": "0NSgE", "moves": ["e2f1", "c2d1"], "rating": 1128, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/b7/P7/8/5P2/5Bkp/6b1/7K w - - 3 59", "id": "0O483", "moves": ["f3g2", "h3g2"], "rating": 792, "themes": ["advancedPawn", "bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5Q2/3p4/4q1p1/5k2/2P5/5KP1/8 b - - 11 50", "id": "0OCKV", "moves": ["f4e4", "f7f3"], "rating": 913, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7k/7B/6K1/8/8/8/3p4/5R2 b - - 1 52", "id": "0Og6f", "moves": ["d2d1q", "f1f8"], "rating": 1134, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/P7/3b2k1/5p2/6pK/6P1/8/8 w - - 1 50", "id": "0Oyvb", "moves": ["a7a8q", "d6e7"], "rating": 1251, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3r4/8/5PR1/6p1/7k/5K2/8/8 b - - 2 53", "id": "0QGHR", "moves": ["d8f8", "g6h6"], "rating": 758, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/5pR1/3kp3/r7/4KR2 w - - 10 75", "id": "0R3Tk", "moves": ["g4f4", "a2a1"], "rating": 1094, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/P2R4/5kp1/4r3/6K1 w - - 4 59", "id": "0ReXO", "moves": ["a4a5", "e2e1"], "rating": 927, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1r3n2/R4k2/7P/6P1/6K1 b - - 4 37", "id": "0RgVL", "moves": ["f4g3", "a4g4"], "rating": 1102, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5Q1k/p4P2/8/6P1/3q4/2p4K/8 b - - 0 64", "id": "0S04w", "moves": ["h7h6", "f7g7"], "rating": 764, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1R6/1P6/8/4pp2/6P1/6k1/1r6/7K w - - 1 52", "id": "0S1yw", "moves": ["g4f5", "b2b1"], "rating": 1216, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/8/7p/5P2/5q1K/7Q/8/8 w - - 3 45", "id": "0T9s9", "moves": ["h4h5", "f4g5"], "rating": 983, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "high", "fen": "7k/3q1K2/7p/7Q/8/5P2/8/8 w - - 10 44", "id": "0UEEc", "moves": ["f7g6", "d7e6"], "rating": 1949, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/P5R1/8/8/8/5k1p/r7/5K2 w - - 5 53", "id": "0WC60", "moves": ["g7h7", "a2a1"], "rating": 1116, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/R7/4K1p1/6P1/8/8/p4r2/8 b - - 6 57", "id": "0WDzh", "moves": ["f8e8", "a7a8"], "rating": 952, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "q4K2/3k2P1/5Q2/8/8/8/8/8 w - - 9 98", "id": "0WNbo", "moves": ["f8f7", "a8e8"], "rating": 977, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/R3p3/5k1p/5P1K/4r3/8 w - - 9 59", "id": "0WqkN", "moves": ["h3h4", "e2h2"], "rating": 980, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4R3/2N5/4p3/3pk1K1/8/1r2n3/8/8 b - - 15 50", "id": "0XA4m", "moves": ["d5d4", "e8e6"], "rating": 626, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "R7/P6k/5Kp1/7p/5r1P/8/8/8 w - - 0 58", "id": "0XOXj", "moves": ["f6g5", "f4f5"], "rating": 1404, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "6R1/8/8/1r3P1k/5K2/4p3/8/8 b - - 2 62", "id": "0XdVp", "moves": ["e3e2", "g8h8"], "rating": 1416, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6r1/8/8/K1k3P1/2P5/1P6/6R1/2N5 w - - 1 69", "id": "0XeoW", "moves": ["g2f2", "g8a8"], "rating": 767, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2k5/8/8/8/P2Q1b1q/8/1P5P/7K w - - 0 43", "id": "0Xnci", "moves": ["b2b4", "h4h2"], "rating": 1308, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/4P3/4K3/3N4/8/8/2p5/8 b - - 1 63", "id": "0YMqu", "moves": ["c2c1q", "d5f6"], "rating": 1039, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/1R4pk/7p/5P1K/6P1/r7 w - - 26 60", "id": "0Z9qc", "moves": ["f3f4", "a1h1"], "rating": 930, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2Q3b1/6k1/4P3/4qB2/7p/7K/8/8 w - - 3 56", "id": "0ZBw5", "moves": ["f5g4", "e5g3"], "rating": 1178, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/8/4R3/8/4p3/P1Pk4/1P4r1/2K5 w - - 11 56", "id": "0ZRIo", "moves": ["a3a4", "g2g1"], "rating": 1419, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/8/7p/5p1k/4r3/6PK/8 b - - 29 66", "id": "0abZ0", "moves": ["f4f3", "g2g3"], "rating": 971, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5P2/p1p5/P1P1K1k1/8/8/8/7q w - - 0 47", "id": "0amOB", "moves": ["f7f8q", "h1d5"], "rating": 1365, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5B2/3k2P1/1Kb5/3p4/3R4/8/1r6 w - - 3 61", "id": "0bC2D", "moves": ["b5c4", "b1b4"], "rating": 970, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "medium", "fen": "8/8/6R1/5k2/8/5q1K/6R1/8 w - - 10 62", "id": "0bE9W", "moves": ["g2g3", "f3h1"], "rating": 1428, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/K1kp4/8/1P5R/1r6/8/8 w - - 2 55", "id": "0bYAV", "moves": ["a6a5", "b3a3"], "rating": 673, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/4n2R/8/4B1K1/5P2/8/8/6r1 w - - 13 51", "id": "0bmUE", "moves": ["g5f6", "g1g6"], "rating": 969, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6qk/4Q1p1/6Kp/7P/5P2/8/8/8 b - - 9 60", "id": "0buaq", "moves": ["g8c8", "e7g7"], "rating": 798, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/Q6p/P3r1b1/8/8/3pk1K1/8 b - - 0 74", "id": "0cLlQ", "moves": ["e2e1", "a6f1"], "rating": 767, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/4r3/4pK2/3p3k/6p1/8/5R2 b - - 1 72", "id": "0d46I", "moves": ["e6e8", "f1h1"], "rating": 810, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/8/5p2/2P2R2/5p2/2r2P2/5K2 w - - 4 52", "id": "0drua", "moves": ["f4f5", "c2c1"], "rating": 820, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5R2/7k/1p2Q3/8/8/5qrP/8/6K1 w - - 0 47", "id": "0dzhx", "moves": ["g1h2", "f3g2"], "rating": 1149, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R7/6pk/8/7P/7K/8/6r1 b - - 4 69", "id": "0eRhG", "moves": ["h6h5", "a7h7"], "rating": 753, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4N3/6R1/5pk1/3Kn3/5r2/7p/8/8 b - - 0 56", "id": "0eoWR", "moves": ["g6f5", "e8d6"], "rating": 948, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/R7/P2p4/2pB1k2/r7/4K3 w - - 1 62", "id": "0fFH8", "moves": ["d3c4", "a2a1"], "rating": 1169, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/P5R1/8/8/5k2/6p1/r5K1/8 w - - 2 60", "id": "0i0wY", "moves": ["g2h3", "a2h2"], "rating": 751, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/4R3/pB4r1/P7/4kn1K/8 b - - 9 50", "id": "0i603", "moves": ["e2f1", "e5e1"], "rating": 921, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "medium", "fen": "5Q2/8/6kR/8/6p1/4K3/6r1/q7 b - - 3 56", "id": "0iBrx", "moves": ["g6g5", "f8f4"], "rating": 1743, "themes": ["endgame", "killBoxMate", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/7R/3KP3/8/8/5r1p/8/8 b - - 5 52", "id": "0iIom", "moves": ["f3e3", "h7h8"], "rating": 1270, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7K/5kP1/8/8/8/8/6q1/8 w - - 2 70", "id": "0iMlo", "moves": ["g7g8q", "g2g8"], "rating": 605, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7r/8/K1k4P/8/8/8/7R/8 w - - 1 56", "id": "0ib8J", "moves": ["h6h7", "h8a8"], "rating": 1069, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1R1p1p2/3P4/5k2/3r4/5K2 w - - 3 46", "id": "0imun", "moves": ["b5d5", "d2d1"], "rating": 971, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6PP/5k1K/5P2/8/8/8/2r5 w - - 1 69", "id": "0ipBC", "moves": ["g7g8q", "c1h1"], "rating": 668, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "6Q1/8/8/7p/4q2P/6P1/6K1/2k5 w - - 5 74", "id": "0jMPv", "moves": ["g2h3", "e4h1"], "rating": 1290, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/5bk1/7r/R1R2K2 w - - 8 62", "id": "0jY9p", "moves": ["a1b1", "h2h1"], "rating": 1131, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "5k2/7R/5PKp/8/7p/8/P7/5r2 b - - 12 50", "id": "0lkZC", "moves": ["h4h3", "h7h8"], "rating": 1282, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/3k4/8/2Q2P2/pP6/8/KP6/5q2 w - - 3 58", "id": "0lp0m", "moves": ["a2a3", "f1a1"], "rating": 945, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/8/2K2pQ1/4k3 b - - 5 103", "id": "0lrfJ", "moves": ["f2f1q", "g2d2"], "rating": 1036, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4R3/8/8/2p3p1/4n3/5pk1/6p1/6K1 w - - 2 54", "id": "0mf6v", "moves": ["e8e4", "f3f2"], "rating": 750, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4R1k1/r5P1/5K1p/p7/P7/8/8 b - - 3 57", "id": "0nGcd", "moves": ["g7h6", "e7h7"], "rating": 985, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/R4k2/5P1r/4K2p/7P/8/4b3 b - - 10 72", "id": "0oZdF", "moves": ["f6g5", "a6g6"], "rating": 825, "themes": ["endgame", "epauletteMate", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4Q3/8/6pk/5rr1/8/6PK/8/8 b - - 7 54", "id": "0pBUb", "moves": ["f5f3", "e8h8"], "rating": 718, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "1k6/7R/1Kb5/8/r7/8/8/8 b - - 2 62", "id": "0pIc1", "moves": ["c6e4", "h7h8"], "rating": 969, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2r5/8/8/P3Pk1K/1P6/2P1R3/8/8 w - - 1 67", "id": "0pZjE", "moves": ["e5e6", "c8h8"], "rating": 801, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/5K2/r4p1k/5P2/8/8/8 b - - 18 57", "id": "0pjtk", "moves": ["h5h6", "g8h8"], "rating": 1135, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "R7/8/8/8/8/5K2/8/5kr1 b - - 67 84", "id": "0pkR7", "moves": ["g1h1", "a8a1"], "rating": 739, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/7P/6K1/8/8/7r/R7/8 b - - 7 68", "id": "0qJti", "moves": ["h3h7", "a2a8"], "rating": 647, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/7k/5pp1/5rP1/6RK w - - 2 66", "id": "0qyhI", "moves": ["g2f3", "f2h2"], "rating": 964, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4Q2p/7k/8/6qP/8/7K/8 b - - 4 63", "id": "0rMel", "moves": ["h6h5", "e7h7"], "rating": 777, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5q2/8/8/8/3R1K2/8/3R1Pk1/8 w - - 1 78", "id": "0rTqn", "moves": ["f4e3", "f8f3"], "rating": 1231, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame", "swallowstailMate"]}
+{"bucket": "low", "fen": "8/5p2/8/1Q3k2/7P/5q2/7K/8 b - - 11 56", "id": "0rUkM", "moves": ["f5g4", "b5g5"], "rating": 1008, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5k2/4n3/4PK2/5B2/8/p6R/4r3/8 b - - 7 52", "id": "0roNQ", "moves": ["e7f5", "h3h8"], "rating": 616, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/6p1/r7/5P1p/5K1k/8/6R1 b - - 7 57", "id": "0rzEc", "moves": ["a5a4", "g1h1"], "rating": 1079, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/7r/8/5K1k/8/1R6 b - - 21 75", "id": "0s8AL", "moves": ["g6g5", "b1h1"], "rating": 720, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5Q2/3K4/6pk/7p/1P6/6P1/1q6/8 b - - 4 47", "id": "0sMyk", "moves": ["h6g5", "f8f4"], "rating": 994, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/7R/p7/8/P7/1Pk5/6r1/2K5 w - - 1 46", "id": "0sjy5", "moves": ["h7b7", "g2g1"], "rating": 1043, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/6p1/8/1K4P1/7r/R7/1nB5/8 b - - 0 75", "id": "0tNlF", "moves": ["b2c4", "a3a8"], "rating": 700, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "8/7p/7k/1Q6/7K/P4P2/6q1/8 b - - 0 50", "id": "0u5Sh", "moves": ["g2f3", "b5g5"], "rating": 1274, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/PR6/8/1p3B2/6P1/5k2/r7/5K2 w - - 5 58", "id": "0uGOj", "moves": ["f5d7", "a2a1"], "rating": 868, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5K2/6P1/5k2/8/8/r7/8/8 w - - 11 74", "id": "0uK8w", "moves": ["g7g8q", "a3a8"], "rating": 703, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "1k6/4R3/KP3rp1/8/8/7p/8/8 b - - 1 77", "id": "0uZJp", "moves": ["h3h2", "e7e8"], "rating": 708, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/8/7P/6r1/8/5k1K/5P2/8 w - - 3 56", "id": "0vIhi", "moves": ["h6h7", "g5h5"], "rating": 950, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4q3/1p6/5QK1/3k2P1/1P6/P7/8 w - - 3 78", "id": "0vYIy", "moves": ["g5f4", "e7e3"], "rating": 1146, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5K2/6P1/5k2/8/r7/8/8/8 w - - 5 66", "id": "0vZd6", "moves": ["g7g8q", "a4a8"], "rating": 703, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "R7/8/P7/8/5p2/4k3/r7/4K3 w - - 1 61", "id": "0vmNO", "moves": ["a6a7", "a2a1"], "rating": 1141, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/2R5/5K2/5P2/6P1/8/2p5/6r1 b - - 2 58", "id": "0wWwD", "moves": ["g1g4", "c7c8"], "rating": 1186, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/KP6/2k5/1q6/8/8/1P6/8 w - - 1 45", "id": "0whH8", "moves": ["b7b8q", "b5a4"], "rating": 1341, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4N1k1/p5P1/6K1/1P6/2r5/8/8/8 b - - 1 65", "id": "0wqe3", "moves": ["c4c5", "e8f6"], "rating": 655, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1k6/7R/1K6/5p2/2p5/6b1/8/8 b - - 0 54", "id": "0xJL4", "moves": ["c4c3", "h7h8"], "rating": 1093, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/7p/6p1/5nB1/4kPK1/8/7P/8 w - - 5 48", "id": "0xS2c", "moves": ["h2h3", "h7h5"], "rating": 1522, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/5p2/8/4P3/4qP1Q/6PK/8/8 w - - 7 73", "id": "0xbLZ", "moves": ["h4g4", "e4h1"], "rating": 885, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2R5/8/8/8/8/k1K5/1p6/8 b - - 1 61", "id": "0y5z2", "moves": ["b2b1q", "c8a8"], "rating": 701, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/6p1/4kp2/4q3/2Q5/5K2 b - - 7 64", "id": "0y6QW", "moves": ["e4f3", "c2g2"], "rating": 1079, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/4R3/6pk/8/5K1P/4p3/8/4r3 b - - 5 60", "id": "0y6fO", "moves": ["h6h5", "e7h7"], "rating": 892, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4K3/7r/4k3/7P/4PB2/6P1/8/8 w - - 2 57", "id": "0zRQx", "moves": ["h5h6", "h7h8"], "rating": 1362, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7K/6R1/r4k2/8/8/8/8/8 w - - 72 121", "id": "0zeIA", "moves": ["g7h7", "a6a8"], "rating": 748, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "Q1K5/3q3p/3k4/8/3P4/8/7P/8 w - - 3 48", "id": "103uc", "moves": ["c8b8", "d7c7"], "rating": 982, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/3p2R1/3P1k1K/5P2/8/3r4 w - - 15 52", "id": "10FEB", "moves": ["g5d5", "d1h1"], "rating": 946, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "Q7/6pk/6p1/7p/2r2K2/8/8/8 w - - 0 62", "id": "11rpO", "moves": ["f4g5", "c4g4"], "rating": 1120, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "6b1/8/8/8/8/2K5/1p2R3/2k5 b - - 0 72", "id": "12EOZ", "moves": ["b2b1q", "e2e1"], "rating": 968, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6pk/4Q2p/2q4K/6P1/7P/8/8 w - - 8 63", "id": "12mqH", "moves": ["g4g5", "c5g5"], "rating": 702, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "r7/8/6R1/8/4pK1k/8/p7/3n4 b - - 1 67", "id": "136Nx", "moves": ["a2a1q", "g6h6"], "rating": 983, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3k4/3r4/2K3p1/8/1Q6/8/3p1P2/8 b - - 39 94", "id": "13JMk", "moves": ["d2d1q", "b4f8"], "rating": 1349, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2r5/8/8/8/5k2/8/6RK/8 w - - 22 77", "id": "13ky1", "moves": ["h2h3", "c8h8"], "rating": 982, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2r5/7P/8/6R1/3k1n2/5P2/5P2/5K2 w - - 1 46", "id": "149Ob", "moves": ["g5g8", "c8c1"], "rating": 799, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/P7/8/8/8/4kn2/7r/5K2 w - - 1 52", "id": "14ZHz", "moves": ["a7a8q", "h2f2"], "rating": 1671, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "vukovicMate"]}
+{"bucket": "medium", "fen": "5R2/5P2/8/8/4p3/1P2k2p/r7/5K2 w - - 1 47", "id": "14bnF", "moves": ["f8h8", "a2a1"], "rating": 1474, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5b2/p6P/1p6/k7/P2N4/1K6 b - - 1 49", "id": "15XVu", "moves": ["a5a4", "d2c4"], "rating": 768, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5R2/8/4r1p1/8/4q1k1/1K6/8/6Q1 b - - 7 56", "id": "15s8V", "moves": ["g4h5", "f8h8"], "rating": 879, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "b5R1/8/5K1k/8/P7/4r3/8/8 b - - 4 81", "id": "15tsd", "moves": ["a8f3", "g8h8"], "rating": 998, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R1Q4/1n6/1k6/8/8/2n2PK1/8/1q6 b - - 3 48", "id": "16282", "moves": ["b6a7", "b8a8"], "rating": 1117, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6k1/R7/4p1K1/6P1/4P3/8/p4r2/8 b - - 4 53", "id": "16Ob1", "moves": ["f2g2", "a7a8"], "rating": 1253, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/1R6/5K2/5p1P/6P1/8/1p6/1r6 b - - 1 47", "id": "17MPE", "moves": ["f5g4", "b7b8"], "rating": 1363, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4k1p1/8/5QK1/6P1/5P2/7q w - - 4 54", "id": "17vIM", "moves": ["g4g5", "h1h5"], "rating": 943, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4q3/8/6b1/k1QK4/3B4/8/8/8 b - - 5 97", "id": "18gFE", "moves": ["a5a6", "c5b6"], "rating": 1127, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5k1P/7K/8/8/7R/6r1 w - - 7 66", "id": "19BAA", "moves": ["h2h4", "g1g5"], "rating": 670, "themes": ["endgame", "epauletteMate", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/P5Q1/P4n1K/5k1P/8/4q3 w - - 7 57", "id": "19iEq", "moves": ["g5g3", "e1g3"], "rating": 841, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "5R1K/5P2/5kr1/8/8/8/8/8 w - - 5 77", "id": "19qgq", "moves": ["f8g8", "g6h6"], "rating": 1483, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "q3K3/3Q1pk1/6p1/1N2P3/8/8/8/8 w - - 3 53", "id": "1ACux", "moves": ["e8e7", "a8f8"], "rating": 1099, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6K1/3r4/6k1/R7/8/8/8/8 w - - 2 86", "id": "1ArvY", "moves": ["a5a4", "d7d8"], "rating": 875, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/p1P5/8/8/8/5pk1/6p1/6K1 w - - 2 61", "id": "1BmMx", "moves": ["c7c8q", "f3f2"], "rating": 858, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/R5p1/5pkp/8/4r1P1/6K1/8 b - - 11 59", "id": "1ByaK", "moves": ["g5g4", "a6g6"], "rating": 994, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/8/8/4p2P/8/4k3/7r/4K3 w - - 3 51", "id": "1CYfx", "moves": ["h5h6", "h2h1"], "rating": 972, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2R5/5KPk/5P2/8/1pp3r1/8 b - - 0 52", "id": "1Dpuj", "moves": ["b2b1q", "c6h6"], "rating": 689, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/5pk1/4p1p1/6r1/1r6/2Q2K2/8 b - - 1 56", "id": "1EFN7", "moves": ["g6h5", "c2h7"], "rating": 1126, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/p5R1/2r4p/7k/2p5/6PK/8/8 b - - 1 49", "id": "1F2oo", "moves": ["c4c3", "g3g4"], "rating": 920, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/6p1/1R3k1p/7P/2r3P1/6K1 b - - 10 56", "id": "1FNp3", "moves": ["f4g3", "b4g4"], "rating": 1169, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6k1/3R2p1/8/5PKP/1r4P1/8 w - - 13 52", "id": "1Fp1B", "moves": ["g3g4", "b2g2"], "rating": 973, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/KP6/2k5/8/8/8/8/1r6 w - - 0 80", "id": "1Gz9X", "moves": ["b7b8q", "b1a1"], "rating": 1315, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/KPk4p/6p1/8/2r3P1/1R6/8 w - - 15 46", "id": "1HPpF", "moves": ["b6b7", "c3a3"], "rating": 725, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2p4p/8/3P1R2/7k/8/5RK1/3q4 b - - 11 56", "id": "1HuWo", "moves": ["h4g4", "f2f4"], "rating": 968, "themes": ["blindSwineMate", "endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/1R4k1/6P1/5K2/8/8/4p3/4r3 b - - 2 55", "id": "1IXwA", "moves": ["g7h6", "b7h7"], "rating": 813, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5Rp1/8/6P1/1P4kP/1r6/6K1 w - - 1 46", "id": "1JV87", "moves": ["f6g6", "b2b1"], "rating": 1108, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7Q/6K1/8/5k2/8/8/8/6q1 w - - 0 67", "id": "1JpdQ", "moves": ["g7h7", "g1g6"], "rating": 1286, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/5r2/R2k3p/8/7r/2K1R3/8 b - - 9 48", "id": "1KHW3", "moves": ["d5c4", "e2e4"], "rating": 759, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R5/6pk/8/1r5P/6K1/8/8 b - - 24 77", "id": "1Kbvr", "moves": ["h6h5", "c7h7"], "rating": 755, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/P5R1/8/8/4kp2/r7/5K2 w - - 11 60", "id": "1KnOW", "moves": ["g6f6", "a2a1"], "rating": 1003, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1R6/5pkp/6b1/1R4K1/4r3 w - - 3 75", "id": "1Lb2Q", "moves": ["b5b7", "f4f3"], "rating": 929, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/5k1K/R4p2/5pr1/6P1/8/8/8 w - - 0 61", "id": "1MKox", "moves": ["g4f5", "g5h5"], "rating": 1484, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5r2/8/8/2k5/KR6/8 w - - 53 91", "id": "1MSij", "moves": ["b2b1", "f6a6"], "rating": 1148, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1R4pk/7p/8/6PK/r6P/8/8 w - - 5 44", "id": "1Mfdv", "moves": ["h4h5", "a3h3"], "rating": 737, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/8/4K3/1R4P1/p5rp/8/8/8 b - - 2 49", "id": "1NX5p", "moves": ["a4a3", "b5b8"], "rating": 742, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/1R5P/3B4/1p6/5K2/nr6/8/8 b - - 2 53", "id": "1NXEf", "moves": ["b3d3", "d6e5"], "rating": 1180, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5k2/8/6PK/1r5P/8/1p6/1R6 w - - 4 60", "id": "1PIbC", "moves": ["h5h6", "b4h4"], "rating": 837, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/1P6/7R/7p/5k2/1r6/5K2 w - - 6 65", "id": "1PjLn", "moves": ["h5h4", "b2b1"], "rating": 1219, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "2q5/8/8/1p1Q3p/1k1K4/4P2P/8/8 w - - 0 61", "id": "1QZcM", "moves": ["e3e4", "c8c3"], "rating": 1445, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/R1N2k2/5p2/4p3/P3K1r1/8 w - - 4 42", "id": "1QmBm", "moves": ["e2f3", "g2f2"], "rating": 1332, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R6P/8/2P5/p7/4k3/7r/4K3 w - - 2 49", "id": "1RSDn", "moves": ["c5c6", "h2h1"], "rating": 1178, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6pk/R7/5PPK/2r5/8/8 w - - 0 52", "id": "1SKwK", "moves": ["f4f5", "g6g5"], "rating": 1277, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1k6/1P6/PK5p/8/6P1/8/7p/8 b - - 0 50", "id": "1Sd2F", "moves": ["h2h1q", "a6a7"], "rating": 857, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "3Q4/5K2/8/6kp/5pq1/8/8/8 b - - 1 70", "id": "1TbuF", "moves": ["g5f5", "d8d5"], "rating": 1564, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/2B2kPK/1P6/6r1/8 w - - 13 53", "id": "1Tvl9", "moves": ["g4g5", "g2h2"], "rating": 1365, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "k7/1p6/p3q3/2Q5/1P6/1KP5/8/8 w - - 4 65", "id": "1UNbY", "moves": ["b3a4", "e6a2"], "rating": 1444, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5Q2/7p/3kq3/3p2P1/7K/6P1/8 b - - 3 64", "id": "1UQri", "moves": ["d5e4", "f7f3"], "rating": 1055, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1r6/p2R4/6pk/8/6PK/6P1/8/8 b - - 4 40", "id": "1UkaP", "moves": ["a7a5", "g4g5"], "rating": 872, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/7R/6PK/8/3q4/5R2/8 w - - 5 59", "id": "1V0EG", "moves": ["h6f6", "d3h3"], "rating": 967, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "6r1/8/Kpk3P1/6R1/p7/P7/8/8 w - - 1 48", "id": "1VFyx", "moves": ["g6g7", "g8a8"], "rating": 997, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/R4k1p/7P/6P1/6K1/1r6 b - - 18 69", "id": "1VUMH", "moves": ["f5g4", "a5g5"], "rating": 1183, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4Q3/6bk/8/5P1K/5BP1/8/8/7q w - - 9 67", "id": "1Vhku", "moves": ["h5g5", "h1h6"], "rating": 840, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/R7/P7/2k5/r7/2K5 w - - 9 61", "id": "1VzrL", "moves": ["a5a8", "a2a1"], "rating": 1074, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/6p1/5nq1/8/2Q5/1P4BK/8 b - - 2 41", "id": "1X96n", "moves": ["g7h6", "c3h8"], "rating": 1314, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/k1K5/8/5R2/p7/8/r7 b - - 1 55", "id": "1XmMB", "moves": ["a3a2", "f4a4"], "rating": 680, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5k2/5p2/1R4p1/1P2r1K1/P7/8 w - - 1 57", "id": "1YAbh", "moves": ["g3f4", "e3f3"], "rating": 1392, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/3r1b1p/7k/4R3/6NK/8 b - - 3 53", "id": "1YKqS", "moves": ["h4g4", "e3g3"], "rating": 917, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "vukovicMate"]}
+{"bucket": "low", "fen": "1k6/5R1p/1PK5/8/8/8/6p1/8 b - - 0 59", "id": "1ZJST", "moves": ["g2g1q", "f7f8"], "rating": 653, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "4k3/4p3/8/3q3p/5Q1K/6P1/5P2/8 w - - 37 57", "id": "1ZSzV", "moves": ["f4g5", "d5h1"], "rating": 1365, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4k3/2R5/4K3/8/8/8/8/7r b - - 18 68", "id": "1Zh8t", "moves": ["h1f1", "c7c8"], "rating": 1225, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5k1P/8/6B1/4Bp2/7K/5q2/8 w - - 1 62", "id": "1ZtC6", "moves": ["h7h8q", "f2g3"], "rating": 932, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/p5p1/6k1/5Q2/6K1/q6P/8 b - - 11 54", "id": "1apEZ", "moves": ["g5h5", "f4h4"], "rating": 1014, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/6Qp/5p2/7P/4K1P1/4q3/5k2 w - - 7 62", "id": "1bJVC", "moves": ["e3f4", "e2e4"], "rating": 1116, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7k/q7/5NK1/4N3/8/8/8/8 b - - 7 60", "id": "1bJcc", "moves": ["a7b6", "e5f7"], "rating": 919, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "superGM"]}
+{"bucket": "low", "fen": "8/8/8/6p1/8/5prk/5K2/2R5 b - - 3 67", "id": "1brq4", "moves": ["g5g4", "c1h1"], "rating": 628, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5k1K/5P2/8/6r1/8/2R5 w - - 3 56", "id": "1buai", "moves": ["c1f1", "g3h3"], "rating": 951, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1R3pk1/7p/7K/5P2/r5P1/8/8 w - - 1 85", "id": "1c3hU", "moves": ["g3g4", "a3h3"], "rating": 856, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/1K6/2p5/k1r1r3/1p6/3Q4/8 b - - 5 69", "id": "1dDvL", "moves": ["e4d4", "d2a5"], "rating": 947, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/6PK/5k2/6r1/8/8/8/8 w - - 1 73", "id": "1dXXW", "moves": ["g7g8q", "g5h5"], "rating": 1193, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "5K2/3Q2pk/5p2/5Prq/8/8/8/8 b - - 13 59", "id": "1f3Zf", "moves": ["g5f5", "d7g7"], "rating": 817, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "k7/n1K5/R1P5/1N6/8/8/7p/8 b - - 0 61", "id": "1fiB1", "moves": ["h2h1q", "a6a7"], "rating": 704, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/7R/5k1K/8/8/8/8/6r1 w - - 1 52", "id": "1fkyU", "moves": ["h7a7", "g1h1"], "rating": 1081, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/kp4R1/p2n4/K7 w - - 4 71", "id": "1g2TF", "moves": ["g3b3", "d2b3"], "rating": 1174, "themes": ["endgame", "hangingPiece", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4K3/8/B3k1P1/4p3/8/5Q2/8/2r5 w - - 3 62", "id": "1gCui", "moves": ["a6d3", "c1c8"], "rating": 942, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/4pRk1/2r3P1/5K2/8/8 b - - 7 45", "id": "1gS94", "moves": ["g5h4", "f5h5"], "rating": 726, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6Q1/8/5qkp/4p3/8/5P2/4KP2/8 b - - 16 53", "id": "1gfRM", "moves": ["g6f5", "g8g4"], "rating": 776, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/1R3k1p/7P/2r3P1/6K1/8 b - - 13 42", "id": "1gm8F", "moves": ["f5g4", "b5g5"], "rating": 1170, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2Q5/8/1p5K/pk6/P7/8/1P6/3q4 b - - 0 69", "id": "1gr9h", "moves": ["b5a4", "c8c4"], "rating": 988, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/5P2/r6p/5K1k/8/6R1 b - - 2 68", "id": "1hJ6e", "moves": ["a4a5", "g1h1"], "rating": 1143, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6N1/4R3/2knKP2/8/8/5r2 w - - 9 60", "id": "1hNUo", "moves": ["e5d5", "f1e1"], "rating": 879, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/5p2/8/5K2/R5p1/5k2 b - - 3 57", "id": "1hOzn", "moves": ["g2g1q", "a2a1"], "rating": 978, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "high", "fen": "8/8/3R4/4N3/4ppb1/4k3/4r3/6K1 b - - 1 57", "id": "1hdF1", "moves": ["g4f3", "e5c4"], "rating": 1882, "themes": ["cornerMate", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/6p1/8/r4p1k/5K2/8/2R5 b - - 1 51", "id": "1hh2J", "moves": ["g6g5", "c1h1"], "rating": 658, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/R7/4pK2/1p6/2bP4/6r1/8/8 b - - 2 47", "id": "1hlfh", "moves": ["b5b4", "a7a8"], "rating": 1254, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/8/8/kpp5/8/P2r4/1K6/8 b - - 7 50", "id": "1hqBO", "moves": ["a5a4", "g8a8"], "rating": 877, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2k5/R7/2K5/4Pr1n/8/8/PP6/8 b - - 4 44", "id": "1iIbT", "moves": ["f5e5", "a7a8"], "rating": 1043, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5r2/8/8/5k2/6R1/7K w - - 47 71", "id": "1izER", "moves": ["g2g1", "f6h6"], "rating": 614, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/Q7/2K5/k7/p7/1q6 b - - 1 65", "id": "1jNl1", "moves": ["a3b2", "a5c3"], "rating": 1131, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "8/8/5p1k/7P/6P1/3b2K1/1Bp5/8 b - - 14 65", "id": "1jNzV", "moves": ["h6g5", "b2c1"], "rating": 1404, "themes": ["bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/1P1n2k1/6Pp/5P1K/7P/8/8/8 w - - 1 47", "id": "1jxZ8", "moves": ["f5f6", "d7f6"], "rating": 923, "themes": ["endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/3N4/8/P1P2k1K/8/8/1r6 w - - 2 55", "id": "1k684", "moves": ["c4c5", "b1h1"], "rating": 698, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/8/8/8/3p1P1P/4k1P1/6r1/4K3 w - - 5 51", "id": "1kXgO", "moves": ["f4f5", "g2g1"], "rating": 1317, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1R3k2/3P3P/3q2P1/5PK1/8 b - - 2 44", "id": "1lUI7", "moves": ["f5g4", "b5g5"], "rating": 1006, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "5k2/2R5/5K2/8/6pP/4r1P1/8/8 b - - 2 62", "id": "1mCoO", "moves": ["e3g3", "c7c8"], "rating": 1109, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/R7/p3N3/8/8/6PK/5r2/5n2 w - - 4 39", "id": "1maAa", "moves": ["g3g4", "f2h2"], "rating": 873, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/8/8/8/5K2/2Q4k/P6p/6q1 b - - 1 66", "id": "1n1ip", "moves": ["h3g2", "c3f3"], "rating": 1488, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/p2B4/k7/P7/1K6/5b2/8 b - - 21 79", "id": "1n59K", "moves": ["f2e1", "d6c7"], "rating": 1318, "themes": ["bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3k4/6R1/3K4/8/3P4/8/4r1p1/8 b - - 17 68", "id": "1oJfM", "moves": ["e2d2", "g7g8"], "rating": 1195, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6r1/8/3p4/2k3P1/K1p5/8/1P4R1/8 w - - 1 47", "id": "1oW5u", "moves": ["g5g6", "g8a8"], "rating": 952, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6k1/2q5/7p/6pP/6P1/Q5K1 w - - 8 55", "id": "1oh89", "moves": ["g1f1", "c5f2"], "rating": 912, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "2K5/2P5/4k3/8/P5p1/5r2/3R4/8 w - - 0 60", "id": "1om2m", "moves": ["c8d8", "f3f8"], "rating": 1439, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "K1k5/P7/8/8/2nB2p1/2P3P1/8/8 w - - 1 61", "id": "1ppac", "moves": ["d4f6", "c4b6"], "rating": 744, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/2R5/2P2p2/5k1p/7K/2r5/8 w - - 3 43", "id": "1rNO9", "moves": ["h3h4", "c2h2"], "rating": 857, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/8/p7/1p3K1k/8/r5p1/8 b - - 1 81", "id": "1s32R", "moves": ["h4h3", "g8h8"], "rating": 1029, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2p5/1p4Q1/7k/6p1/6q1/8/7K b - - 10 56", "id": "1sC9O", "moves": ["h5h4", "g6h6"], "rating": 710, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "high", "fen": "8/8/2k1R3/1N6/1K6/2P2rr1/8/8 b - - 8 54", "id": "1sCMp", "moves": ["c6d5", "b5c7"], "rating": 1865, "themes": ["cornerMate", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "4Q3/8/5pkp/3P4/2q5/5K2/8/8 b - - 1 73", "id": "1sfcM", "moves": ["g6f5", "e8h5"], "rating": 1646, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/7k/Q4q2/8/1P6/KP6/8/8 w - - 3 62", "id": "1t0us", "moves": ["a6c4", "f6a1"], "rating": 935, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "8/6R1/5p2/4b3/3p4/5K1k/6p1/8 b - - 3 63", "id": "1tTKk", "moves": ["d4d3", "g7h7"], "rating": 1418, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/4q3/8/4N2k/1Pn1K1Q1/5r2/8 b - - 4 59", "id": "1tZQ6", "moves": ["h4h5", "g3g5"], "rating": 994, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6r1/8/8/5p1p/5P1k/3R4/P6K/8 b - - 0 43", "id": "1uaY4", "moves": ["g8g4", "d3h3"], "rating": 606, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/pR6/8/3k4/7r/3K4 w - - 0 46", "id": "1vnPz", "moves": ["b5a5", "h2h1"], "rating": 940, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/KP6/5q2/k7/8/8/8/8 w - - 4 58", "id": "1wuYb", "moves": ["b7b8q", "f6a6"], "rating": 964, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1P6/8/8/8/4kppn/P4p2/5K2 w - - 0 58", "id": "1wzGh", "moves": ["b7b8q", "g3g2"], "rating": 700, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6r1/8/5k1K/1R3P2/7P/8/8/8 w - - 3 63", "id": "1ycuo", "moves": ["h4h5", "g8h8"], "rating": 969, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5K1k/1r4p1/6P1/8/R7/8 b - - 2 58", "id": "1yeU0", "moves": ["b5b4", "a2h2"], "rating": 831, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/6P1/5k1K/8/1p6/1P1r4/P7/8 w - - 0 56", "id": "1zBbJ", "moves": ["g7g8q", "d3h3"], "rating": 635, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "medium", "fen": "8/8/p5pk/4Q3/2q2PK1/6P1/8/8 b - - 1 48", "id": "1zIvz", "moves": ["a6a5", "e5h8"], "rating": 1502, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6Q1/8/3k4/p2P4/2p1K3/2P5/8/1q6 w - - 1 53", "id": "1zSvj", "moves": ["e4d4", "b1d3"], "rating": 1076, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "3K4/4Q3/3P4/1q6/8/3k4/8/8 w - - 15 68", "id": "20CEa", "moves": ["d6d7", "b5b8"], "rating": 951, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/4Pb2/8/5N2/8/4NK1p/5n1k b - - 6 66", "id": "20gTE", "moves": ["f1d2", "e2g3"], "rating": 837, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/3N4/4k3/4N3/8/r7/7r/1K1R4 w - - 10 82", "id": "21q3S", "moves": ["b1c1", "a3a1"], "rating": 1055, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/R7/4K3/3P1PP1/8/8/7p/8 b - - 3 59", "id": "22cuy", "moves": ["h2h1q", "a7a8"], "rating": 927, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/2R5/8/3P4/1P6/K1p5/2k5/1r6 w - - 1 49", "id": "22lxJ", "moves": ["d5d6", "b1a1"], "rating": 1226, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6K1/6P1/4k3/8/8/r7/p7/5R2 w - - 4 71", "id": "23GPS", "moves": ["g8f8", "a3a8"], "rating": 1039, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/3R4/4Q3/1k1K2q1 w - - 29 78", "id": "23OcW", "moves": ["d1d2", "g1c1"], "rating": 823, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/5P2/4PK2/p2B4/P7/8/2p5/8 b - - 0 59", "id": "23WyH", "moves": ["c2c1q", "e6e7"], "rating": 649, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7k/1R6/1p5K/2p3r1/8/2P5/P7/8 b - - 0 52", "id": "23l8x", "moves": ["g5g8", "b7h7"], "rating": 618, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/R7/8/5p1k/5K2/p4P2/r7/8 b - - 1 43", "id": "248H7", "moves": ["h5h4", "a7h7"], "rating": 878, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/R4pkp/8/5P1P/1r4K1/8/8 w - - 1 40", "id": "24xqo", "moves": ["g3g4", "h6h5"], "rating": 876, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1R6/8/k1K5/8/8/p1P5/8/r7 b - - 8 64", "id": "24yL4", "moves": ["a6a5", "b8a8"], "rating": 1342, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3k4/5R2/3K4/2B3r1/2p5/3b4/8/8 b - - 27 68", "id": "25B4i", "moves": ["g5h5", "f7f8"], "rating": 1057, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1r6/8/8/1PR3PK/5k2/8/8/8 w - - 1 54", "id": "25e2G", "moves": ["g5g6", "b8h8"], "rating": 766, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/1R6/5pK1/p7/8/7r/7P/8 b - - 2 39", "id": "25fq4", "moves": ["h8g8", "b7b8"], "rating": 734, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4r3/8/6k1/8/5BPK/7P/8/8 w - - 3 57", "id": "26G51", "moves": ["f4g3", "e8h8"], "rating": 670, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/PR1P4/r7/4p3/5k1K/8/8/8 w - - 1 54", "id": "26P0W", "moves": ["d7d8q", "a6h6"], "rating": 673, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/1p5R/3k4/3P1r1n/1N1K4 w - - 2 50", "id": "26fDT", "moves": ["h4b4", "f2f1"], "rating": 868, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "R7/P7/5p2/8/5k1K/5P2/r7/8 w - - 1 42", "id": "26mwT", "moves": ["a8f8", "a2h2"], "rating": 868, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5p2/6pk/8/3Q1P2/6q1/8/5K2 b - - 0 66", "id": "26wsX", "moves": ["g3g4", "d4h8"], "rating": 787, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1r6/1p3k2/1R5K/8/6P1/8/8/8 w - - 3 51", "id": "27IxT", "moves": ["g4g5", "b8h8"], "rating": 651, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/5p2/5Kpk/5b1p/7n/8/8 b - - 7 64", "id": "27abf", "moves": ["h3f2", "g8h8"], "rating": 1012, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/5P2/4K1PP/8/8/8/8/5r2 b - - 4 69", "id": "27fkA", "moves": ["f1h1", "g6g7"], "rating": 973, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2q5/8/3Q4/2K1P3/3P4/3k4/8 w - - 11 64", "id": "2830q", "moves": ["c4d4", "c7c3"], "rating": 909, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/3R4/5KP1/2p5/4P3/1p2r3/8/8 b - - 0 60", "id": "283N5", "moves": ["b3b2", "d7d8"], "rating": 843, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7K/6R1/5k2/8/8/8/8/r7 w - - 25 94", "id": "28Bgo", "moves": ["g7h7", "a1a8"], "rating": 695, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/6p1/8/5PQK/6P1/8/7q/8 w - - 3 71", "id": "28H1M", "moves": ["h5g6", "h2h7"], "rating": 1308, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/2Q5/6pk/2R2p2/6K1/6P1/8/7q w - - 0 58", "id": "28Hh7", "moves": ["g4f4", "h1e4"], "rating": 1378, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1Q1k4/p1p2K2/8/2P5/1P6/q7/8/8 b - - 1 53", "id": "28LVe", "moves": ["d8d7", "b8e8"], "rating": 1233, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/2P2k2/6pK/2r5/7R/8 w - - 3 60", "id": "28P8n", "moves": ["h2g2", "c3h3"], "rating": 710, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4Q1pk/7r/5P2/6r1/8/5P2/5K2 w - - 3 43", "id": "28ZUj", "moves": ["e7e2", "h6h1"], "rating": 800, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/5k2/5p2/8/5Q1P/6PK/8/4q3 w - - 15 58", "id": "28f0i", "moves": ["f4g4", "e1h1"], "rating": 603, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/7p/7P/kpQ3PK/q7/8 b - - 3 66", "id": "29Ba8", "moves": ["a2b2", "c3a5"], "rating": 1046, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4k3/R7/4K1p1/1P5p/5P2/8/8/1r6 b - - 2 52", "id": "29K8S", "moves": ["h5h4", "a7a8"], "rating": 761, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4R3/8/5r2/5p2/8/5kPK/8 w - - 9 67", "id": "29a3v", "moves": ["e7g7", "f5h5"], "rating": 632, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/R7/3R2PK/8/6r1/2kp4/8/6r1 w - - 2 58", "id": "29yx7", "moves": ["g6g7", "g1h1"], "rating": 946, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/R7/5K2/7p/6p1/7n/8/8 b - - 1 64", "id": "2A1xz", "moves": ["g4g3", "a7a8"], "rating": 1086, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/7p/R6k/1r4p1/7P/6PK/8 b - - 1 48", "id": "2Bn3w", "moves": ["h5h4", "g2g3"], "rating": 964, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/6p1/6qp/8/8/6P1/5NQK/8 w - - 5 61", "id": "2BzEL", "moves": ["h2h3", "g6h5"], "rating": 1204, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "4R3/8/5k2/3Qp3/6P1/3K1P2/8/3q4 w - - 4 58", "id": "2CPwD", "moves": ["d3e4", "d1e2"], "rating": 1663, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2K5/pP2r3/2k5/P7/8/8/8/8 w - - 1 57", "id": "2CTV4", "moves": ["b7b8q", "e7e8"], "rating": 1160, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "r7/P7/8/R7/6pk/8/5K2/8 b - - 1 60", "id": "2CXrk", "moves": ["h4h3", "a5h5"], "rating": 730, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/1R6/6K1/7p/5p1r/8/8/8 b - - 0 68", "id": "2CXyD", "moves": ["f4f3", "b7b8"], "rating": 1071, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4rr2/7p/8/k1Qp4/8/P7/8/7K b - - 0 73", "id": "2DEd0", "moves": ["a5a4", "c5b4"], "rating": 963, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/R7/8/8/8/4K2p/6r1/6k1 b - - 6 72", "id": "2DScx", "moves": ["h3h2", "a7a1"], "rating": 741, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "k7/P7/1PK1N3/8/8/8/5pP1/8 b - - 1 67", "id": "2DqJ8", "moves": ["f2f1q", "e6c7"], "rating": 746, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6k1/6p1/7p/r4K1P/3R2P1/8/8 w - - 9 55", "id": "2F1Mb", "moves": ["f4g5", "a4g4"], "rating": 1181, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/6Q1/4p3/3k1r2/8/3K4 w - - 13 73", "id": "2FKQK", "moves": ["g5e5", "f3f1"], "rating": 764, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/4Q3/7K/4k3/4q3 b - - 3 66", "id": "2Hegp", "moves": ["e2f1", "e4g2"], "rating": 1374, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2k5/7R/2K1p3/1p1p4/3r4/8/8/8 b - - 0 64", "id": "2Hj4v", "moves": ["b5b4", "h7h8"], "rating": 1328, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3k4/7R/2pK4/8/2B5/2r4p/8/8 b - - 5 66", "id": "2I61T", "moves": ["c3c4", "h7h8"], "rating": 1090, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "2K5/1P2k3/3q4/8/8/8/8/8 w - - 32 80", "id": "2ILpx", "moves": ["b7b8q", "d6d7"], "rating": 1430, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/2QK4/p7/1k6 b - - 1 59", "id": "2IeZI", "moves": ["a2a1q", "c3c2"], "rating": 1078, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "K7/1Pk5/1q6/7p/7P/8/8/8 w - - 3 54", "id": "2Iy2D", "moves": ["b7b8q", "b6b8"], "rating": 649, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "r7/R4Rk1/6p1/r7/6K1/5P2/8/8 b - - 0 38", "id": "2J1zh", "moves": ["g7h6", "f7h7"], "rating": 784, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6Q1/5p2/4p1k1/8/4qP2/3p2K1/8/8 b - - 9 57", "id": "2KFiT", "moves": ["g6f6", "g8g5"], "rating": 818, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/3Pb1k1/8/5p1K/5P2/8/8/1r6 w - - 0 42", "id": "2KLw4", "moves": ["d7d8q", "b1h1"], "rating": 1173, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "5k2/2R5/5K2/5P2/7p/8/7r/8 b - - 1 43", "id": "2Kaqu", "moves": ["h2g2", "c7c8"], "rating": 917, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2K5/1P5r/2k5/5p2/5P2/8/8/8 w - - 5 61", "id": "2LKGr", "moves": ["b7b8q", "h7h8"], "rating": 1022, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "medium", "fen": "8/7p/4Bn2/7k/5K1p/5P2/8/8 b - - 2 48", "id": "2LT3O", "moves": ["h7h6", "e6f7"], "rating": 1432, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5k2/7p/8/4R1PK/4P3/4r3/8 w - - 0 44", "id": "2M3xJ", "moves": ["h4h5", "e2h2"], "rating": 604, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1r6/8/5k1K/8/7R/8/7P/8 w - - 10 52", "id": "2MMsr", "moves": ["h2h3", "b8h8"], "rating": 608, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4R3/8/8/6p1/6Pk/6r1/5K2/8 b - - 3 42", "id": "2N1Ec", "moves": ["g3g4", "e8h8"], "rating": 804, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1k6/1P5Q/5p1P/8/6K1/8/6q1 w - - 1 66", "id": "2N8WW", "moves": ["g3h4", "g1g4"], "rating": 1042, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/3r4/6p1/4R1P1/5k1K/8/8 w - - 0 51", "id": "2N9WL", "moves": ["e4e5", "d6h6"], "rating": 1054, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1r6/8/7p/KP3R2/2k3P1/8/8/8 w - - 3 91", "id": "2NCLi", "moves": ["b5b6", "b8a8"], "rating": 920, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/6p1/3q4/7P/5KQ1/5P2/8/8 w - - 19 67", "id": "2NbzH", "moves": ["f4g5", "d6f6"], "rating": 1101, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1P6/1PB5/4b3/8/7p/5kp1/7K w - - 0 53", "id": "2O2IM", "moves": ["c6g2", "h3g2"], "rating": 735, "themes": ["advancedPawn", "bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3R1Q2/8/8/8/1r4P1/6K1/2k5/6q1 w - - 1 58", "id": "2O6zs", "moves": ["g3h4", "g1g4"], "rating": 1012, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/8/8/5P2/3p2P1/4k3/6r1/4K3 w - - 8 53", "id": "2OEtj", "moves": ["f5f6", "g2g1"], "rating": 1331, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5K2/6Pq/5k2/8/8/8/8/8 w - - 3 69", "id": "2OkHj", "moves": ["g7g8q", "h7e7"], "rating": 1294, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/p2B4/5k2/8/P5RK/6P1/8/1r6 w - - 5 53", "id": "2OopC", "moves": ["d7b5", "b1h1"], "rating": 859, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1k6/8/1K5Q/1P6/8/8/P4q2/8 w - - 5 61", "id": "2P5El", "moves": ["b6a6", "f2a7"], "rating": 1394, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/7k/8/3N3K/2P3R1/1P5q/P7/8 w - - 34 69", "id": "2RBl0", "moves": ["g4h4", "h3f5"], "rating": 964, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/8/8/8/8/2Q5/p7/1k1K4 b - - 11 60", "id": "2SgqJ", "moves": ["a2a1q", "c3c2"], "rating": 1465, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5k2/1R6/1p3K2/4r3/7p/P6P/8/8 b - - 1 47", "id": "2Sqgw", "moves": ["e5a5", "b7b8"], "rating": 964, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3b3Q/8/3P2q1/5q1k/8/6P1/6K1/8 b - - 7 61", "id": "2TcYk", "moves": ["h5g5", "h8h4"], "rating": 984, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/7k/6p1/6P1/5QKP/8/2q5 w - - 0 59", "id": "2UGKr", "moves": ["f3g2", "c1f4"], "rating": 1228, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "R7/8/8/8/5K1k/6r1/8/8 b - - 22 52", "id": "2UMWg", "moves": ["g3b3", "a8h8"], "rating": 665, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6K1/1r5P/6k1/8/8/8/8/8 w - - 10 63", "id": "2USKT", "moves": ["h7h8q", "b7b8"], "rating": 1075, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "1R6/8/8/8/2K5/kp5r/8/8 b - - 0 76", "id": "2UVpX", "moves": ["b3b2", "b8a8"], "rating": 1060, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/8/6RK/8/6P1/8/8/r7 w - - 4 63", "id": "2UhCy", "moves": ["g4g5", "a1h1"], "rating": 692, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "r7/8/p7/1p1k2R1/8/Bp2K3/8/8 b - - 5 40", "id": "2VMAF", "moves": ["d5c4", "g5c5"], "rating": 1310, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/8/8/8/1pR5/4K3/1r3p2/4k3 b - - 7 59", "id": "2Vfqn", "moves": ["f2f1q", "c4c1"], "rating": 769, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/p6p/8/8/8/4K2P/1R3p2/4k3 b - - 3 49", "id": "2WYTF", "moves": ["f2f1q", "b2b1"], "rating": 923, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "medium", "fen": "8/8/3p4/1Rb1p3/4P3/kpK5/8/8 b - - 3 71", "id": "2We21", "moves": ["b3b2", "b5a5"], "rating": 1550, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5PR1/8/6p1/6k1/r7/6K1 w - - 3 69", "id": "2XE0L", "moves": ["f6f7", "a2a1"], "rating": 1161, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/3R4/5K2/2r5/2p3PP/3n4/8/8 b - - 7 49", "id": "2XXEa", "moves": ["c4c3", "d7d8"], "rating": 1025, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R4p2/2P5/8/5p2/P4k2/2r5/5K2 w - - 2 54", "id": "2Xusc", "moves": ["a7f7", "c2c1"], "rating": 958, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/7R/8/1K6/p7/1k6 b - - 3 67", "id": "2YEPc", "moves": ["a2a1q", "h5h1"], "rating": 728, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/R5k1/6P1/5K2/8/pr6/8/8 b - - 2 61", "id": "2YZx6", "moves": ["g7h6", "a7h7"], "rating": 978, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2Q5/k3K3/P5q1/3q4/1P6/8/8/8 b - - 6 60", "id": "2YahE", "moves": ["d5g8", "c8b7"], "rating": 1106, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/7p/4R1k1/6P1/5P2/6K1/2q5/8 b - - 4 57", "id": "2ZOeb", "moves": ["g6h5", "e6h6"], "rating": 618, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "6k1/5R2/4P2K/5P1P/8/2b5/6r1/8 w - - 3 49", "id": "2b92U", "moves": ["f5f6", "c3d2"], "rating": 1088, "themes": ["endgame", "master", "mate", "mateIn1", "morphysMate", "oneMove"]}
+{"bucket": "low", "fen": "5Q2/7p/p7/6K1/7P/8/Pk4q1/8 w - - 7 49", "id": "2bAOo", "moves": ["g5h5", "g2g6"], "rating": 973, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "R7/8/8/P5p1/8/2k5/6r1/2K5 w - - 2 50", "id": "2bNcw", "moves": ["a5a6", "g2g1"], "rating": 1198, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/2B5/5N2/5k1K/5p2/5r2 w - - 2 57", "id": "2bXo1", "moves": ["f4g2", "f1h1"], "rating": 869, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1K6/P6r/1k6/8/8/8/8/8 w - - 5 67", "id": "2bYR7", "moves": ["a7a8q", "h7h8"], "rating": 1116, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/4bp1p/4r1k1/8/5K2/8/6Q1 b - - 7 52", "id": "2bqAH", "moves": ["g5f5", "g1g4"], "rating": 750, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/7K/5k2/6RP/8/8/7r/8 w - - 19 63", "id": "2cX6y", "moves": ["g5g8", "h2h5"], "rating": 785, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "r7/8/8/p7/5P2/k1K5/8/1R6 b - - 0 55", "id": "2cfQ4", "moves": ["a5a4", "b1a1"], "rating": 1078, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1R6/3Pk3/4P2p/4K3/8/p7/8/3r4 b - - 3 53", "id": "2dGxr", "moves": ["a3a2", "b8e8"], "rating": 1217, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/R7/5K2/4pP2/8/5r2/8/8 b - - 3 45", "id": "2dxKC", "moves": ["e5e4", "a7a8"], "rating": 822, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5r2/8/5P1p/5K1k/8/4PR2/3b4/8 b - - 2 53", "id": "2e4cT", "moves": ["d2c3", "f3h3"], "rating": 845, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7R/1p6/kp1r4/8/2K5/7P/P7/8 b - - 1 42", "id": "2e6d5", "moves": ["d6d2", "h8a8"], "rating": 756, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7r/6R1/k5p1/6r1/K7/1p6/5R2 b - - 0 60", "id": "2eEet", "moves": ["h7h2", "f1f5"], "rating": 714, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "3K4/4Pq2/3k4/8/4P3/8/8/8 w - - 5 56", "id": "2eGIN", "moves": ["e7e8q", "f7c7"], "rating": 1439, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "3k4/5R2/2KP4/2p4p/7r/1p6/8/8 b - - 1 51", "id": "2eMZD", "moves": ["h4d4", "f7f8"], "rating": 1152, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/5p2/5Kp1/R4p1p/7r/8/8/8 b - - 1 42", "id": "2eZtU", "moves": ["g6g5", "a5a8"], "rating": 945, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/1K6/p6R/1k6 b - - 3 73", "id": "2ekIB", "moves": ["a2a1q", "h2h1"], "rating": 948, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "6k1/6P1/1pp2PK1/8/1r2N3/8/8/8 b - - 2 58", "id": "2fUK8", "moves": ["b4e4", "f6f7"], "rating": 608, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R5/kp6/8/P6r/1K6/8/8 b - - 0 67", "id": "2feQW", "moves": ["a6a5", "c7a7"], "rating": 886, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5N2/6P1/7P/5k1K/8/6r1 w - - 0 79", "id": "2hpwX", "moves": ["f6h5", "g1h1"], "rating": 975, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/p7/6pp/8/8/2p2K1k/3b4/1R6 b - - 0 62", "id": "2iHhF", "moves": ["c3c2", "b1h1"], "rating": 658, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/R4k1b/7P/6P1/6K1/8/7r b - - 10 37", "id": "2iMWi", "moves": ["f6g5", "a6g6"], "rating": 1343, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/7P/6k1/8/1R3bN1/5r1K/8 w - - 0 53", "id": "2iy6S", "moves": ["h2h3", "f3g4"], "rating": 1165, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/p7/k7/P2Q4/1K4p1/8 b - - 1 54", "id": "2k7ZQ", "moves": ["g2g1q", "d3b3"], "rating": 939, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1p6/1r6/K1k5/R1P5/P7/8/8 w - - 1 55", "id": "2k9yg", "moves": ["a4b4", "b6a6"], "rating": 1360, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/p7/1q2pQk1/4P3/4KP2/8/8 b - - 3 59", "id": "2kkEd", "moves": ["g5h4", "f5g4"], "rating": 918, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/6k1/3q3p/5Q2/6P1/7K/8 w - - 4 55", "id": "2kkTq", "moves": ["h2h3", "d5h1"], "rating": 951, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6r1/1P6/8/P7/1P6/8/5k2/R6K w - - 1 51", "id": "2l5wp", "moves": ["a5a6", "g8h8"], "rating": 947, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/P3R3/4p3/6p1/4P3/6k1/r7/6K1 w - - 2 52", "id": "2nRY5", "moves": ["e7e6", "a2a1"], "rating": 903, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1P1R4/8/2kp4/1r6/4K3 w - - 10 65", "id": "2nUGk", "moves": ["e1d1", "b2b1"], "rating": 988, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2R3k1/5p1r/8/5PK1/8/8 b - - 9 83", "id": "2na1U", "moves": ["g6g5", "f3f4"], "rating": 829, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/4P1R1/5P2/5kPP/7r/5K2 w - - 3 54", "id": "2noiu", "moves": ["h3h4", "h2h1"], "rating": 1142, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4R3/P6R/3k3p/6rK/8/8/8/6r1 w - - 10 46", "id": "2ntZx", "moves": ["h5h4", "g1h1"], "rating": 1130, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/5p2/1r6/1p3K1k/8/1R6 b - - 5 50", "id": "2oO19", "moves": ["b3b2", "b1h1"], "rating": 800, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/1RP5/5pk1/6p1/6K1/1Pr5/8/8 w - - 1 45", "id": "2pSfJ", "moves": ["b3b4", "f6f5"], "rating": 1456, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2k5/p3R3/K7/2P5/1P5r/8 w - - 1 61", "id": "2pnWn", "moves": ["b2b3", "h2a2"], "rating": 925, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5Q2/8/6pk/2p5/7P/7K/2q4b/8 b - - 9 78", "id": "2pzLN", "moves": ["h6h5", "f8h8"], "rating": 681, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/8/5K2/R5p1/5k2 b - - 12 78", "id": "2qbV1", "moves": ["g2g1q", "a2a1"], "rating": 1101, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/7P/8/8/8/K7/2k5/1q6 w - - 0 59", "id": "2rieU", "moves": ["h7h8q", "b1b3"], "rating": 963, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/3r4/5K1k/4p3/8/6R1 b - - 0 97", "id": "2sQbd", "moves": ["e3e2", "g1h1"], "rating": 1369, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5pk1/6p1/5P2/3r2KP/5R2/8 w - - 1 55", "id": "2sVx3", "moves": ["g3g4", "f6f5"], "rating": 1004, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/R7/4K3/1P6/nr6/8/8/8 b - - 1 57", "id": "2smJb", "moves": ["a4c3", "a7a8"], "rating": 1131, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "high", "fen": "8/2r5/4B3/7k/6p1/4B1K1/8/8 b - - 7 67", "id": "2taE4", "moves": ["c7c3", "e6f7"], "rating": 1939, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/1k6/8/2p5/2q5/Kp6/1P4R1/8 w - - 0 59", "id": "2tulK", "moves": ["g8g3", "c4b4"], "rating": 1005, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "3R4/6p1/p4r1k/7P/6KP/8/8/8 b - - 3 56", "id": "2u3iR", "moves": ["f6b6", "d8h8"], "rating": 841, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/2Q3pk/8/6PK/3pq2P/8 w - - 0 51", "id": "2uK2e", "moves": ["g3g4", "e2g4"], "rating": 772, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2Q5/p2Q4/3K3p/6k1/3q4/8/8/8 w - - 5 80", "id": "2uogg", "moves": ["d6c7", "d4b6"], "rating": 1330, "themes": ["dovetailMate", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2R5/8/pr6/4K3/1kR1P3/8/8/3r4 b - - 0 59", "id": "2uzuk", "moves": ["b4b5", "c8c5"], "rating": 1142, "themes": ["blindSwineMate", "endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/r7/8/4R3/3Pp3/4P1k1/8/6K1 w - - 2 40", "id": "2vnMN", "moves": ["e5e4", "a7a1"], "rating": 652, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6p1/5p1k/5P2/5K2/1R5p/6r1/8 b - - 1 51", "id": "2wQtM", "moves": ["h3h2", "b3h3"], "rating": 630, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5p2/8/4P1Kp/5Pq1/4k3/Q7/8 w - - 2 61", "id": "2yLWB", "moves": ["g5h6", "g4g6"], "rating": 974, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/PR6/r7/k1K5/8/8 b - - 9 76", "id": "2yt4x", "moves": ["a4a5", "b5a5"], "rating": 638, "themes": ["endgame", "hangingPiece", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6Q1/5P2/kpK5/3r4/8/4r3/8 b - - 16 72", "id": "2z7Yo", "moves": ["e2d2", "g7a7"], "rating": 854, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/R7/4p1k1/3bN3/5K2/8/6r1 b - - 4 59", "id": "2zgmR", "moves": ["g5f5", "a6f6"], "rating": 893, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6R1/8/7P/7r/8/p1K5/k7 b - - 0 65", "id": "2zvim", "moves": ["h4h5", "g7g1"], "rating": 637, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1P6/8/3p4/2p5/2P2kp1/5p2/5K2 w - - 0 44", "id": "2zzU4", "moves": ["b7b8q", "g3g2"], "rating": 801, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/P7/8/1p6/8/3kp3/3p4/3K4 w - - 2 57", "id": "30SWw", "moves": ["a7a8q", "e3e2"], "rating": 822, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/R1R3p1/5nk1/8/8/1r5p/6K1 w - - 0 43", "id": "311BD", "moves": ["g1h1", "f5g3"], "rating": 1148, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7r/8/4R2P/8/4Bp2/8/6PK/5k2 w - - 5 58", "id": "31BQ9", "moves": ["e6e7", "h8h6"], "rating": 643, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/3nQ3/8/2p5/3q1PP1/2k3K1 b - - 0 67", "id": "31IKB", "moves": ["c3c2", "e5a1"], "rating": 973, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/4PR2/r5p1/3k2P1/5P2/4K3 w - - 1 57", "id": "320ae", "moves": ["f5f4", "a4a1"], "rating": 1175, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1p1r4/bR3k2/5P2/4P3/4K3/8/8 b - - 8 46", "id": "32QHv", "moves": ["f6e5", "b6e6"], "rating": 905, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/3kp3/5pK1/3P4/4PR2/8/6r1 w - - 21 72", "id": "32XyW", "moves": ["g5f4", "g1g4"], "rating": 931, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1R6/8/8/8/5p2/4b3/kpK5/8 b - - 3 87", "id": "32avL", "moves": ["e3c1", "b8a8"], "rating": 1066, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5k2/6R1/5p1P/5P1K/6P1/8/6r1 w - - 5 56", "id": "32bIo", "moves": ["g6g5", "g1h1"], "rating": 618, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2Q5/p7/8/1pk3K1/8/1P6/1P6/3q4 b - - 1 47", "id": "330UN", "moves": ["c5b4", "c8c3"], "rating": 1300, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/3K4/6pQ/5k2 b - - 11 60", "id": "344TI", "moves": ["g2g1q", "h2e2"], "rating": 1041, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6R1/8/2B2p2/4bPk1/6r1/5K2/8/8 b - - 1 54", "id": "3499q", "moves": ["g5f5", "c6d7"], "rating": 1337, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/6P1/8/2k3P1/3bBP2/3K4/8/q7 w - - 0 61", "id": "34LRR", "moves": ["g7g8q", "a1d1"], "rating": 1737, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "superGM"]}
+{"bucket": "low", "fen": "8/6k1/6p1/3q1p2/5Q1P/6PK/8/8 w - - 0 60", "id": "34zn6", "moves": ["h4h5", "d5h1"], "rating": 973, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/b1N5/4B3/5P2/3k3P/7r/2K5 w - - 9 57", "id": "355bP", "moves": ["c1d1", "h2h1"], "rating": 833, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/8/8/8/8/2K5/k7/r7 b - - 12 58", "id": "36EwP", "moves": ["a1b1", "b8a8"], "rating": 1091, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2Q5/8/8/1P4p1/3q2k1/8/6K1 b - - 14 55", "id": "36Nu8", "moves": ["g3h3", "c7h2"], "rating": 1148, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/6r1/2R5/8/P7/5P2/4Q3/1q3K2 w - - 0 44", "id": "36xpG", "moves": ["f1f2", "b1g1"], "rating": 867, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R7/P7/5kpp/7K/r7/8/8 w - - 0 51", "id": "37hmB", "moves": ["h4h5", "a3h3"], "rating": 795, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/7p/8/2Q3P1/4q3/3pk1K1/8 b - - 1 85", "id": "39Kxb", "moves": ["e2e1", "c4f1"], "rating": 1104, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/KP6/2q5/k7/8/8/8/8 w - - 11 60", "id": "39yOd", "moves": ["b7b8q", "c6a6"], "rating": 914, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6R1/8/1p6/2b5/5K1k/7p/8/8 b - - 3 61", "id": "3Ajgn", "moves": ["h3h2", "g8h8"], "rating": 935, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/1p5P/p4KR1/1r6/8/5P2/8/8 b - - 0 57", "id": "3AsI3", "moves": ["b5h5", "g6g8"], "rating": 845, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4Q3/8/5pk1/6q1/3p4/5P1K/8/8 b - - 4 51", "id": "3BQoZ", "moves": ["g6f5", "e8e4"], "rating": 869, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5k2/8/6PK/2r5/8/2p5/8/3R4 w - - 3 58", "id": "3BtyC", "moves": ["h6h7", "c5h5"], "rating": 1097, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "Q7/3k3p/3q4/4K1p1/8/8/6PP/8 w - - 9 43", "id": "3C5wJ", "moves": ["e5f5", "d6f4"], "rating": 1615, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/6q1/2P2R2/4P1K1/2B2P2/5k2 w - - 3 49", "id": "3Cuqk", "moves": ["g3f3", "g5g2"], "rating": 1118, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "Q7/8/5R2/8/1p2nP2/5k2/2r5/5K2 w - - 7 64", "id": "3DU4F", "moves": ["f6e6", "c2c1"], "rating": 1117, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7Q/8/8/8/6pk/5q2/8/6K1 b - - 16 66", "id": "3E6Ga", "moves": ["h4g3", "h8h2"], "rating": 875, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "r7/8/8/8/5k2/7K/7R/8 w - - 44 78", "id": "3F5iC", "moves": ["h3h4", "a8h8"], "rating": 749, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/1Q6/8/1k1p4/8/2P5/K1P5/1r3r2 b - - 3 56", "id": "3F7Hg", "moves": ["b5c4", "b7c6"], "rating": 1777, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/3k3p/R2B4/5KP1/3r4/3n4 w - - 3 47", "id": "3FR2j", "moves": ["d4f6", "d2f2"], "rating": 1150, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/K7/8/P7/3p3Q/2q5/3k4 b - - 4 73", "id": "3FsA0", "moves": ["d3d2", "h3f1"], "rating": 1161, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7K/P4k1P/8/8/2p5/8/8/2q5 w - - 0 66", "id": "3GMDt", "moves": ["a7a8q", "c1b2"], "rating": 1068, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "R3k3/1Q6/6K1/3r1p2/8/4p3/8/3q4 b - - 17 64", "id": "3GSgj", "moves": ["d5d8", "b7f7"], "rating": 1127, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6p1/1r5k/7p/6PR/7P/7K/8 b - - 0 52", "id": "3HScK", "moves": ["b6g6", "h4h5"], "rating": 1040, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2R5/8/p4K1k/1p6/8/8/2p3r1/8 b - - 1 46", "id": "3IbBs", "moves": ["b5b4", "c8h8"], "rating": 635, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "3B4/8/5pk1/6p1/6Kp/2r5/8/R7 w - - 6 53", "id": "3J4aK", "moves": ["a1a6", "c3g3"], "rating": 1404, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/1R6/p2K4/2r5/8/k1r5/8/1R6 b - - 36 83", "id": "3JPhq", "moves": ["a6a5", "b1a1"], "rating": 1260, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/1KP5/1Q6/5q2/2k5/8/8 w - - 5 70", "id": "3JQlk", "moves": ["b6c5", "f4d4"], "rating": 1257, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5Bp1/5p1k/3n4/3r4/5K2/8/7R b - - 9 51", "id": "3JfHV", "moves": ["h6g5", "h1h5"], "rating": 872, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "2q5/6pk/8/6P1/Q4PK1/p7/8/8 w - - 3 62", "id": "3Kl71", "moves": ["g4h5", "c8h3"], "rating": 1165, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/4R3/6Kp/7r/8/8/8/8 b - - 3 70", "id": "3Lt8K", "moves": ["h5h2", "e7e8"], "rating": 677, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/P7/8/8/8/7K/5k2/6q1 w - - 0 65", "id": "3MBC8", "moves": ["a7a8q", "g1g3"], "rating": 946, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5K2/3R4/5k2/6r1/8/8/8/8 w - - 6 72", "id": "3Mmkd", "moves": ["f8e8", "g5g8"], "rating": 1227, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/R4k2/4n2P/6P1/6K1/1r3P2/8 b - - 2 54", "id": "3MsEC", "moves": ["f6g5", "f2f4"], "rating": 1603, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3r4/8/1k1q4/8/5p2/1Q3B2/8/5K2 b - - 8 52", "id": "3NYjA", "moves": ["b6c7", "b3b7"], "rating": 825, "themes": ["endgame", "mate", "mateIn1", "oneMove", "swallowstailMate"]}
+{"bucket": "low", "fen": "8/8/3R2kp/r5p1/8/6PK/7P/8 b - - 3 39", "id": "3NZwp", "moves": ["g6h5", "g3g4"], "rating": 837, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/3Q4/8/5p2/8/3kp3/5q2/2K5 b - - 7 63", "id": "3OB0O", "moves": ["d3e2", "d7d1"], "rating": 1320, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "r7/8/5Kpk/8/8/pR6/5P2/8 b - - 2 56", "id": "3OBr5", "moves": ["a3a2", "b3h3"], "rating": 604, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/P1Q5/K1b5/2k5/1r6/8/8/8 w - - 2 67", "id": "3PsYo", "moves": ["a6a5", "b4a4"], "rating": 1300, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/7R/5k2/7P/4BK2/5P2/5b1r/8 w - - 1 78", "id": "3QpE1", "moves": ["e4d5", "h2h4"], "rating": 765, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "8/8/6k1/7p/1pR4K/1P4P1/4r3/8 w - - 1 81", "id": "3SZ6M", "moves": ["c4b4", "e2h2"], "rating": 828, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/p4R2/kp6/8/P5r1/1K6 b - - 11 60", "id": "3TLNc", "moves": ["a4a3", "f5a5"], "rating": 1146, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2k5/8/1KpR4/8/8/2r5/8/8 b - - 3 66", "id": "3TWPg", "moves": ["c8b8", "d6d8"], "rating": 975, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/R7/4Kp2/5p2/5r1P/8/8/8 b - - 1 46", "id": "3TfqT", "moves": ["f4h4", "a7a8"], "rating": 1164, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/8/5p2/7K/5kP1/8/6r1 w - - 6 51", "id": "3TgC6", "moves": ["g8g5", "g1h1"], "rating": 1169, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4r3/8/8/3P4/5p2/3PpK1k/8/6R1 b - - 2 57", "id": "3Tmwo", "moves": ["e3e2", "g1h1"], "rating": 1315, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6pk/P5r1/1K4p1/8/8/6R1 b - - 0 46", "id": "3UG9t", "moves": ["h6h5", "g1h1"], "rating": 931, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2k5/6R1/2K5/4P3/8/3r2p1/8/8 b - - 3 79", "id": "3V1jo", "moves": ["d3e3", "g7g8"], "rating": 951, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6K1/7P/4kq2/8/8/8/8/8 w - - 7 61", "id": "3VC9A", "moves": ["h7h8q", "f6f7"], "rating": 1038, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4k3/7R/p3PK2/1p6/8/4P3/4r3/8 b - - 3 39", "id": "3VoIU", "moves": ["e2e3", "h7h8"], "rating": 1029, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/R7/4K3/p2n4/P7/8/3b4/8 b - - 10 59", "id": "3W5t7", "moves": ["d5b4", "a7a8"], "rating": 883, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5Q2/8/6pk/7p/8/6PK/4q2P/8 b - - 3 43", "id": "3WS5u", "moves": ["h6g5", "f8f4"], "rating": 874, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1P6/8/8/8/4pkr1/5p1P/5K2 w - - 0 47", "id": "3Wxsa", "moves": ["h2g3", "e3e2"], "rating": 1127, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove", "pawnEndgame"]}
+{"bucket": "low", "fen": "R7/6p1/7k/8/2p3B1/1r4K1/6P1/8 w - - 1 62", "id": "3XmMb", "moves": ["g3h4", "g7g5"], "rating": 1333, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/5p1k/5N2/6K1/7p/8/5r1r/8 b - - 3 56", "id": "3YOKi", "moves": ["h7g7", "b8g8"], "rating": 1264, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/8/k1K5/8/2P5/7p/8/7r b - - 5 57", "id": "3YxLu", "moves": ["h3h2", "g8a8"], "rating": 698, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6rp/8/7P/8/2k5/p7/R1K5 w - - 6 60", "id": "3Zcaq", "moves": ["a1a2", "g7g1"], "rating": 634, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/3B4/P1Pp4/1P6/3k4/r7/3K4 w - - 3 53", "id": "3a8Om", "moves": ["c5c6", "a2a1"], "rating": 949, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5Q2/8/4pk2/2pq4/8/6PK/8 b - - 1 86", "id": "3aO9P", "moves": ["f5e4", "f7f3"], "rating": 818, "themes": ["dovetailMate", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1R6/6p1/4r2k/4pK1P/8/7P/8 b - - 2 46", "id": "3b5q0", "moves": ["e5e8", "b7h7"], "rating": 796, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "K4k2/R1R5/4q3/8/8/8/8/8 w - - 14 76", "id": "3bCsm", "moves": ["c7h7", "e6c8"], "rating": 1281, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/2K5/2p5/1k1p4/2q5/8/8/1Q6 b - - 9 64", "id": "3c5Fh", "moves": ["b5c5", "b1b6"], "rating": 920, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/6p1/R6p/3rb3/7k/5K2/8/8 b - - 1 58", "id": "3cKNY", "moves": ["g7g5", "a6h6"], "rating": 981, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6r1/6P1/8/8/pK6/5R2/1k6 b - - 3 59", "id": "3cZah", "moves": ["g7g6", "f2f1"], "rating": 1169, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/p5R1/3k2P1/P6r/3K4 w - - 2 60", "id": "3chtO", "moves": ["g4a4", "h2h1"], "rating": 1041, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6R1/8/4r3/4pK1k/8/8/8 b - - 13 79", "id": "3dM1C", "moves": ["e5e8", "g7h7"], "rating": 911, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1r6/1P6/1R6/8/5p2/5Kpk/8/8 b - - 1 61", "id": "3e5iQ", "moves": ["g3g2", "b6h6"], "rating": 942, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/2N2R2/8/6bP/1P4k1/1r6/5K2 w - - 0 47", "id": "3eCzI", "moves": ["c6e5", "b2b1"], "rating": 1412, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "3K4/6pp/4kp2/2q5/7P/8/4Q3/8 b - - 10 53", "id": "3eTpQ", "moves": ["e6f7", "e2e8"], "rating": 1156, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/4kpp1/q7/6Q1/8/2P5/1KP5/8 b - - 7 47", "id": "3fdZn", "moves": ["e7f8", "g5d8"], "rating": 695, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/4R3/7k/5B2/6KP/p7/8 b - - 0 72", "id": "3fnRh", "moves": ["a2a1q", "e6h6"], "rating": 984, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/6p1/5pnk/5K2/8/8/8/R7 b - - 13 66", "id": "3gE4m", "moves": ["g6e5", "a1h1"], "rating": 623, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/4Q3/2K5/1p2Bqkp/6p1/8/8/8 b - - 3 64", "id": "3i9Ip", "moves": ["g5h6", "e7g7"], "rating": 1171, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/7p/5r2/7p/7k/7P/6PK/8 b - - 10 47", "id": "3iUr5", "moves": ["h7h6", "g2g3"], "rating": 1039, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6k1/1P4p1/4P1K1/5PQ1/3q4/8 w - - 9 54", "id": "3iVVa", "moves": ["b5b6", "d2d7"], "rating": 1167, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/2k5/8/8/4q3/5p2/2KR1R2/8 w - - 3 65", "id": "3jD0O", "moves": ["c2d1", "e4b1"], "rating": 1176, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "4Q3/3BK1k1/r7/5Rb1/8/8/8/8 w - - 3 55", "id": "3jVCL", "moves": ["f5f6", "g5f6"], "rating": 980, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/3n4/3P4/2rK2N1/7R/8/8/8 w - - 0 54", "id": "3jWBs", "moves": ["d5e6", "c5e5"], "rating": 1142, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/8/5Kpk/7p/7r/8/8/8 b - - 1 47", "id": "3jaSS", "moves": ["h4e4", "b8h8"], "rating": 692, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5K2/6P1/5k2/8/8/8/r7/8 w - - 2 63", "id": "3jmW6", "moves": ["g7g8q", "a2a8"], "rating": 640, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/5pkp/4p3/4Q3/5P1K/5q2/8/8 b - - 8 60", "id": "3jpVA", "moves": ["g7g6", "e5g5"], "rating": 769, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenEndgame", "swallowstailMate"]}
+{"bucket": "low", "fen": "7k/1p3K2/p4P2/8/6R1/2n5/8/5r2 b - - 6 59", "id": "3kP3T", "moves": ["c3d5", "g4h4"], "rating": 1248, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6RR/5p2/8/5k2/6p1/4r1KP/8/8 w - - 6 72", "id": "3lLcK", "moves": ["g3h4", "e3h3"], "rating": 661, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6R1/3p4/3P4/2P2kp1/r7/6K1 w - - 4 38", "id": "3lSw7", "moves": ["g6g5", "a2a1"], "rating": 1203, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/R4P1p/p6P/6k1/r7/7K w - - 1 64", "id": "3lTuH", "moves": ["f5f6", "a2a1"], "rating": 1054, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/8/p1n2K1k/1b6/8/7P/8 b - - 7 60", "id": "3lXkL", "moves": ["h5h4", "g8h8"], "rating": 1132, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "2Q5/6pk/6p1/8/K1B5/p7/1q6/8 b - - 7 55", "id": "3lZ2G", "moves": ["a3a2", "c8h3"], "rating": 1429, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4QK2/1q6/3k4/2p5/PbP5/8/8/8 b - - 0 54", "id": "3ld8y", "moves": ["b7c6", "e8e7"], "rating": 1325, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/3R4/2k5/K4p2/1P1P4/8/8/5r2 w - - 7 61", "id": "3lip6", "moves": ["d7f7", "f1a1"], "rating": 1349, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2p5/1br5/5K1k/8/8/6R1 b - - 1 58", "id": "3lk7H", "moves": ["c5d5", "g1h1"], "rating": 1292, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6p1/2R2k1p/1r5P/6P1/6K1/8/8 b - - 17 57", "id": "3mHC1", "moves": ["f6g5", "c6g6"], "rating": 814, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6Q1/8/5K2/8/6k1/8/8/4q3 b - - 3 76", "id": "3mc1O", "moves": ["g4h5", "g8g5"], "rating": 1071, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7k/5K2/4r3/3R4/8/8/8/8 b - - 10 54", "id": "3mwOP", "moves": ["e6e1", "d5h5"], "rating": 944, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/p7/8/8/8/3kp1N1/P2p4/3K4 w - - 9 64", "id": "3nDdF", "moves": ["g3f5", "e3e2"], "rating": 664, "themes": ["advancedPawn", "endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/8/k1K5/p7/rpb5/P7/8/8 b - - 3 56", "id": "3nWi6", "moves": ["b4a3", "b8a8"], "rating": 1160, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/4P1k1/5pP1/5Q1K/8/4q3 w - - 1 44", "id": "3nyq7", "moves": ["f3d5", "e1g3"], "rating": 1230, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7k/p4K2/5NP1/1p6/8/8/2p5/8 b - - 1 61", "id": "3oGH7", "moves": ["c2c1q", "g6g7"], "rating": 643, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/kp4R1/2P5/K7/P7/8/6p1/1r6 w - - 0 53", "id": "3ofF3", "moves": ["g7g2", "b7b6"], "rating": 954, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6r1/8/8/8/5k1K/4R3 w - - 44 92", "id": "3phmV", "moves": ["e1b1", "g6h6"], "rating": 1097, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/4p1p1/3b1p1k/5P2/6K1/8/8 b - - 3 59", "id": "3qqR5", "moves": ["d5e4", "g8h8"], "rating": 618, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "4K3/8/3k1q2/4p3/Q4p1P/P7/8/8 b - - 0 71", "id": "3rPGl", "moves": ["d6e6", "a4d7"], "rating": 1503, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/2R5/4pK2/1pB5/1k6/8/3pq3/8 b - - 0 55", "id": "3s6Yq", "moves": ["b4a5", "c7a7"], "rating": 641, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "1r6/8/2k5/K4P2/1P6/5R2/8/8 w - - 1 50", "id": "3sSg2", "moves": ["f5f6", "b8a8"], "rating": 1084, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6PK/5k2/8/8/8/8/6r1 w - - 11 58", "id": "3scG5", "moves": ["g7g8q", "g1h1"], "rating": 1260, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/7r/k1K5/8/8/8/1R6/8 b - - 11 78", "id": "3snJ3", "moves": ["h7h1", "b2a2"], "rating": 1093, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5Q2/8/1q4pk/7p/8/5K2/5P2/8 b - - 2 52", "id": "3tDIc", "moves": ["h6g5", "f8f4"], "rating": 739, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5k2/R6p/5K2/p7/8/P7/6p1/8 b - - 1 47", "id": "3tFvA", "moves": ["g2g1q", "a7a8"], "rating": 1077, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/R6p/8/5PPK/p1r5/8/8 w - - 2 46", "id": "3u249", "moves": ["h4h5", "c3h3"], "rating": 1081, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2r5/8/R1p2k2/6R1/3r2K1/7P/8/8 w - - 1 58", "id": "3uRkQ", "moves": ["g4h5", "c8h8"], "rating": 774, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7Q/5k2/5p2/7P/6P1/5PK1/8/4q3 w - - 3 51", "id": "3ufmU", "moves": ["g3f4", "e1e5"], "rating": 961, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/3Q4/1p6/1kp5/1q6/4K3/8/8 b - - 1 60", "id": "3uw4g", "moves": ["b5c4", "d7d3"], "rating": 1341, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/5pR1/5p2/4rP1k/5K2/8 b - - 7 71", "id": "3v91h", "moves": ["e3a3", "g5h5"], "rating": 1150, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/1R6/4K3/1P5P/3b4/8/5r2/8 b - - 6 54", "id": "3vXCM", "moves": ["d4g7", "b7b8"], "rating": 1133, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/PP6/K1k5/2P5/8/8/8/1r6 w - - 3 64", "id": "3veZJ", "moves": ["b7b8q", "b1a1"], "rating": 1302, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/k7/4r3/K1R5 w - - 35 76", "id": "3vn9w", "moves": ["c1b1", "e2a2"], "rating": 618, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4r3/1K1k1pp1/5P2/5P2/7R/8 b - - 0 58", "id": "3x92K", "moves": ["g5g4", "h2d2"], "rating": 855, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/5KbB/8/8/1p6/4k1Q1/1q6 b - - 1 47", "id": "3xx5Y", "moves": ["e2d1", "g2d2"], "rating": 1630, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/2R5/8/4p3/5b2/2k2K2/2pr4/8 b - - 3 62", "id": "3y6D6", "moves": ["c3d4", "b8d8"], "rating": 1206, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/3R3P/8/8/2p1P1P1/4k3/7r/4K3 w - - 2 60", "id": "3z85m", "moves": ["g4g5", "h2h1"], "rating": 1153, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5Qpk/1P4r1/1r6/8/6PK/8 b - - 12 46", "id": "3zPOD", "moves": ["b4b5", "f6h8"], "rating": 941, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "5R2/8/8/8/4P1p1/7k/5K1P/4r3 b - - 3 52", "id": "40F7j", "moves": ["e1e4", "f8h8"], "rating": 698, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/p7/8/QPK5/7p/1k6 b - - 4 44", "id": "40lhx", "moves": ["h2h1q", "a3b2"], "rating": 1152, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/7p/6rk/8/5K2/R7 b - - 2 43", "id": "41OUC", "moves": ["g6g5", "a1h1"], "rating": 671, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/8/2R2K2/6P1/2p5/8/8/2r5 b - - 8 76", "id": "41tsK", "moves": ["c4c3", "c6c8"], "rating": 721, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/4nR2/4P1k1/1r6/6K1 w - - 7 52", "id": "437xB", "moves": ["f4e4", "b2b1"], "rating": 1073, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R5/7P/7r/1p1p4/3k4/6P1/3K4 w - - 3 59", "id": "43k8h", "moves": ["c7c6", "h5h1"], "rating": 1085, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/8/8/8/1r3p2/4pK1k/3b4/8 b - - 19 56", "id": "43xLA", "moves": ["b4c4", "g8h8"], "rating": 1057, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/8/2K5/7R/1rk5 b - - 17 91", "id": "44Joh", "moves": ["b1b8", "h2h1"], "rating": 1075, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/6R1/p3K3/1p1P4/8/2r5/6p1/8 b - - 3 69", "id": "450R1", "moves": ["c3d3", "g7g8"], "rating": 947, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "Q7/1K6/1Pq5/2k5/8/8/8/8 w - - 3 73", "id": "46iez", "moves": ["b7a7", "c6b6"], "rating": 1061, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "R7/8/P4p2/8/3N4/6k1/r5P1/6K1 w - - 0 42", "id": "47zsq", "moves": ["a6a7", "a2a1"], "rating": 1130, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/7R/7P/5k2/7r/5K2 w - - 1 62", "id": "49Qny", "moves": ["h5h8", "h2h1"], "rating": 1246, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7R/3k4/1r1pN3/3P1n2/8/5K2/8 b - - 3 49", "id": "49pQu", "moves": ["f4e6", "h7d7"], "rating": 945, "themes": ["endgame", "hookMate", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/6p1/8/p3q2P/Q5P1/5k1K w - - 8 70", "id": "49z6D", "moves": ["a2c2", "e3g1"], "rating": 912, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1R6/8/4p3/3b4/3K4/5p2/5k2 b - - 1 58", "id": "4A5Cg", "moves": ["f1e1", "b7b1"], "rating": 789, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7k/8/8/6Rp/6p1/3B1rK1/7P/8 w - - 4 44", "id": "4AYDh", "moves": ["g3h4", "f3h3"], "rating": 971, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5p2/4p3/3pk3/7K/4Q3/8/5q2 b - - 1 55", "id": "4Cssw", "moves": ["e5f6", "e3g5"], "rating": 876, "themes": ["dovetailMate", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2k1B3/2P5/2K3p1/5p2/5n2/6p1/8/8 b - - 2 46", "id": "4DBWO", "moves": ["f4d5", "e8d7"], "rating": 1117, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6k1/2R5/6K1/4B3/2p1P3/1b2r3/8/8 b - - 2 46", "id": "4DE7h", "moves": ["e3e4", "c7c8"], "rating": 1135, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "2K5/7r/2k5/R7/P7/8/8/8 w - - 1 69", "id": "4E6fv", "moves": ["a5b5", "h7h8"], "rating": 1213, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1K6/7r/1k6/8/8/8/8/2R5 w - - 2 71", "id": "4EU24", "moves": ["c1a1", "h7h8"], "rating": 939, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6r1/6P1/p4K1k/P7/2bR4/8/8/8 b - - 6 52", "id": "4Ejgs", "moves": ["c4b5", "d4h4"], "rating": 615, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5R2/5P2/8/5k1K/8/8/6r1/8 w - - 1 65", "id": "4EmWa", "moves": ["f8g8", "g2h2"], "rating": 1160, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4r1p1/8/5P1k/5K2/8/6R1 b - - 8 53", "id": "4Fv5I", "moves": ["h4h5", "g1h1"], "rating": 1373, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6K1/r6P/6k1/8/8/8/8/8 w - - 3 47", "id": "4G4eq", "moves": ["h7h8q", "a7a8"], "rating": 990, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/5K2/4p2R/5k2 b - - 3 94", "id": "4G4jh", "moves": ["e2e1q", "h2h1"], "rating": 1011, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/5p2/5RK1/6P1/8/8/5r2 w - - 0 72", "id": "4GeCZ", "moves": ["g5h5", "f1h1"], "rating": 957, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2r2p2/7k/5K1P/8/8/2p5/2R5 b - - 2 52", "id": "4Hrnu", "moves": ["h6h5", "c1h1"], "rating": 631, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/5K1k/2r1p3/1R6/8 b - - 2 70", "id": "4I9Hn", "moves": ["c3d3", "b2h2"], "rating": 1097, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/R7/6P1/6PK/pr6/8/8 w - - 1 55", "id": "4IDik", "moves": ["h4h5", "b3h3"], "rating": 668, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5p1k/5P2/5K2/1r4P1/8/1p6/1R6 b - - 2 48", "id": "4IeFB", "moves": ["h7h6", "b1h1"], "rating": 1154, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/3N4/8/5K1k/5Bpp/8/8/7r b - - 3 53", "id": "4JhYX", "moves": ["g4g3", "d7f6"], "rating": 841, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/3R4/5k1p/6p1/4Kp2/8/7q/3R4 b - - 5 53", "id": "4JpiH", "moves": ["h2f2", "d1d6"], "rating": 844, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/1r6/4p3/kpK5/2p5/8/4R3 b - - 23 64", "id": "4KXNR", "moves": ["b6b5", "e1a1"], "rating": 933, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/R7/4KP2/6r1/8/p7/8/8 b - - 1 73", "id": "4Kx4c", "moves": ["g5g3", "a7a8"], "rating": 1184, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "high", "fen": "Q7/2K2p1p/4kp2/8/8/8/6p1/8 b - - 0 53", "id": "4Kz3u", "moves": ["g2g1q", "a8e4"], "rating": 1846, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "8/7k/5p2/4nN2/3QK1P1/8/4q3/8 w - - 13 62", "id": "4LQgq", "moves": ["f5e3", "e2f3"], "rating": 1662, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R2Bb2/6k1/4p3/6K1/3r4/7P/8/8 w - - 3 40", "id": "4Lba2", "moves": ["e8h5", "f8e7"], "rating": 1277, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2K5/P7/1q1k3p/3P4/8/8/7P/8 w - - 3 48", "id": "4Lp2R", "moves": ["a7a8q", "b6c7"], "rating": 913, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/4R3/8/8/6K1/7p/6k1 b - - 7 64", "id": "4MLSZ", "moves": ["h2h1q", "e6e1"], "rating": 937, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/p3b3/8/kP6/P7/1K2N3/5p2/8 b - - 9 51", "id": "4N63L", "moves": ["a7a6", "e3c4"], "rating": 934, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/5p2/4q1p1/6P1/1Q2k2P/6K1 b - - 34 82", "id": "4NXMG", "moves": ["e2f3", "b2f2"], "rating": 1391, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/1k6/1p6/4r3/5R2/2Q3P1/q4K2 w - - 6 57", "id": "4OBKo", "moves": ["f1f2", "a1e1"], "rating": 917, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5Q2/8/6p1/6kp/q2P4/2P1K3/8/8 b - - 3 50", "id": "4OYsa", "moves": ["a4d1", "f8f4"], "rating": 761, "themes": ["dovetailMate", "endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/4R1k1/6P1/5P2/1p3K1P/8/2q5/8 b - - 4 71", "id": "4PBOa", "moves": ["g7h6", "e7h7"], "rating": 612, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "3R4/1p6/8/8/4b3/k1K5/1p6/8 b - - 3 65", "id": "4PYbm", "moves": ["b2b1q", "d8a8"], "rating": 804, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/R6p/4p2P/5k2/7r/5K2 w - - 0 54", "id": "4PeAL", "moves": ["a5h5", "h2h1"], "rating": 1286, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4r3/8/4pk1K/4R2P/8/8 w - - 0 46", "id": "4QI2o", "moves": ["e3e1", "e6h6"], "rating": 602, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R3k1/8/5K1p/6Pr/8/8/8 b - - 1 43", "id": "4QQd1", "moves": ["g7h6", "g4g5"], "rating": 1146, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "high", "fen": "8/8/R2k4/3r1b2/3N4/2K5/8/8 b - - 25 63", "id": "4QmBv", "moves": ["d6c5", "a6c6"], "rating": 2037, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/R7/5KPr/8/8/5n2/8/8 b - - 5 51", "id": "4QsYw", "moves": ["f3h4", "a7a8"], "rating": 1075, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/8/8/k1K5/1p1p4/1r1P4/8/8 b - - 0 53", "id": "4SZEZ", "moves": ["b3d3", "b8a8"], "rating": 1239, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5r1k/8/8/3R4/8/2b4P/2r5/6RK b - - 0 49", "id": "4SsDS", "moves": ["f8f2", "d5h5"], "rating": 1312, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1k6/5R2/2K5/p2P2p1/P5r1/8/8/8 b - - 0 49", "id": "4UINH", "moves": ["b8c8", "f7f8"], "rating": 771, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4p3/4R3/8/5Pr1/5k2/7K w - - 0 40", "id": "4UTTv", "moves": ["e5e6", "g3h3"], "rating": 1316, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/r6R/6PK/7P/6k1/8/8 w - - 3 65", "id": "4V0YM", "moves": ["g5g6", "a6a5"], "rating": 852, "themes": ["endgame", "epauletteMate", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/7p/5qp1/8/7P/4QKP1/8 w - - 19 84", "id": "4VAJR", "moves": ["f2g3", "f5f4"], "rating": 877, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1K2k3/1R6/1R6/4q3/8/8/8 w - - 20 70", "id": "4VfFk", "moves": ["b7a6", "e4a8"], "rating": 1319, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/1R6/1p6/3p4/P6P/K1k5/8/7r w - - 0 51", "id": "4VjqY", "moves": ["b7b6", "h1a1"], "rating": 790, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/8/R2P4/8/p2k4/r7/3K4 w - - 5 59", "id": "4Y7DB", "moves": ["d1c1", "a2a1"], "rating": 1567, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/3R2kp/5p1b/8/5PK1/r7/8/8 b - - 6 49", "id": "4YART", "moves": ["g7g6", "f4f5"], "rating": 891, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/1kR1p3/1P1p4/P2r4/1K6/8/8 b - - 4 59", "id": "4YTPk", "moves": ["b6a5", "c6a6"], "rating": 624, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1r6/8/kpK5/8/1R6 b - - 7 72", "id": "4YYSy", "moves": ["b5b4", "b1a1"], "rating": 1164, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1R6/2p5/k1Pr3P/2K5/8 b - - 3 46", "id": "4YetX", "moves": ["d3h3", "b5a5"], "rating": 731, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/8/6R1/2R5/5p1k/4r1p1/5K2 w - - 0 57", "id": "4Yjb7", "moves": ["f1g1", "f3f2"], "rating": 1577, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3K2B1/5P1p/2k1q3/8/8/8/8/8 w - - 11 63", "id": "4ZNEQ", "moves": ["f7f8q", "e6d7"], "rating": 957, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4Q3/2K5/5pkr/6p1/8/5P2/8/7q b - - 3 59", "id": "4ZQVb", "moves": ["g6f5", "e8e4"], "rating": 952, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/4Q2p/6pk/5p2/5P1K/3q4/8/8 b - - 19 56", "id": "4ZY07", "moves": ["d3e4", "e7f8"], "rating": 1527, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/5p2/5K1P/7k/5R2/4rp2/8 b - - 0 64", "id": "4ZwGt", "moves": ["h4h5", "f3h3"], "rating": 947, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "high", "fen": "8/8/1R3pk1/6p1/6Kp/7P/8/5n2 w - - 2 59", "id": "4aA6y", "moves": ["b6a6", "f1h2"], "rating": 1880, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/3B4/3p2p1/3P3k/1r6/5R1K w - - 0 50", "id": "4aAJE", "moves": ["f1g1", "b2h2"], "rating": 841, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1r6/8/8/7R/KPk5/8/8/8 w - - 7 60", "id": "4b6kJ", "moves": ["b4b5", "b8a8"], "rating": 1016, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6rk/8/5K2/8/8/2R5 b - - 7 87", "id": "4bKDd", "moves": ["h6h5", "c1h1"], "rating": 924, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6p1/6kp/8/4Q3/7P/5qPK/8 b - - 0 38", "id": "4ctzb", "moves": ["g6h5", "e4g4"], "rating": 888, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2k5/4R3/pKP5/8/1P1n4/r7/8/8 b - - 0 52", "id": "4dDIS", "moves": ["d4b5", "e7e8"], "rating": 981, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/1R6/4K3/8/1p4P1/4n3/8/1r6 b - - 4 38", "id": "4dE3y", "moves": ["e3g4", "b7b8"], "rating": 1146, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5K2/r5P1/5k2/8/8/8/8/8 w - - 3 88", "id": "4djzp", "moves": ["g7g8q", "a7a8"], "rating": 1031, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/P4k1K/8/7P/8/8/8/6q1 w - - 0 57", "id": "4dsXm", "moves": ["a7a8q", "g1g7"], "rating": 794, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1R5N/1P6/4k1p1/2r3P1/4K3 w - - 4 47", "id": "4dv7R", "moves": ["h5g3", "c2c1"], "rating": 889, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6R1/8/8/1r6/5p2/5k1p/5P1K/8 w - - 2 52", "id": "4dyHF", "moves": ["h2h3", "b5h5"], "rating": 743, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "K7/P1k4P/1q6/8/8/8/8/8 w - - 1 72", "id": "4eB9d", "moves": ["h7h8q", "b6b7"], "rating": 1044, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5k2/2R2p2/2p1bK2/4P3/2p5/8/8/8 b - - 5 80", "id": "4enVz", "moves": ["e6d5", "c7c8"], "rating": 1169, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/1p2k2R/2b1r3/8/2PK4/8/8 b - - 10 56", "id": "4f5L7", "moves": ["e6d5", "c3c4"], "rating": 778, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/4R3/P5P1/r7/2k1p3/8/2K5 w - - 3 55", "id": "4fICC", "moves": ["a5a6", "a4a1"], "rating": 941, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/7R/4K3/5p2/3P4/8/8/5r2 b - - 8 57", "id": "4fQ8f", "moves": ["f5f4", "h7h8"], "rating": 1041, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/7k/4q1p1/6Kp/3Q4/6P1/7P/8 w - - 4 48", "id": "4fWyt", "moves": ["d4f6", "e6g4"], "rating": 1417, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/p4k1p/5P1K/r7/PR6/8 w - - 2 45", "id": "4fpq5", "moves": ["h4h5", "a3h3"], "rating": 896, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2R4Q/8/8/5p2/8/3k2P1/5q1K/r7 w - - 1 59", "id": "4fvvH", "moves": ["h2h3", "a1h1"], "rating": 854, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1k6/1B6/PK3P2/1P6/8/8/4p3/8 b - - 0 59", "id": "4gvUf", "moves": ["e2e1q", "a6a7"], "rating": 989, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1k6/1r6/2K5/8/8/8/8/7R b - - 37 68", "id": "4hCp2", "moves": ["b8c8", "h1h8"], "rating": 711, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6Q1/8/8/5b2/5Pk1/6P1/5K2/3q4 b - - 2 67", "id": "4heSy", "moves": ["g4h5", "g8g5"], "rating": 1109, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6k1/6p1/8/7Q/6PK/8/5q1P/8 w - - 3 66", "id": "4i3KQ", "moves": ["h4g5", "f2f6"], "rating": 1133, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/6P1/8/8/3B2bP/3r4/7K/5k2 w - - 0 58", "id": "4iW4z", "moves": ["g7g8q", "d3h3"], "rating": 1145, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "1R6/8/1P6/8/5p2/4pk2/6r1/4BK2 w - - 1 54", "id": "4ilSG", "moves": ["b8f8", "e3e2"], "rating": 1080, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5K2/8/6pp/7k/8/7P/4Q3/1q6 b - - 6 59", "id": "4iqmu", "moves": ["h5h4", "e2g4"], "rating": 934, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/5pk1/8/5P1Q/1q3K2/8/8 w - - 1 52", "id": "4jHet", "moves": ["f3g4", "f6f5"], "rating": 1383, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/P4R2/8/r7/5p1K/5k2/8/8 w - - 5 45", "id": "4jKSw", "moves": ["h4h3", "a5h5"], "rating": 633, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "R7/P5k1/7p/8/6PK/r7/8/8 w - - 1 53", "id": "4jylH", "moves": ["h4h5", "a3h3"], "rating": 816, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/R5k1/4p1P1/3nb2K/8/8/8 b - - 4 68", "id": "4k8Kh", "moves": ["g6f5", "a6f6"], "rating": 885, "themes": ["endgame", "epauletteMate", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/8/4K3/Q6p/6k1 b - - 3 59", "id": "4kHUP", "moves": ["h2h1q", "a2f2"], "rating": 989, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/4k2q/4p3/7K/7P/6Q1/5P2/8 w - - 3 68", "id": "4kJj6", "moves": ["h5g4", "h7f5"], "rating": 1286, "themes": ["dovetailMate", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "R7/8/8/8/8/2K5/8/1k1r4 b - - 73 81", "id": "4kdlf", "moves": ["b1c1", "a8a1"], "rating": 760, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7K/8/6k1/7R/8/4r3/8/8 w - - 7 64", "id": "4kyXl", "moves": ["h5a5", "e3e8"], "rating": 876, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/3R4/5K2/3p1P2/6P1/6r1/8/8 b - - 0 47", "id": "4nZjQ", "moves": ["g3g4", "d7d8"], "rating": 1226, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1P2R3/8/8/6P1/4pk2/1r6/4K3 w - - 5 49", "id": "4nyZM", "moves": ["g4g5", "b2b1"], "rating": 1265, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6PK/5k2/8/8/8/6r1/8 w - - 0 73", "id": "4oOKx", "moves": ["g7g8q", "g2h2"], "rating": 1206, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/6pk/7p/5rPK/2R4P/8/8 w - - 0 46", "id": "4ooLf", "moves": ["c3g3", "g6g5"], "rating": 1234, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4q3/8/8/6Kp/5Q1P/p7/8/k7 b - - 7 63", "id": "4q2n9", "moves": ["a3a2", "f4c1"], "rating": 1106, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5k2/5P2/p2N1KP1/8/8/8/P1p5/8 b - - 2 47", "id": "4qMcn", "moves": ["c2c1q", "g6g7"], "rating": 710, "themes": ["advancedPawn", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5r2/3R3k/5b1p/8/5PK1/8 b - - 11 61", "id": "4qXGF", "moves": ["h5g4", "f2f3"], "rating": 764, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/6R1/2P5/8/4k3/2r5/4K3 w - - 0 45", "id": "4qao1", "moves": ["c5c6", "c2c1"], "rating": 1106, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6pk/8/1P1R2P1/1P2r2K/8/8/8 w - - 1 47", "id": "4rrAQ", "moves": ["h4h5", "g7g6"], "rating": 918, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/1P4p1/6k1/8/8/7P/1r5r/4K3 w - - 2 56", "id": "4rsjr", "moves": ["b7b8q", "h2h1"], "rating": 1296, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/pR6/2p5/8/2P5/rP2k3/8/4K3 w - - 8 55", "id": "4s402", "moves": ["b7c7", "a3a1"], "rating": 630, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6r1/8/8/5k2/7K/7R/8 w - - 1 73", "id": "4s9rf", "moves": ["h3h4", "g7h7"], "rating": 996, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7P/8/4R3/8/p5K1/r3p1P1/6k1 b - - 0 56", "id": "4tB2i", "moves": ["e2e1q", "e5e1"], "rating": 693, "themes": ["endgame", "hangingPiece", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1b6/1P6/P1B5/8/8/7p/5kp1/7K w - - 0 88", "id": "4tKxD", "moves": ["c6g2", "h3g2"], "rating": 753, "themes": ["advancedPawn", "bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R7/6pk/8/6PK/p6P/1r6/8 b - - 0 72", "id": "4tNUY", "moves": ["b2b3", "g4g5"], "rating": 874, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5r1p/8/7R/8/6K1/4p3/4k3 b - - 0 70", "id": "4uAG9", "moves": ["e1f1", "h5h1"], "rating": 960, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/5pkq/2Q5/6P1/6KP/8 b - - 6 41", "id": "4vHy4", "moves": ["h5d1", "c4h4"], "rating": 895, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/1k6/1p6/2pQ4/1q6/p1N2K2/8/8 b - - 3 58", "id": "4vMS4", "moves": ["b7a6", "d5a8"], "rating": 870, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/2R4K/8/6P1/8/r7/8/8 w - - 1 92", "id": "4vaZu", "moves": ["g5g6", "a3h3"], "rating": 732, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6PR/5k1K/8/8/8/6r1/8 w - - 7 71", "id": "4w7Qk", "moves": ["h7h8", "g2h2"], "rating": 1290, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4k3/4p2R/3p2P1/1r1K1P2/8/8/8 w - - 6 53", "id": "4wQhm", "moves": ["d4e5", "b4e4"], "rating": 1013, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5p2/6pk/8/6KP/2r2P2/5R2/8 w - - 1 47", "id": "4wTT6", "moves": ["f3f4", "f7f5"], "rating": 959, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/5P2/1RPk4/p4r2/R1K5 w - - 2 59", "id": "4wfpz", "moves": ["b3b2", "f2f1"], "rating": 939, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1r6/8/2k5/K1P5/8/P7/1PR5/8 w - - 3 59", "id": "4wroL", "moves": ["b2b4", "b8a8"], "rating": 1041, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4nR2/7p/7k/r7/6PK/8 b - - 0 48", "id": "4xYeH", "moves": ["e6g5", "f6f4"], "rating": 939, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4B3/8/8/R7/P1p4p/6k1/r7/7K w - - 3 73", "id": "4ykzV", "moves": ["e8f7", "a2a1"], "rating": 1139, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4r3/3b4/3P1K1k/8/3R4/8/7P/8 b - - 5 51", "id": "4yzxT", "moves": ["e8e2", "d4h4"], "rating": 611, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7k/6R1/4Np1K/8/6P1/6r1/8/8 w - - 1 64", "id": "4zdl0", "moves": ["g7g6", "g3h3"], "rating": 952, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/6k1/3pR3/4pK1P/3r4/6P1/8 w - - 3 49", "id": "4zzYl", "moves": ["g2g4", "d3f3"], "rating": 601, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7p/5Q1k/6pP/8/6PK/q7/8 b - - 1 69", "id": "505O2", "moves": ["h6h5", "g3g4"], "rating": 984, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/2p5/2p3N1/1p6/8/3K4/p4Q2/1k6 b - - 5 45", "id": "50YUs", "moves": ["a2a1q", "f2c2"], "rating": 1147, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1bk5/8/1PP1N3/1K6/8/8/6p1/8 b - - 2 58", "id": "513Ro", "moves": ["g2g1q", "b6b7"], "rating": 967, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6k1/R7/6PK/8/1p6/8/8/1r6 b - - 4 56", "id": "5177y", "moves": ["b4b3", "a7a8"], "rating": 1283, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5R2/6k1/8/8/5RKP/8/6q1 w - - 15 70", "id": "52tyX", "moves": ["g3h4", "g1g5"], "rating": 811, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/R5k1/pr3p2/6P1/6K1/5P2/8 b - - 1 43", "id": "52ylk", "moves": ["g6g5", "f2f4"], "rating": 1035, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3k4/8/1P6/4Q3/8/5qPp/5P1K/8 w - - 2 64", "id": "53Y5P", "moves": ["e5f4", "f3g2"], "rating": 907, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/2q5/K2p4/3k2Q1/8/8 b - - 1 63", "id": "53nOU", "moves": ["d3c4", "g3b3"], "rating": 842, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "3R4/5b1k/5B2/6Kp/7P/8/8/5r2 b - - 22 72", "id": "55O59", "moves": ["f1e1", "d8h8"], "rating": 741, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "4R3/8/4P3/2p5/8/1k6/4r3/1K6 w - - 1 61", "id": "55PKI", "moves": ["e6e7", "e2e1"], "rating": 1159, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5k2/2R2Pp1/r5K1/7P/8/8 w - - 1 54", "id": "55Qw3", "moves": ["g4h5", "a4h4"], "rating": 637, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "6Q1/4k3/5p2/3p4/3P1qPK/8/8/8 w - - 4 46", "id": "55lGZ", "moves": ["g8d5", "f4h2"], "rating": 1425, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "Q7/8/K2q4/2k5/8/8/8/8 w - - 1 58", "id": "56MYb", "moves": ["a6a7", "d6b6"], "rating": 879, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7R/8/6k1/6p1/5pK1/5P2/3r3P/8 w - - 6 62", "id": "56rEJ", "moves": ["h2h3", "d2g2"], "rating": 604, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2p4R/3k3p/3P3r/2PK4/8/8 b - - 5 45", "id": "57Clf", "moves": ["c6c5", "c3c4"], "rating": 1376, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/8/7P/5pr1/8/5k1K/8/8 w - - 1 55", "id": "57Kzn", "moves": ["h6h7", "g5h5"], "rating": 975, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/4R3/6K1/2B3Pp/p1r5/8/8/8 b - - 3 44", "id": "58KOu", "moves": ["c4c5", "e7e8"], "rating": 824, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6pk/6Rp/7P/7K/6P1/8/5r2 w - - 7 65", "id": "58mOv", "moves": ["g6g4", "f1h1"], "rating": 728, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/8/6K1/4R2p/7r/5P2/8/8 b - - 1 47", "id": "59cAI", "moves": ["h4h3", "e5e8"], "rating": 970, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6Rp/7r/5p2/6kP/6P1/6K1/8 b - - 6 40", "id": "59tQV", "moves": ["g4h5", "g7g5"], "rating": 934, "themes": ["endgame", "epauletteMate", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1p4r1/8/8/4R1P1/5k1K/8/8 w - - 1 59", "id": "5A4LO", "moves": ["e4b4", "g7h7"], "rating": 1094, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/P3R3/8/r6p/8/4pk2/5P2/5K2 w - - 4 61", "id": "5CBDZ", "moves": ["f2e3", "a5a1"], "rating": 726, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5Q2/8/1Bp5/8/2K5/2P3b1/8/5k1q b - - 2 49", "id": "5CyGZ", "moves": ["g3f2", "f8f2"], "rating": 920, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/6p1/5r1p/R5k1/6P1/7P/6K1 b - - 2 54", "id": "5D3du", "moves": ["g4h3", "a4h4"], "rating": 625, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6pp/4Q1kq/8/8/6K1/8 b - - 9 74", "id": "5D4HG", "moves": ["g5h4", "e5g3"], "rating": 1132, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/q7/8/8/4Q3/1pP5/1P6/K2k4 w - - 2 60", "id": "5EI1J", "moves": ["a1b1", "a7a2"], "rating": 809, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/2P1R3/5k1K/8/6r1/8/8 w - - 1 58", "id": "5EmjZ", "moves": ["e6e1", "g3h3"], "rating": 916, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3r4/3P4/8/5k1K/P7/8/8/3R4 w - - 9 50", "id": "5FRQ5", "moves": ["a4a5", "d8h8"], "rating": 1334, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2Q5/8/8/5q2/4k1pp/8/5P2/5K2 b - - 22 80", "id": "5GaLP", "moves": ["e4f3", "c8f5"], "rating": 728, "themes": ["endgame", "hangingPiece", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "8/8/P6R/8/5p2/4kP1p/7r/5K2 w - - 1 59", "id": "5GxdG", "moves": ["a6a7", "h2h1"], "rating": 1552, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4R3/1r2p1pk/5p2/5K2/8/8/8 b - - 3 52", "id": "5H3CD", "moves": ["h6h5", "e7h7"], "rating": 618, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/7r/6K1/4R3/4p3/8/3n4/8 b - - 1 75", "id": "5HKQd", "moves": ["h7h3", "e5e8"], "rating": 878, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/b1R3k1/r5P1/5K2/8/8/8/8 b - - 1 65", "id": "5HYc2", "moves": ["g7h6", "c7h7"], "rating": 1121, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "R7/P7/8/6p1/8/6k1/r7/6K1 w - - 3 50", "id": "5IVav", "moves": ["a8g8", "a2a1"], "rating": 1179, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/3b4/5R1B/7P/6PK/3r4/8 w - - 12 46", "id": "5IqxJ", "moves": ["g3g4", "d2h2"], "rating": 801, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/8/7k/1r3P1P/1p3K2/1R6/8/8 b - - 0 66", "id": "5JXA1", "moves": ["h6h5", "b3h3"], "rating": 793, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/8/7P/2KQ4/k4q2/8/8 b - - 61 79", "id": "5JXtz", "moves": ["f3h5", "d4a1"], "rating": 1688, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/7P/8/8/3n4/4k1p1/4p3/4K3 w - - 1 70", "id": "5K2hz", "moves": ["h7h8q", "d4f3"], "rating": 601, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "K7/P1k5/5R2/6P1/8/8/8/4r3 w - - 9 95", "id": "5KhJD", "moves": ["g5g6", "e1e8"], "rating": 733, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/R7/4K3/3N3p/6p1/6r1/5p2/8 b - - 3 61", "id": "5Kkgi", "moves": ["e8d8", "a7a8"], "rating": 1251, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/P7/q7/8/4Q3/1P6/1KP2k2/5q2 w - - 5 62", "id": "5LCPA", "moves": ["a7a8q", "f1a1"], "rating": 1616, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6q1/7p/7k/8/8/3Q2KP/6P1/8 w - - 12 47", "id": "5LEjU", "moves": ["g3h4", "g8g5"], "rating": 903, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2k5/6R1/2K5/8/1N6/8/1r6/8 b - - 56 94", "id": "5MQS3", "moves": ["b2b4", "g7g8"], "rating": 920, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2Q5/8/5pkq/8/6P1/6K1/8/8 b - - 4 60", "id": "5Mmvc", "moves": ["g6g5", "c8f5"], "rating": 1220, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/8/3p2K1/5n1p/8/8/1R6/3r4 b - - 0 47", "id": "5Nu17", "moves": ["f5g3", "b2b8"], "rating": 1136, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "high", "fen": "8/8/1R3bk1/8/5P1p/5K1P/8/5n2 w - - 4 56", "id": "5Pi04", "moves": ["f3g4", "f1h2"], "rating": 1812, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/1P6/7P/P1kp4/r7/3K1R2 w - - 3 55", "id": "5QDJR", "moves": ["f1f8", "a2a1"], "rating": 1185, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/R7/8/3p4/p5P1/6kP/3r4/6K1 w - - 2 44", "id": "5R60i", "moves": ["g4g5", "d2d1"], "rating": 802, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/p1R3p1/k2R4/2P3q1/2K5/8/8 b - - 1 52", "id": "5RZIX", "moves": ["a5a4", "c6a6"], "rating": 896, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/6K1/2R4p/6k1 b - - 0 60", "id": "5Rly6", "moves": ["h2h1q", "c2c1"], "rating": 1153, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/2r5/3R4/2p3K1/1r6/2k2R2/8 b - - 5 55", "id": "5S3JT", "moves": ["c2b1", "d5d1"], "rating": 1019, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7Q/6pb/7k/1p6/6P1/1r5K/8/8 w - - 4 68", "id": "5S6yS", "moves": ["h3h4", "g7g5"], "rating": 976, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/P2R4/8/r3pk2/8/4K3 w - - 2 70", "id": "5SNe9", "moves": ["d5e5", "a3a1"], "rating": 736, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4P3/2q5/8/6k1/6Pp/7K/4R3 w - - 2 48", "id": "5Sad0", "moves": ["e7e8q", "c6g2"], "rating": 966, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/R7/8/PP1k4/r7/3K4 w - - 7 67", "id": "5SxPH", "moves": ["b3b4", "a2a1"], "rating": 1173, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/7R/4K3/pp6/5P1p/8/8/7r b - - 3 52", "id": "5TEqt", "moves": ["a5a4", "h7h8"], "rating": 1166, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2r5/8/5kP1/5P1K/7N/6P1/8/8 w - - 3 58", "id": "5TrGM", "moves": ["g3g4", "c8h8"], "rating": 638, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/6PK/4pk2/5r2/R7 w - - 1 78", "id": "5U5jS", "moves": ["g4g5", "f2h2"], "rating": 931, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/4KQ2/7p/6k1 b - - 2 53", "id": "5UdfH", "moves": ["h2h1q", "f3f2"], "rating": 1080, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5r1k/R5pP/8/5rK1/8/8/8/7R w - - 0 53", "id": "5V3he", "moves": ["g5g6", "f8f6"], "rating": 1035, "themes": ["blindSwineMate", "endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/7p/5N1k/5n1P/6K1/8 b - - 3 51", "id": "5VCTY", "moves": ["f3g5", "f4g6"], "rating": 926, "themes": ["endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6p1/8/R5p1/8/7k/p4K2/r7 b - - 1 53", "id": "5VR7q", "moves": ["g5g4", "a5h5"], "rating": 799, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7p/6k1/r3r1p1/8/3Q1K1P/8/8 b - - 5 51", "id": "5VvyU", "moves": ["g6h5", "d3h7"], "rating": 782, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "1k6/8/KP1N4/3B4/3r4/8/8/8 w - - 9 71", "id": "5WHql", "moves": ["d6b5", "d4a4"], "rating": 1207, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/K1R5/2b5/2Pk4/r7/8/8/2R5 w - - 4 41", "id": "5X7AH", "moves": ["a7b8", "a4a8"], "rating": 812, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "5Q2/5p1k/4p3/4PqP1/6K1/8/8/8 w - - 3 58", "id": "5YIsB", "moves": ["g4h5", "f5h3"], "rating": 1357, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenEndgame", "superGM"]}
+{"bucket": "low", "fen": "4k3/7R/4K3/7p/5P2/8/8/7r b - - 5 53", "id": "5YnTf", "moves": ["h5h4", "h7h8"], "rating": 1320, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/1R3p1b/4pK2/8/rp6/8/8/8 b - - 1 41", "id": "5ZPIg", "moves": ["h7g6", "b7b8"], "rating": 779, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1r6/1P6/7R/k7/b7/2K5/4B3/8 b - - 2 61", "id": "5ZViB", "moves": ["b8b7", "h6a6"], "rating": 1189, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "3Q4/8/k5p1/P6p/1K6/8/5p2/8 b - - 0 53", "id": "5aMVS", "moves": ["f2f1q", "d8b6"], "rating": 1044, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/2p3k1/2Q5/1P6/1K6/8/1q6 w - - 6 71", "id": "5afdD", "moves": ["b3a4", "b1a2"], "rating": 1285, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/R5k1/6p1/8/2r1rpK1/5R2 b - - 3 51", "id": "5b0Yk", "moves": ["g5h4", "f1h1"], "rating": 827, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/5p2/5P1K/6P1/6r1/7R/8 w - - 14 67", "id": "5bAA8", "moves": ["h2b2", "g3h3"], "rating": 613, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4p3/KPk5/3R4/5r2/8/8 w - - 2 65", "id": "5bvq7", "moves": ["d4d8", "f3a3"], "rating": 810, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/P7/8/8/3n4/2k1p3/2p3p1/2K3N1 w - - 2 66", "id": "5cDN6", "moves": ["a7a8q", "d4b3"], "rating": 1608, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/5NP1/3n1n2/5k1K/R7 w - - 0 61", "id": "5cYzc", "moves": ["h2h3", "d3f4"], "rating": 1079, "themes": ["endgame", "hangingPiece", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "2q5/2P1Q3/8/8/8/8/3K2p1/5k2 b - - 9 61", "id": "5d3kV", "moves": ["c8c7", "e7e1"], "rating": 1758, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6r1/8/2p5/2P5/KP3R2/P1k5/8/8 w - - 19 61", "id": "5d7kW", "moves": ["b4b5", "g8a8"], "rating": 1056, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2r5/8/P4k1K/7R/P7/8/8/8 w - - 3 67", "id": "5daHs", "moves": ["h5a5", "c8h8"], "rating": 875, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "KR6/3k4/1P6/8/8/8/8/1r6 w - - 0 75", "id": "5deka", "moves": ["b6b7", "b1a1"], "rating": 1311, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/PP5R/K1k5/8/1r6 w - - 3 60", "id": "5eXgb", "moves": ["a4a5", "b1a1"], "rating": 1129, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/1R3pp1/6P1/5P2/6K1/8/8/r7 b - - 0 54", "id": "5fhyT", "moves": ["a1a3", "b7b8"], "rating": 951, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4R3/5K2/r5pk/7p/5P2/8/8/8 b - - 5 56", "id": "5g5Bf", "moves": ["g6g5", "e8h8"], "rating": 1221, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "Q7/5p1k/8/5qK1/8/1P5b/8/7R w - - 5 53", "id": "5gP3i", "moves": ["g5h4", "f5g4"], "rating": 972, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/7p/5K1k/6pr/8/6R1 b - - 1 55", "id": "5gQSn", "moves": ["h3h1", "g1h1"], "rating": 603, "themes": ["endgame", "hangingPiece", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1k6/1P6/PPK5/6p1/4P3/8/6p1/8 b - - 1 49", "id": "5gV31", "moves": ["g2g1q", "a6a7"], "rating": 766, "themes": ["advancedPawn", "endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/1RR3p1/8/5n1K/7P/6r1/8/8 w - - 1 59", "id": "5hdNz", "moves": ["c7f7", "g7g6"], "rating": 1086, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5K2/7k/r4np1/8/8/6R1 b - - 1 79", "id": "5hjzL", "moves": ["f4e2", "g1h1"], "rating": 844, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4R3/2kr4/8/8/1r3n2/2R2B2/5K2/8 b - - 7 46", "id": "5htiZ", "moves": ["c7d6", "c3c6"], "rating": 1326, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7R/1r6/5P2/5kPK/8/8/8/8 w - - 3 84", "id": "5ihuQ", "moves": ["h8a8", "b7h7"], "rating": 645, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/P4R1P/r7/5p2/4k3/6P1/5K2 w - - 5 66", "id": "5iwNA", "moves": ["h6h7", "a5a1"], "rating": 752, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/1R6/1P3pk1/1r6/5K2 w - - 0 54", "id": "5j3aL", "moves": ["b4b8", "b2b1"], "rating": 1189, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/1R3k1p/5P2/6P1/6K1/r7 b - - 8 57", "id": "5jYpx", "moves": ["f5g4", "b5g5"], "rating": 741, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5R2/1k2Q3/1pp5/1q4r1/8/8/5K2 b - - 1 57", "id": "5kApR", "moves": ["b6a5", "f7a7"], "rating": 925, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7k/6p1/8/3q1P1K/5BQP/8/8/8 w - - 17 63", "id": "5kDTZ", "moves": ["f4g5", "d5f7"], "rating": 854, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/7p/6p1/6Pk/5K2/R7/6r1 b - - 2 49", "id": "5l06u", "moves": ["g1g4", "a2h2"], "rating": 904, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/b4r2/4R3/7k/5Bp1/6P1/8/5K2 b - - 0 58", "id": "5lF8M", "moves": ["a7b8", "e6h6"], "rating": 774, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2r5/8/5k2/5pR1/5P1K/5P2/8/8 w - - 10 70", "id": "5lJhd", "moves": ["g5g3", "c8h8"], "rating": 652, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/p5q1/6pk/7P/8/4Q1PK/8 b - - 10 89", "id": "5lZ0v", "moves": ["h5h4", "g2g3"], "rating": 1035, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1B6/8/4k3/1R1n4/K7/6P1/1P6/4r3 w - - 8 49", "id": "5mWxm", "moves": ["a4a5", "e1a1"], "rating": 637, "themes": ["anastasiaMate", "endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5K1k/5P2/ppR5/8/P5r1/8 b - - 2 59", "id": "5n8bh", "moves": ["g2b2", "c4h4"], "rating": 794, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R5/p4kP1/7K/r7/8/2P2P2/8 w - - 1 59", "id": "5nk8y", "moves": ["h5h6", "a4h4"], "rating": 625, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4K3/4B3/4k3/1r6/1P3R2/8/8/8 w - - 3 49", "id": "5odCM", "moves": ["e7c5", "b5b8"], "rating": 1137, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/R7/8/5k2/P5n1/6P1/2r1K1P1/8 w - - 7 58", "id": "5py7C", "moves": ["e2f3", "c2f2"], "rating": 1609, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6K1/5R2/6p1/1R4k1/7r/6r1/8 b - - 11 49", "id": "5qN3b", "moves": ["g4h5", "f6h6"], "rating": 657, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/7R/5k1K/8/8/6r1 w - - 7 61", "id": "5r5AF", "moves": ["h5h6", "g1h1"], "rating": 1096, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2B5/4r3/1P6/8/P7/1k6/8/K7 w - - 3 51", "id": "5rqEm", "moves": ["b6b7", "e7e1"], "rating": 823, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6k1/2R4p/8/6PK/1r5P/8/8 w - - 9 47", "id": "5s2Mj", "moves": ["h4h5", "b3h3"], "rating": 1134, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3r4/5R2/k6p/P1Kp4/8/8/8/8 b - - 0 49", "id": "5sr3k", "moves": ["a6a5", "f7a7"], "rating": 600, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4Q1K1/pp2p3/k4q2/8/P7/8 b - - 3 44", "id": "5t3yZ", "moves": ["e5e4", "e6b3"], "rating": 1056, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/4N3/6n1/3R2k1/6p1/8/r5PK/8 b - - 25 50", "id": "5t5Q6", "moves": ["g5h4", "e7g6"], "rating": 996, "themes": ["cornerMate", "endgame", "hangingPiece", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/2P1P3/8/8/3r2n1/5k2/4p3/4K3 w - - 0 63", "id": "5t9kA", "moves": ["e7e8q", "d4d1"], "rating": 748, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/2k5/K1q5/1p6/pQP5/2P5/8/8 w - - 0 84", "id": "5uKXM", "moves": ["a6a5", "c6b6"], "rating": 1472, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1Q1K4/8/4k3/5p2/8/5PP1/8/3q4 w - - 3 46", "id": "5vT3d", "moves": ["d8c8", "d1d7"], "rating": 946, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/7R/KPk4p/8/7r/8/8 w - - 1 54", "id": "5vqxj", "moves": ["b5b6", "h3a3"], "rating": 851, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4k3/7R/1p2K3/3P4/8/8/1r6/8 b - - 3 60", "id": "5ws2U", "moves": ["b6b5", "h7h8"], "rating": 1264, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2Nr4/5RP1/5KB1/5P2/5k2/8 w - - 4 66", "id": "5wwNl", "moves": ["c6e5", "d6d4"], "rating": 1185, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7r/2P5/8/2R5/5p2/1p2pk2/8/4K3 w - - 0 52", "id": "5x08T", "moves": ["c7c8q", "h8h1"], "rating": 1091, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/6pp/6k1/8/4NB1P/r4K2/8/8 w - - 1 57", "id": "5x9bH", "moves": ["f3g4", "h7h5"], "rating": 974, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/p1r5/R5k1/6P1/5K1p/8/P7/8 b - - 1 50", "id": "5xAXB", "moves": ["g6h5", "a6h6"], "rating": 691, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7R/3K1kP1/5prP/8/8/2b5/8 b - - 14 58", "id": "5xQtd", "moves": ["f5f4", "h7f7"], "rating": 866, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/1KPQ4/6pk/8/1P2q3/8/8/8 w - - 7 53", "id": "5zxif", "moves": ["b7c8", "e4a8"], "rating": 929, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "high", "fen": "8/1P6/8/8/3p2P1/3K1k1P/8/4q3 w - - 0 58", "id": "60e56", "moves": ["b7b8q", "e1c3"], "rating": 1898, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/2N1p3/3p1k2/3Pn2P/5K2/8/8/8 b - - 0 48", "id": "610TW", "moves": ["e5f7", "c7e8"], "rating": 906, "themes": ["endgame", "knightEndgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/3R2p1/4Kp1p/4p2r/8/8/8/8 b - - 1 52", "id": "618t6", "moves": ["h5g5", "d7d8"], "rating": 1216, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "K7/2k5/P7/7p/5R2/7P/8/r7 w - - 1 54", "id": "61TWv", "moves": ["f4b4", "a1a6"], "rating": 713, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2p5/1b6/8/R6p/5K1k/8 b - - 2 80", "id": "61omB", "moves": ["h2h1", "a3h3"], "rating": 995, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/4P3/8/3pr2p/8/5K1k/1p6/6R1 b - - 1 60", "id": "61s92", "moves": ["e5e7", "g1h1"], "rating": 1234, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/8/4N1PK/P7/r7/8/8/8 w - - 3 63", "id": "620NI", "moves": ["e6g5", "a4h4"], "rating": 914, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3r4/R7/3P1k1K/8/8/8/P7/3R4 w - - 1 50", "id": "622y6", "moves": ["d6d7", "d8h8"], "rating": 941, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2R3p1/5p1k/8/6PK/1r5P/8/8 w - - 2 44", "id": "62MF0", "moves": ["c7c6", "g7g5"], "rating": 927, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/KP6/2kq4/8/8/8/8/8 w - - 13 73", "id": "62MNT", "moves": ["b7b8q", "d6a3"], "rating": 1379, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5K2/8/5k2/R7/5P2/8/p7/1r6 w - - 5 74", "id": "62YlI", "moves": ["a5a2", "b1b8"], "rating": 928, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/3K4/R3p3/3k4 b - - 3 84", "id": "62rvb", "moves": ["e2e1q", "a2a1"], "rating": 1138, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "1k6/1P6/1K6/3p4/3N4/8/4p3/8 b - - 0 92", "id": "63Vhg", "moves": ["e2e1q", "d4c6"], "rating": 670, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/8/6K1/4R1p1/7k/6r1 b - - 3 101", "id": "64RtP", "moves": ["g3g2", "e3h3"], "rating": 717, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/1p2K2p/5N2/1R6/5rpk/8 b - - 7 68", "id": "659P5", "moves": ["g2g1q", "b3h3"], "rating": 969, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/4Q2p/8/8/1P3K1k/8/6q1 b - - 5 67", "id": "65EcB", "moves": ["h3h4", "e6h6"], "rating": 1013, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/R6K/4pkP1/3b1n2/5P2/8/8/8 b - - 18 52", "id": "65l1x", "moves": ["d5e4", "a7f7"], "rating": 761, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "6K1/4k2P/5q2/6p1/6P1/8/8/8 w - - 1 66", "id": "666XP", "moves": ["h7h8q", "f6f7"], "rating": 1561, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/kp6/8/2K5/3p3r/1R6 b - - 0 61", "id": "66F5m", "moves": ["a5a4", "b1a1"], "rating": 977, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5p2/6p1/4q3/6kP/6P1/5Q1K w - - 15 73", "id": "66VTS", "moves": ["f1d1", "e4g2"], "rating": 753, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/4bB2/8/7P/p7/1pk5/K7 w - - 0 69", "id": "66cIU", "moves": ["f6b2", "a3b2"], "rating": 814, "themes": ["advancedPawn", "bishopEndgame", "endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "1N6/5R2/3k4/3p4/4p3/r3K3/8/8 w - - 3 63", "id": "67B0j", "moves": ["e3d4", "a3d3"], "rating": 1410, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7q/8/1p4K1/p3k3/3R2R1/7P/8/8 b - - 11 56", "id": "67KxU", "moves": ["h8h3", "g4e4"], "rating": 1352, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "4Q3/8/8/8/8/3K4/8/4k1q1 b - - 3 85", "id": "67WBT", "moves": ["e1f1", "e8e2"], "rating": 899, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/2p2Q2/5qPK/5k2/8 w - - 38 72", "id": "68BIk", "moves": ["f4c4", "f3g3"], "rating": 953, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/5k1K/4R3/8/8/3r4 w - - 9 77", "id": "68f4t", "moves": ["e4e8", "d1h1"], "rating": 722, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/8/7P/6p1/2r5/7K/5k2/8 w - - 5 68", "id": "68gQN", "moves": ["h8g8", "c4h4"], "rating": 1136, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/2R3p1/1p4Kp/p1b5/8/8/8/8 b - - 3 56", "id": "69VHb", "moves": ["c5d4", "c7c8"], "rating": 676, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "3k4/7R/3K4/4p3/4Pp2/1r3P2/8/8 b - - 13 58", "id": "69jtB", "moves": ["b3f3", "h7h8"], "rating": 1156, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/2p1Q3/8/2kr2P1/Kp6/3r4/8 b - - 4 58", "id": "6AEvz", "moves": ["c4c3", "e6b3"], "rating": 1307, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame", "swallowstailMate"]}
+{"bucket": "low", "fen": "4R3/2P5/8/8/6p1/5r2/4p2K/5k2 w - - 4 62", "id": "6Aouu", "moves": ["c7c8q", "f3h3"], "rating": 1179, "themes": ["endgame", "master", "masterVsMaster", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/5Q2/7q/1PK5/2PP1n2/4k3/8/8 w - - 3 58", "id": "6BLV2", "moves": ["d4d5", "f4d3"], "rating": 1128, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "R7/3k4/1P5R/8/8/4r2P/1r6/6K1 w - - 9 46", "id": "6DBsV", "moves": ["b6b7", "e3e1"], "rating": 1152, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2R4Q/8/8/3k1K2/5p2/4r1q1/8/8 b - - 2 60", "id": "6DxsV", "moves": ["e3e5", "h8e5"], "rating": 1024, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2R2K2/1r4Pk/7n/8/8/2B5/1P6/8 w - - 19 57", "id": "6E2h4", "moves": ["c8e8", "b7f7"], "rating": 903, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "7q/6k1/6p1/8/5P1K/6Q1/7P/8 w - - 5 54", "id": "6E4zF", "moves": ["h4g4", "h8h5"], "rating": 853, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2r5/8/8/5k2/5P2/2p3PK/7P/2R5 w - - 1 51", "id": "6GMhM", "moves": ["h3h4", "c8h8"], "rating": 1217, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1R6/8/8/2K5/kp5r/8/8/8 b - - 9 56", "id": "6Hut8", "moves": ["b4b3", "b8a8"], "rating": 1098, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4q3/6PK/5k2/8/8/8/8/8 w - - 25 66", "id": "6HuvD", "moves": ["g7g8q", "e8h5"], "rating": 1281, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1Q3K2/5p1k/6p1/8/6P1/8/q7/8 b - - 5 50", "id": "6HwIl", "moves": ["a2e6", "b8h2"], "rating": 931, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/6P1/R7/5k2/2r5/5K2 w - - 1 69", "id": "6JAZN", "moves": ["g5g6", "c2c1"], "rating": 811, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/8/6K1/2Q4p/5bk1 b - - 1 72", "id": "6JrJe", "moves": ["h2h1q", "c2f2"], "rating": 966, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/4p3/7R/7P/5kP1/1r6/5K2 w - - 3 48", "id": "6Jvmg", "moves": ["h5a5", "b2b1"], "rating": 735, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/6Rp/5K2/4N3/3n4/8/8/4r3 b - - 19 58", "id": "6Jyk1", "moves": ["g8h8", "e5f7"], "rating": 831, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/R7/5K2/7p/8/P3P1p1/7r/8 b - - 3 44", "id": "6LIeN", "moves": ["g3g2", "a7a8"], "rating": 1008, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3r4/7K/5k2/7P/8/8/4R3/8 w - - 10 63", "id": "6LjPr", "moves": ["h7h6", "d8h8"], "rating": 769, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/2k5/2p5/8/8/PKQ2P2/8/1q6 w - - 4 54", "id": "6LzRQ", "moves": ["b3a4", "b1b5"], "rating": 924, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "4K3/2R2pk1/4b1p1/8/1r6/8/5R2/8 w - - 0 88", "id": "6M3gf", "moves": ["c7e7", "b4b8"], "rating": 629, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "8/1p4R1/p6p/5KRk/7r/8/8/8 b - - 11 68", "id": "6MHmB", "moves": ["h6g5", "g7h7"], "rating": 1368, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6r1/8/8/4pk1p/2R4K/5P2/8/8 w - - 7 60", "id": "6Mhcn", "moves": ["h4h5", "g8h8"], "rating": 1103, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6k1/6n1/3K1N2/4N3/7p/8/6r1/2q5 b - - 5 61", "id": "6PUzr", "moves": ["g8h8", "e5f7"], "rating": 900, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5k1R/r5p1/1r3P2/5KP1/8/8 b - - 1 64", "id": "6PWFb", "moves": ["f6f5", "g3g4"], "rating": 935, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1r6/8/8/8/8/5k2/6R1/7K w - - 19 73", "id": "6Q0DI", "moves": ["g2g1", "b8h8"], "rating": 764, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "2R5/8/2p1p3/2r5/3Qqk1K/8/8/8 w - - 2 47", "id": "6QhTp", "moves": ["d4c5", "e4h1"], "rating": 1778, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/p4p2/8/4K1Q1/5P1P/4q3/8/8 w - - 0 50", "id": "6Qjx4", "moves": ["e5f5", "e3e6"], "rating": 955, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "3K2q1/kp1R4/p1P5/5Q2/8/8/8/8 w - - 6 64", "id": "6RpMj", "moves": ["d8c7", "g8b8"], "rating": 1046, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1K6/Q5R1/2q5/P4b2/8/5k2/8/8 w - - 9 56", "id": "6S6eO", "moves": ["g7f7", "c6c8"], "rating": 1256, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/pk6/1p6/P4RP1/1K4r1/8/8 w - - 1 52", "id": "6Samt", "moves": ["b3b4", "a6a5"], "rating": 975, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7K/1R4pp/7k/6r1/8/8/8 b - - 3 56", "id": "6SeM0", "moves": ["g6g5", "b6h6"], "rating": 745, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5R2/8/8/5p2/8/4k1P1/r6P/4K3 w - - 13 52", "id": "6SiHX", "moves": ["f8f5", "a2a1"], "rating": 971, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/R7/8/8/1P6/1r2r3/5R2/5K2 b - - 9 53", "id": "6SmuG", "moves": ["b3b4", "f2f8"], "rating": 892, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/6B1/R1nk3P/8/2K4r/8 w - - 7 58", "id": "6Sy1B", "moves": ["c2b3", "h2b2"], "rating": 906, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6R1/kPK5/2P5/8/8/6p1/2r5 b - - 0 50", "id": "6T3Um", "moves": ["g2g1q", "g7a7"], "rating": 1204, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/R7/4n3/PK1N4/2P4k/1r6/8 w - - 4 58", "id": "6T9bz", "moves": ["b4a3", "e5c4"], "rating": 833, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5Q2/4p3/3p2pk/4r2p/8/6K1/8 b - - 8 77", "id": "6TCqc", "moves": ["h5g4", "f7f3"], "rating": 929, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/8/4R2P/4p3/5p2/5k2/7r/5K2 w - - 0 61", "id": "6TJKM", "moves": ["e6e5", "h2h1"], "rating": 1296, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/1P4R1/4p3/4P3/5kp1/1r6/5K2 w - - 4 50", "id": "6UPqG", "moves": ["f1g1", "b2b1"], "rating": 1267, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/P7/8/K2q4/2k5/4Q3/8/8 w - - 3 79", "id": "6UTr2", "moves": ["a5a6", "d5b5"], "rating": 969, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/k7/P1K5/8/7R/8/1r6/8 b - - 8 63", "id": "6UVE4", "moves": ["a7a6", "h4a4"], "rating": 698, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6Rp/p7/5K1k/P1r4P/8/8 b - - 3 50", "id": "6UuxM", "moves": ["c3a3", "g6h6"], "rating": 1107, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4p3/5b2/1Q1K4/8/1pr5/1k6 b - - 1 72", "id": "6V2dM", "moves": ["b1c1", "b4e1"], "rating": 866, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6k1/p5p1/8/6PK/P3Q3/8/7q/8 w - - 4 58", "id": "6VEgd", "moves": ["h5g6", "h2h7"], "rating": 1255, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "6k1/5r2/8/1r6/3B3R/P7/4K3/8 b - - 3 48", "id": "6VNFc", "moves": ["b5b3", "h4h8"], "rating": 741, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6pk/6P1/5R1P/6PK/8/8/3q4 b - - 0 58", "id": "6W5aS", "moves": ["h7h6", "g4g5"], "rating": 807, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/1B6/P2k4/8/3b4/r7/4R3/1K6 w - - 26 70", "id": "6WAiG", "moves": ["e2c2", "a3a1"], "rating": 941, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "5k2/R7/5K2/3r2R1/5p2/8/7r/8 b - - 11 62", "id": "6WBwT", "moves": ["d5g5", "a7a8"], "rating": 1176, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "q7/7p/2N1Nkp1/3K4/4R3/8/8/8 b - - 7 56", "id": "6WG96", "moves": ["f6f5", "e4f4"], "rating": 1394, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R6p/6rk/8/P3B3/6r1/5K2/8 b - - 1 49", "id": "6X18t", "moves": ["g6g5", "a7h7"], "rating": 996, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/8/8/4p2N/3pk1p1/4n1P1/4K3/8 b - - 0 81", "id": "6X8JZ", "moves": ["e3f5", "h5f6"], "rating": 720, "themes": ["endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5k2/R7/6K1/5N1P/p7/2b5/r7/8 b - - 1 44", "id": "6XwSH", "moves": ["a4a3", "a7a8"], "rating": 1215, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/4K3/1p6/2pk4/8/3Q4/8/7q b - - 3 69", "id": "6YSeh", "moves": ["d5c6", "d3d7"], "rating": 1301, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "5Q2/8/8/7p/3k3P/6K1/5P2/6q1 w - - 1 55", "id": "6Ypjv", "moves": ["g3f3", "g1g4"], "rating": 943, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5pk1/5P2/6PK/2r2b2/8/8/3R4 b - - 0 67", "id": "6YtJP", "moves": ["g7f8", "d1d8"], "rating": 641, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/5Rk1/4P3/6P1/5PK1/4q3 b - - 2 52", "id": "6YtJR", "moves": ["g5g4", "f2f3"], "rating": 1334, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "4k3/8/3K1Q2/p5P1/P2p4/8/2p5/8 b - - 3 58", "id": "6YuQu", "moves": ["c2c1q", "f6e7"], "rating": 970, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "medium", "fen": "8/8/4qp2/6p1/6P1/5Q1k/5P2/6K1 b - - 0 48", "id": "6ZCOn", "moves": ["h3h4", "f3g3"], "rating": 1676, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5R1P/4k3/7r/8/5RP1/1r4K1/8 w - - 1 50", "id": "6ZCh4", "moves": ["g2f1", "h5h1"], "rating": 986, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3r2Rk/8/6R1/2K3Pp/8/8/8/7r b - - 2 66", "id": "6ZFRD", "moves": ["h8h7", "g6g7"], "rating": 1356, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4R3/8/8/k1K5/r7/8/8/8 b - - 1 73", "id": "6ZvMy", "moves": ["a4h4", "e8a8"], "rating": 675, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/K7/2Q5/kp6/8 b - - 16 71", "id": "6aouy", "moves": ["b2b1q", "c3a3"], "rating": 951, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/4p1r1/3p4/8/4K2p/R7/5k2 b - - 3 57", "id": "6bCGs", "moves": ["g6g2", "a2a1"], "rating": 1167, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/P7/8/5Q2/3q4/KP6/2P5/3kq3 w - - 0 61", "id": "6bGWq", "moves": ["a7a8q", "d4a1"], "rating": 1324, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5RP1/8/4p3/8/3pkP2/6r1/3K4 w - - 3 55", "id": "6bH6L", "moves": ["f7e7", "g2g1"], "rating": 1307, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/8/6RK/6P1/2B4p/7P/5p2/8 b - - 0 57", "id": "6bKcY", "moves": ["f2f1q", "g6g8"], "rating": 631, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/8/8/5kp1/7p/4R1P1/r3K2P/8 w - - 1 47", "id": "6bvvo", "moves": ["e2f3", "g5g4"], "rating": 955, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/r7/8/p3Pk1p/R6K/4P3/8 w - - 2 45", "id": "6bxmZ", "moves": ["h3h4", "a6h6"], "rating": 833, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6p1/6q1/8/1Q4k1/6P1/6K1 b - - 8 75", "id": "6dDc3", "moves": ["g3h4", "b3h3"], "rating": 941, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/7p/2k3bR/2p5/2K5 w - - 2 68", "id": "6ePPA", "moves": ["h3h1", "g3f4"], "rating": 714, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2k5/1R6/8/8/8/1p1R2P1/1rr5/4K3 w - - 17 56", "id": "6eR4O", "moves": ["d3b3", "c2c1"], "rating": 1191, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1R6/6P1/8/2k5/1p5P/1K5r/8 w - - 3 53", "id": "6ecsv", "moves": ["b2a3", "h2a2"], "rating": 725, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/PR6/8/1P3k1K/8/r7/8 w - - 1 58", "id": "6evqb", "moves": ["b4b5", "a2h2"], "rating": 875, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5kp1/5p2/1R6/3r1KP1/5P2/8/8 w - - 5 59", "id": "6fKgz", "moves": ["f4f5", "g7g6"], "rating": 896, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "1K6/1P5r/1k6/R1N5/8/8/8/8 w - - 21 87", "id": "6fpGG", "moves": ["c5b3", "h7h8"], "rating": 1544, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/r6r/8/p3N3/4K3/R7/4k3 b - - 1 75", "id": "6fuAd", "moves": ["h6e6", "a2a1"], "rating": 1381, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4R3/8/kpK5/8/p7/1r6/8/8 b - - 3 64", "id": "6gXGq", "moves": ["a4a3", "e8a8"], "rating": 690, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "R7/8/8/5p1P/P7/5k2/7r/5K2 w - - 11 50", "id": "6goDj", "moves": ["a8h8", "h2h1"], "rating": 952, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/7k/3P2p1/5p2/8/3Q2PK/8/2q5 w - - 1 57", "id": "6hQlS", "moves": ["d6d7", "c1h1"], "rating": 931, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/7R/K1k4P/2p5/8/1r6/8/8 w - - 2 51", "id": "6hjX9", "moves": ["h7g7", "b3a3"], "rating": 1318, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7k/7p/6p1/r5K1/7P/6P1/2R5/8 w - - 1 40", "id": "6iCAC", "moves": ["g5h6", "a5h5"], "rating": 651, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3R4/8/K1k5/8/8/8/8/1r6 w - - 26 77", "id": "6iEN3", "moves": ["d8h8", "b1a1"], "rating": 1180, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/4R3/4R3/5p2/8/5k2/4pr1P/7K w - - 2 44", "id": "6iRvP", "moves": ["h1g1", "f2f1"], "rating": 1615, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/5n1N/1R6/5K2/r6k b - - 2 50", "id": "6iq4u", "moves": ["f4h3", "b3h3"], "rating": 856, "themes": ["endgame", "hangingPiece", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/7p/7P/5kPK/7R/7N/6r1 w - - 5 64", "id": "6itUE", "moves": ["h2f1", "g1g4"], "rating": 969, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/7Q/8/4pp2/5q1k/8/6P1/6K1 b - - 3 50", "id": "6j9zl", "moves": ["h4g3", "h7h3"], "rating": 986, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/5R2/8/1P3pr1/8/8/5k1K/8 w - - 1 50", "id": "6jse3", "moves": ["h2h3", "g5h5"], "rating": 1121, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4Q3/8/7k/7P/3qp3/1K6/8/8 b - - 12 84", "id": "6kFAO", "moves": ["e4e3", "e8g6"], "rating": 1144, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "7k/5KP1/5b1P/8/8/3Bp3/8/8 b - - 0 56", "id": "6kGUS", "moves": ["f6g7", "h6g7"], "rating": 772, "themes": ["advancedPawn", "bishopEndgame", "endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R7/6pk/8/p4PPK/8/8/r7 b - - 0 49", "id": "6kPOP", "moves": ["a4a3", "g4g5"], "rating": 901, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/6k1/3R3p/5p2/5P1K/6P1/2r5 w - - 4 45", "id": "6klre", "moves": ["d5d4", "c1h1"], "rating": 660, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/5k2/5pRK/5P2/2r3PP/8/8 w - - 4 56", "id": "6krtd", "moves": ["g3g4", "c3h3"], "rating": 828, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1R6/1P4k1/4Kp2/6p1/6P1/8/8/4r3 w - - 23 60", "id": "6kw0O", "moves": ["e6f5", "e1e5"], "rating": 1163, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/p7/8/6P1/P5R1/2r4P/5k2/7K w - - 1 52", "id": "6kxYh", "moves": ["g5g6", "c3h3"], "rating": 1297, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "R7/8/6r1/8/P7/5k1K/8/8 w - - 0 77", "id": "6lFBH", "moves": ["a4a5", "g6h6"], "rating": 1120, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "medium", "fen": "8/8/5K2/1Q1k4/3p4/4q3/8/8 b - - 7 78", "id": "6lrCO", "moves": ["d5e4", "b5f5"], "rating": 1561, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "2k5/8/p1K5/1p6/5R1P/7r/8/4b3 b - - 0 47", "id": "6mDqW", "moves": ["h3h4", "f4f8"], "rating": 786, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "6r1/8/6P1/P7/1B1N1k1K/5N2/8/8 w - - 7 72", "id": "6mizi", "moves": ["h4h5", "g8h8"], "rating": 755, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/5R2/8/1p4p1/7k/7P/6PK/1r6 b - - 2 45", "id": "6mrKb", "moves": ["b5b4", "f7h7"], "rating": 1191, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/5k2/3R2pK/5rB1/5P1p/8 w - - 0 60", "id": "6nAGF", "moves": ["g3h2", "f3h3"], "rating": 873, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2K5/1P5r/2k5/3N4/8/8/8/8 w - - 0 64", "id": "6pljS", "moves": ["b7b8q", "h7h8"], "rating": 1185, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "r7/8/8/8/8/4k3/8/5KR1 w - - 51 105", "id": "6ppOa", "moves": ["f1e1", "a8a1"], "rating": 605, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6r1/p7/8/5k1K/5P2/8/P7/2R5 w - - 6 51", "id": "6pwHS", "moves": ["c1f1", "g8h8"], "rating": 993, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4q1KQ/8/8/5k2/8/8/8 w - - 13 70", "id": "6q8qd", "moves": ["g7h6", "e7g5"], "rating": 1148, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/6P1/3p1k1K/8/8/r7/4p3/8 w - - 0 61", "id": "6qXJ4", "moves": ["g7g8q", "a3h3"], "rating": 935, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "5k2/3R4/5Kpp/8/8/8/8/2b5 b - - 9 71", "id": "6qiOk", "moves": ["g6g5", "d7d8"], "rating": 1108, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/8/6R1/1p6/3kP3/r3N3/3K4 w - - 6 66", "id": "6r5OZ", "moves": ["e2d4", "a2a1"], "rating": 1251, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/5R2/kp6/8/2K2P1r/8/8 b - - 2 48", "id": "6rNO0", "moves": ["a5a4", "f6a6"], "rating": 932, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5R1K/5R2/7q/6k1/6P1/8/8/8 w - - 2 65", "id": "6rTJs", "moves": ["f7h7", "h6f8"], "rating": 1109, "themes": ["endgame", "hangingPiece", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "5R2/8/8/r7/8/6Kp/8/7k b - - 11 65", "id": "6sYsb", "moves": ["h3h2", "f8f1"], "rating": 772, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "7R/5k2/5p2/5K1p/3PP3/8/8/7r w - - 2 61", "id": "6sh7P", "moves": ["d4d5", "h1f1"], "rating": 696, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "2R2Q2/3k4/1p2r3/5K2/8/8/p7/8 b - - 2 63", "id": "6t15h", "moves": ["a2a1q", "f8d8"], "rating": 1239, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "8/6N1/5n2/4p3/4Pk2/5P1p/5K2/8 b - - 3 49", "id": "6tPSh", "moves": ["h3h2", "g7e6"], "rating": 1610, "themes": ["endgame", "knightEndgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/4R3/3P3r/4p3/6R1/5k2/3r4/6K1 w - - 3 54", "id": "6tUbW", "moves": ["g4g5", "d2d1"], "rating": 929, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/3KN2r/7k/8/6R1/6n1/8/8 b - - 5 85", "id": "6tako", "moves": ["g3h5", "g4g6"], "rating": 681, "themes": ["endgame", "epauletteMate", "master", "masterVsMaster", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/1k6/2p5/1pK5/1P1Q4/5q2/5B2 w - - 14 69", "id": "6tkYY", "moves": ["d3e2", "f2d4"], "rating": 1225, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "2r5/5P1k/5K2/8/1p4R1/2p5/P7/8 b - - 3 46", "id": "6uLpB", "moves": ["c3c2", "g4h4"], "rating": 1208, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3K4/1qP5/3k4/8/3P4/2P5/8/8 w - - 17 61", "id": "6uTjt", "moves": ["c7c8q", "b7e7"], "rating": 1279, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/K1k5/1R6/8/6r1 w - - 13 81", "id": "6vK5i", "moves": ["b3b5", "g1a1"], "rating": 784, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/8/3R4/7k/3pr3/1P3RK1/2r5 b - - 4 58", "id": "6vKXf", "moves": ["c1d1", "f2f4"], "rating": 931, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5K1k/5P2/R6p/8/8/8/5r2 b - - 1 55", "id": "6vc5x", "moves": ["h5h4", "a5h5"], "rating": 601, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5nk1/1R3r2/7K/6BP/8/1p6/8/8 w - - 8 70", "id": "6w1sn", "moves": ["b7b8", "f7h7"], "rating": 887, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "medium", "fen": "6r1/8/2B5/5p2/8/7K/5k2/4R3 w - - 4 62", "id": "6wkWo", "moves": ["e1e5", "g8h8"], "rating": 1412, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/3B1K2/2RbP3/3k4/8/8/5r2/8 w - - 21 74", "id": "6wsBu", "moves": ["f7e8", "f2f8"], "rating": 646, "themes": ["endgame", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "medium", "fen": "3K4/2P2k2/4q3/1P6/6p1/8/8/8 w - - 1 63", "id": "6yV62", "moves": ["c7c8q", "e6e7"], "rating": 1650, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/8/8/5k1P/1r5K/6PN/8 w - - 9 56", "id": "6zXhY", "moves": ["g2g3", "b3g3"], "rating": 656, "themes": ["endgame", "epauletteMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "5r2/6k1/8/5bP1/3R1PK1/2P5/8/8 w - - 7 50", "id": "70ObT", "moves": ["g4h5", "f8h8"], "rating": 1188, "themes": ["endgame", "mate", "mateIn1", "oneMove", "pillsburysMate"]}
+{"bucket": "low", "fen": "8/8/8/8/1p6/1K6/p3R3/1k6 b - - 0 79", "id": "70rTN", "moves": ["a2a1q", "e2e1"], "rating": 1130, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/6k1/2P1R2p/8/6PK/8/1Pr5/8 w - - 3 54", "id": "712l6", "moves": ["h4h5", "c2h2"], "rating": 766, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "3k4/R7/p2K4/8/6p1/rp6/7P/8 b - - 5 57", "id": "712pD", "moves": ["a6a5", "a7a8"], "rating": 995, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/4r3/8/4pK2/6pk/3P4/8/6R1 b - - 1 48", "id": "71pom", "moves": ["g4g3", "g1h1"], "rating": 1163, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5k2/5p1R/5K2/6p1/4P3/8/8/6r1 b - - 5 45", "id": "71tT8", "moves": ["g5g4", "h7h8"], "rating": 1287, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "5q2/3R4/4k3/8/3R4/4PK2/5P2/8 w - - 34 82", "id": "729rH", "moves": ["f3e4", "f8f5"], "rating": 862, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/7R/5pp1/1r4k1/6P1/6K1/5P2/8 b - - 1 45", "id": "72OUc", "moves": ["b5b1", "f2f4"], "rating": 1069, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5pk1/PRK5/5N2/7p/q7/8/8 b - - 1 50", "id": "74TKQ", "moves": ["g7f8", "b6b8"], "rating": 647, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/R5k1/6P1/5K2/p7/8/8/r7 b - - 2 53", "id": "750lh", "moves": ["g7h6", "a7h7"], "rating": 1261, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/1R6/6B1/6kP/8/2b5/Kp6/7r w - - 29 72", "id": "75ibt", "moves": ["b7b3", "h1a1"], "rating": 702, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1R6/8/8/8/8/2K5/kp6/8 b - - 15 64", "id": "75nL8", "moves": ["b2b1q", "b8a8"], "rating": 1227, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "medium", "fen": "4K3/1r6/4k3/P7/8/8/8/R7 w - - 2 74", "id": "75rel", "moves": ["a5a6", "b7b8"], "rating": 1445, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "6R1/1K1Q4/7p/8/8/7k/8/4qq2 b - - 9 73", "id": "772Hc", "moves": ["h3h4", "d7g4"], "rating": 1174, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/4k2P/8/8/5p2/5Pn1/5KP1/r7 w - - 0 47", "id": "787PI", "moves": ["h7h8q", "a1f1"], "rating": 1147, "themes": ["endgame", "hookMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "4k3/1R6/4K3/1P5p/8/8/5r2/8 b - - 2 60", "id": "78GO8", "moves": ["h5h4", "b7b8"], "rating": 1204, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/8/4R3/1k1p4/2nN4/2P5/K7/7r b - - 3 55", "id": "78xrB", "moves": ["b5c5", "e6c6"], "rating": 962, "themes": ["endgame", "hookMate", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "1r4K1/5R2/4k1BP/8/8/8/8/b7 w - - 1 75", "id": "79dCI", "moves": ["g8h7", "b8h8"], "rating": 779, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "operaMate"]}
+{"bucket": "low", "fen": "8/8/8/6p1/4qk1p/7P/6P1/5QK1 b - - 5 51", "id": "7AFPN", "moves": ["f4g3", "f1f2"], "rating": 1191, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/R3pk1K/8/5PP1/1r6/8/8 w - - 1 62", "id": "7B5IJ", "moves": ["f4f5", "b3h3"], "rating": 688, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "4Q3/8/7k/5p2/4p3/4P1PK/8/5q2 w - - 2 71", "id": "7BHEr", "moves": ["h3h4", "f1h1"], "rating": 760, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/8/3q1k1p/8/6Pb/5Q1K/8/8 b - - 4 67", "id": "7Bfbs", "moves": ["f6g5", "f3f5"], "rating": 776, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/6k1/R4pp1/7P/6P1/2r3K1/8/8 w - - 3 58", "id": "7C2OJ", "moves": ["g3h4", "g6g5"], "rating": 833, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "1k6/8/2K5/2P5/8/6R1/r5p1/8 b - - 4 52", "id": "7Cqpx", "moves": ["b8c8", "g3g8"], "rating": 612, "themes": ["endgame", "master", "mate", "mateIn1", "oneMove", "rookEndgame"]}
+{"bucket": "low", "fen": "8/5N2/1R5p/5ppk/8/3r4/6K1/8 b - - 5 58", "id": "7CtqR", "moves": ["g5g4", "b6h6"], "rating": 618, "themes": ["endgame", "mate", "mateIn1", "oneMove"]}
+{"bucket": "low", "fen": "8/8/p7/1p5k/1P3K2/6Q1/7p/8 b - - 0 56", "id": "7DDkp", "moves": ["h2h1q", "g3g5"], "rating": 979, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "1K6/P2k4/7p/1P6/5P2/8/2q5/8 w - - 5 52", "id": "7DhiY", "moves": ["a7a8q", "c2c7"], "rating": 1248, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/6K1/8/pp1p4/1k2q3/6Q1/1P6/8 b - - 9 68", "id": "7DipM", "moves": ["a5a4", "g3c3"], "rating": 1205, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenEndgame"]}
+{"bucket": "low", "fen": "8/6pk/8/2P4p/4q3/2R3R1/6K1/8 w - - 7 54", "id": "7E8Nl", "moves": ["g2h3", "e4h1"], "rating": 1291, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "2K5/1P4r1/2k5/8/8/8/8/8 w - - 3 63", "id": "7EalI", "moves": ["b7b8q", "g7g8"], "rating": 999, "themes": ["endgame", "mate", "mateIn1", "oneMove", "queenRookEndgame"]}
+{"bucket": "low", "fen": "8/5R2/8/8/5p1P/5k2/7r/5K2 w - - 3 64", "id": "7F6kK", "moves": ["f7h7", "h2h1"], "rating": 1130, "themes": ["endgame", "mate", "mateIn1", "oneMove", "rookEndgame"]}

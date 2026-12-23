@@ -34,11 +34,17 @@ each under its own terms.
 
 ## Lichess puzzle set
 
-- File: `src/yura_chess/data/puzzles.jsonl`.
+- Files: `src/yura_chess/data/puzzles.jsonl` and `src/yura_chess/data/daily_puzzles.jsonl`.
 - License: CC0-1.0.
-- Source: the public lichess puzzle database; source checksum, rating buckets and
-  a deterministic hash of the import are recorded in
-  `src/yura_chess/data/puzzles.meta.json`.
+- The [Lichess puzzle database](https://database.lichess.org/#puzzles) provides both collections.
+  The source checksums, rating buckets and output hashes are recorded alongside the data in
+  `puzzles.meta.json` and `daily_puzzles.meta.json`.
+- To reproduce the daily collection, use the December 2026 CSV and practice catalogue matching
+  `source_sha256` and `practice_sha256` in `daily_puzzles.meta.json`.
+  Run `uv run python scripts/import_lichess_puzzles.py --source-csv <path> --source-version 2026-12 --daily-count 1000`.
+  The importer reads `puzzles.jsonl` in the output directory, falling back to the shipped copy.
+  It replaces conflicts in place by puzzle ID or board and side to move after the setup move.
+  Regenerate the daily collection when the practice catalogue changes.
 
 ## Sound cues
 

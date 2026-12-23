@@ -208,3 +208,102 @@ def test_every_shipped_puzzle_replays_legally_and_is_within_the_allowlist() -> N
         assert low <= puzzle["rating"] <= high
         if "mateIn1" in puzzle["themes"] or "mateIn2" in puzzle["themes"]:
             assert board.is_checkmate()
+
+
+def test_daily_import_uses_a_separate_file_and_deduplicates_the_position(tmp_path: Path) -> None:
+    source = tmp_path / "source.csv"
+    lines = SAMPLE.read_text().splitlines()
+    duplicate = lines[1].replace("AAaa01", "00best").replace("0 1,", "3 9,")
+    source.write_text("\n".join([*lines, duplicate]) + "\n")
+    output = tmp_path / "out"
+    practice_source = tmp_path / "practice.csv"
+    practice_source.write_text("\n".join([lines[0], *lines[2:]]) + "\n")
+    run(output, practice_source)
+    practice = (output / "puzzles.jsonl").read_bytes()
+    path = importer.import_puzzles(source, VERSION, output, daily_count=1)
+    assert path.name == "daily_puzzles.jsonl"
+    assert json.loads(path.read_text())["id"] == "00best"
+    assert (output / "puzzles.jsonl").read_bytes() == practice
+    with pytest.raises(importer.PuzzleImportError, match="distinct"):
+        importer.import_puzzles(source, VERSION, output, daily_count=2)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"Popularity": "89"},
+        {"NbPlays": "99"},
+        {"PuzzleId": "12345678"},
+        {"FEN": "6k1/5ppp/8/8/8/8/1PPP4/R5K1 b - - 0 1"},
+    ],
+)
+def test_daily_import_excludes_unsuitable_mates(tmp_path: Path, changes: dict[str, str]) -> None:
+    source = rewrite_sample(tmp_path, "AAaa01", **changes)
+    with pytest.raises(importer.PuzzleImportError):
+        importer.import_puzzles(source, VERSION, tmp_path / "out", daily_count=1)
+
+
+def test_daily_catalogue_contains_a_thousand_distinct_short_mates() -> None:
+    data = Path(importer.DEFAULT_OUTPUT_DIR)
+    source = data / "daily_puzzles.jsonl"
+    assert source.exists()
+    meta = json.loads((data / "daily_puzzles.meta.json").read_text())
+    assert meta["output_hash"] == "sha256:" + hashlib.sha256(source.read_bytes()).hexdigest()
+    assert meta["practice_sha256"] == "sha256:" + hashlib.sha256((data / "puzzles.jsonl").read_bytes()).hexdigest()
+    ids = set()
+    positions = set()
+    for line in source.read_text().splitlines():
+        row = json.loads(line)
+        ids.add(row["id"])
+        assert len(row["id"]) <= 7
+        assert "mateIn1" in row["themes"]
+        board = chess.Board(row["fen"])
+        assert board.is_valid() and len(board.piece_map()) <= 8
+        setup, answer = row["moves"]
+        board.push_uci(setup)
+        positions.add(board.board_fen())
+        assert len(answer) == 4
+        board.push_uci(answer)
+        assert board.is_checkmate()
+    assert len(ids) == len(positions) == meta["puzzle_count"] == 1000
+
+
+def test_daily_selection_preserves_unaffected_slots_and_reserves_all_practice_themes(tmp_path: Path) -> None:
+    source = tmp_path / "source.csv"
+    header, sample = SAMPLE.read_text().splitlines()[:2]
+    rows = [sample.replace("AAaa01", "0001")]
+    for i, file in enumerate("bcde", 1):
+        rows.append(
+            sample.replace("AAaa01", f"{i + 1:04d}")
+            .replace("R5K1", f"{i}R{5 - i}K1")
+            .replace("a1a8", f"{file}1{file}8")
+        )
+    source.write_text("\n".join([header, *reversed(rows)]) + "\n")
+    path = importer.import_puzzles(source, VERSION, tmp_path, daily_count=5)
+    puzzles = [json.loads(line) for line in path.read_text().splitlines()]
+    practice = [
+        dict(puzzles[0], id="other", themes=["fork"], fen=puzzles[0]["fen"].replace("0 1", "8 17")),
+        dict(puzzles[0], id="0003"),
+    ]
+    (tmp_path / "puzzles.jsonl").write_text("".join(json.dumps(p) + "\n" for p in practice))
+    path = importer.import_puzzles(source, VERSION, tmp_path, daily_count=3)
+    assert [json.loads(line)["id"] for line in path.read_text().splitlines()] == ["0004", "0002", "0005"]
+    with pytest.raises(importer.PuzzleImportError, match="distinct"):
+        importer.import_puzzles(source, VERSION, tmp_path, daily_count=4)
+
+
+def test_practice_and_daily_are_disjoint_by_id_and_solvable_position() -> None:
+    def keys(filename: str) -> tuple[set[str], set[tuple[str, bool]]]:
+        ids, positions = set(), set()
+        for line in (importer.DEFAULT_OUTPUT_DIR / filename).read_text().splitlines():
+            row = json.loads(line)
+            board = chess.Board(row["fen"])
+            board.push_uci(row["moves"][0])
+            ids.add(row["id"])
+            positions.add((board.board_fen(), board.turn))
+        return ids, positions
+
+    practice_ids, practice_positions = keys("puzzles.jsonl")
+    daily_ids, daily_positions = keys("daily_puzzles.jsonl")
+    assert not daily_ids & practice_ids
+    assert not daily_positions & practice_positions

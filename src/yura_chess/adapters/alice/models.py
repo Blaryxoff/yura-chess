@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from yura_chess.application.command_router import RematchColor, ReviewQuestion, TrainingQuestion
+from yura_chess.application.command_router import PendingPuzzleAction, RematchColor, ReviewQuestion, TrainingQuestion
 from yura_chess.presentation.help_speech import HelpTopic
 from yura_chess.presentation.response_composer import CARD_DESCRIPTION_LIMIT, CARD_ITEMS_LIMIT
 
@@ -158,6 +158,7 @@ class PendingActionState(_AliceModel):
     rematch: RematchState | None = None
     review: ReviewQuestion | None = None
     training: TrainingState | None = None
+    puzzle_action: PendingPuzzleAction | None = None
     expected_message_id: int | None = Field(default=None, ge=0)
     signature: str | None = Field(default=None, min_length=64, max_length=64)
 

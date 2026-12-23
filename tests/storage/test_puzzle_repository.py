@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
@@ -14,7 +16,7 @@ from yura_chess.domain.puzzle import (
     bucket_for_rating,
     catalogue,
 )
-from yura_chess.storage.models import PuzzleAttemptRow, PuzzleProfileRow
+from yura_chess.storage.models import PuzzleAttemptRow, PuzzleProfileRow, UsageUserRow
 from yura_chess.storage.puzzle_repository import (
     InvalidPuzzleAttemptError,
     PuzzleAttemptRevisionConflictError,
@@ -312,3 +314,77 @@ def test_a_concurrent_start_is_taken_over(session: Session, puzzles: PuzzleRepos
 
     assert (started.node, started.mistakes, started.revision) == (2, 1, 3)
     assert len(session.scalars(select(PuzzleAttemptRow)).all()) == 1
+
+
+def test_count_daily_ahead_uses_live_streaks_of_other_real_players(session: Session, puzzles: PuzzleRepository) -> None:
+    today, yesterday = "20270101:000Pw", "20261231:000Zo"
+    now = datetime(2027, 1, 1, 10)
+    for player in "abcdefghijk":
+        session.add(
+            UsageUserRow(
+                owner_key=player * 64,
+                traffic_source="test" if player == "b" else "real",
+                first_seen_at=now,
+                last_seen_at=now,
+            )
+        )
+
+    def add(player: str, puzzle_id: str, days: int, status: str = "solved", hints: int = 0, mistakes: int = 0) -> None:
+        session.add(
+            PuzzleAttemptRow(
+                owner_key=player * 64, puzzle_id=puzzle_id, status=status, streak=days, hints=hints, mistakes=mistakes
+            )
+        )
+
+    add("a", today, 9)
+    add("b", today, 10)
+    add("c", today, 3)
+    add("d", yesterday, 4)
+    add("d", today, 5)
+    add("e", yesterday, 6)
+    add("f", yesterday, 7)
+    add("f", today, 0, "active")
+    add("g", yesterday, 8)
+    add("g", today, 0, "abandoned")
+    add("h", yesterday, 9)
+    add("h", today, 0, "active", hints=1)
+    add("i", yesterday, 9)
+    add("i", today, 0, "abandoned", mistakes=1)
+    add("j", yesterday, 9)
+    add("j", today, 0, hints=1)
+    add("k", "20261230:000Pw", 16)
+    add("k", PUZZLE, 30)
+    session.flush()
+
+    assert puzzles.count_daily_ahead(OWNER, today, yesterday, 3) == 5
+    assert puzzles.count_daily_ahead(OWNER, today, yesterday, 0) == 6
+    assert puzzles.count_daily_ahead(OWNER, today, yesterday, 7) == 2
+    assert puzzles.count_daily_ahead(OWNER, today, yesterday, 8) == 1
+
+
+def test_solved_count_survives_replaying_reopening_and_failing_a_practice_puzzle(
+    puzzles: PuzzleRepository, session: Session
+) -> None:
+    profile = PuzzleProfile(OWNER)
+    first = puzzles.start_attempt(OWNER, PUZZLE)
+    assert puzzles.solved_count(OWNER) == 0
+    for _ in range(2):
+        puzzles.finish_attempt(OWNER, PUZZLE, first.revision, PuzzleAttemptStatus.SOLVED, profile)
+        assert puzzles.solved_count(OWNER) == 1
+
+    retry = puzzles.start_attempt(OWNER, PUZZLE)
+    session.expire_all()
+    assert puzzles.solved_count(OWNER) == 1
+    puzzles.finish_attempt(OWNER, PUZZLE, retry.revision, PuzzleAttemptStatus.FAILED, profile)
+    assert puzzles.solved_count(OWNER) == 1
+    assert puzzles.solved_count(OTHER_OWNER) == 0
+
+
+def test_solved_count_deduplicates_lichess_ids_across_daily_rotations_and_modes(puzzles: PuzzleRepository) -> None:
+    profile = PuzzleProfile(OWNER)
+    for key in ("20261223:00AbC", "20290918:00AbC", "00AbC", "00abc"):
+        attempt = puzzles.start_attempt(OWNER, key, daily=":" in key)
+        puzzles.finish_attempt(OWNER, key, attempt.revision, PuzzleAttemptStatus.SOLVED, profile)
+    other = puzzles.start_attempt(OWNER, OTHER_PUZZLE)
+    puzzles.finish_attempt(OWNER, OTHER_PUZZLE, other.revision, PuzzleAttemptStatus.FAILED, profile)
+    assert puzzles.solved_count(OWNER) == 2

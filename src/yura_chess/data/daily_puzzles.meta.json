@@ -1,0 +1,41 @@
+{
+  "bucket_counts": {
+    "high": 9,
+    "low": 927,
+    "medium": 64
+  },
+  "columns": [
+    "id",
+    "fen",
+    "moves",
+    "rating",
+    "themes",
+    "bucket"
+  ],
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "max_solver_moves": 1,
+  "output_hash": "sha256:4f6cdf30774ea9ed88ef1cbaa831f33e71fb6246543eb30623db94d3351b8fd6",
+  "practice_sha256": "sha256:e65d75f3fabb0dca373b9156c15e46bd028e45c9c9cb38cc6055c4778e6b2d25",
+  "puzzle_count": 1000,
+  "rating_buckets": {
+    "high": [
+      1801,
+      2400
+    ],
+    "low": [
+      600,
+      1400
+    ],
+    "medium": [
+      1401,
+      1800
+    ]
+  },
+  "source_sha256": "sha256:aed98374d5c2d043b5044cd4b165a13c67bd95597fafcea59449537235a9e533",
+  "source_url": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+  "source_version": "2026-12",
+  "theme_allowlist": [
+    "mateIn1"
+  ]
+}

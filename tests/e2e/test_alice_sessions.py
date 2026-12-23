@@ -9,6 +9,7 @@ all of that next to another player on the same deployment.
 from __future__ import annotations
 
 import asyncio
+from datetime import date, datetime, timedelta
 
 import chess
 import pytest
@@ -17,6 +18,10 @@ from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from yura_chess.adapters.alice.models import STATE_LIMIT_BYTES, TEXT_LIMIT, TTS_LIMIT
+from yura_chess.application import puzzle_service
+from yura_chess.domain.puzzle import catalogue, daily_catalogue
+from yura_chess.presentation.move_speech import spell_square
+from yura_chess.storage.models import PuzzleAttemptRow, UsageUserRow
 
 pytestmark = pytest.mark.anyio
 
@@ -364,3 +369,241 @@ async def test_parallel_dialogues_stay_consistent_under_a_busy_engine(
         board = chess.Board()
         for move in moves:
             board.push(chess.Move.from_uci(move))
+
+
+@pytest.mark.parametrize("command", ["Задача на мат в один ход", "Задача дня"])
+async def test_voice_challenge_after_launch(
+    session_factory: sessionmaker[Session], database_engine: Engine, command: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: date(2026, 12, 23))
+    async with build_client(session_factory) as client:
+        dialogue = AliceSession(client, "e2e-challenge")
+        await dialogue.say(new=True)
+        reply = await dialogue.say(command)
+        repeated = await dialogue.resend(dialogue.message_id, command)
+        assert reply["response"] == repeated["response"]
+        speech = reply["response"]["text"]
+        assert "Назовите" in speech and "ход" in speech
+        assert "card" not in reply["response"]
+        if command == "Задача дня":
+            assert "Задача дня" in speech and "мат в один ход" in speech
+        with database_engine.begin() as connection:
+            attempt = connection.execute(
+                text("SELECT puzzle_id FROM puzzle_attempts WHERE status='active'")
+            ).scalar_one()
+        pool = daily_catalogue() if command == "Задача дня" else catalogue()
+        puzzle = next(p for p in pool if p.id == attempt.split(":")[-1])
+        assert "mateIn1" in puzzle.themes
+        if command == "Задача дня":
+            move = puzzle.moves[1]
+            spoken = f"{spell_square(move[:2])} {spell_square(move[2:])}"
+            answer = await dialogue.say(spoken)
+            assert "Мат" in answer["response"]["text"]
+            assert "Первый день засчитан" in answer["response"]["text"]
+            assert "Задача решена" not in answer["response"]["text"]
+            assert len(answer["response"]["text"]) < 130
+            assert (await dialogue.resend(dialogue.message_id, spoken))["response"] == answer["response"]
+            assert "уже решили" in (await dialogue.say(command))["response"]["text"]
+        else:
+            answer = await dialogue.say("покажи решение")
+            assert "Решение:" in answer["response"]["text"]
+        with database_engine.begin() as connection:
+            assert connection.scalar(text("SELECT COUNT(*) FROM game_moves")) == 0
+
+
+async def test_daily_comparison_changes_only_on_a_fresh_voice_request(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    today = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: today)
+    async with build_client(session_factory) as client:
+        session = AliceSession(client, "e2e-daily-rank")
+        await session.say(new=True)
+        opened = await session.say("задача дня")
+        phrase = "сколько игроков впереди меня"
+        result = await session.say(phrase)
+        assert result["response"]["text"] == "Серии пока нет. Впереди никого."
+        now = datetime(2026, 12, 23, 10)
+        with session_factory.begin() as db:
+            db.add(UsageUserRow(owner_key="d" * 64, traffic_source="real", first_seen_at=now, last_seen_at=now))
+            db.add(
+                PuzzleAttemptRow(
+                    owner_key="d" * 64, puzzle_id=puzzle_service._daily_key(today), status="solved", streak=1
+                )
+            )
+        replay = await session.resend(session.message_id, phrase)
+        assert replay["response"] == result["response"]
+        assert "Впереди вас 1 игрок." in (await session.say(phrase))["response"]["text"]
+        repeated = (await session.say("повтори задачу"))["response"]["text"]
+        assert repeated == "Повторяю. Ход " + opened["response"]["text"].split("Ход ", 1)[1]
+        move = puzzle_service._daily_puzzle(today).moves[1]
+        solved = await session.say(f"{spell_square(move[:2])} {spell_square(move[2:])}")
+        assert "Первый день засчитан!" in solved["response"]["text"]
+        tied = await session.say("сколько дней в моей серии")
+        assert tied["response"]["text"] == "Ваша серия — 1 день. Впереди никого."
+
+
+@pytest.mark.parametrize("phrase", ["подскажи", "покажи решение", "не знаю"])
+async def test_declining_daily_puzzle_help_preserves_credit(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch, phrase: str
+) -> None:
+    today = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: today)
+    async with build_client(session_factory) as client:
+        session = AliceSession(client, "e2e-warning")
+        await session.say(new=True)
+        opened = await session.say("задача дня")
+        assert "без подсказок" in opened["response"]["text"]
+        warning = await session.say(phrase)
+        speech = warning["response"]["text"]
+        assert "день не засчитается" in speech
+        assert speech.endswith("Подсказать?" if phrase == "подскажи" else "Показать решение?")
+        assert len(speech) <= 65
+        assert "Решение:" not in speech and "Подсказка:" not in speech
+        assert (await session.resend(session.message_id, phrase))["response"] == warning["response"]
+        declined = await session.say("нет")
+        assert declined["response"]["text"] == "Хорошо. Ваш ход."
+        assert not declined["session_state"].get("pending_action")
+        move = puzzle_service._daily_puzzle(today).moves[1]
+        solved = await session.say(f"{spell_square(move[:2])} {spell_square(move[2:])}")
+        assert "Первый день засчитан!" in solved["response"]["text"]
+
+
+@pytest.mark.parametrize("phrase", ["дай подсказку", "покажи решение"])
+async def test_confirming_daily_puzzle_help_is_replay_safe(
+    session_factory: sessionmaker[Session], phrase: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: date(2026, 12, 23))
+    async with build_client(session_factory) as client:
+        session = AliceSession(client, "e2e-help-yes")
+        await session.say(new=True)
+        await session.say("задача дня")
+        warning = await session.say(phrase)
+        assert "день не засчитается" in warning["response"]["text"]
+        answer = await session.say("да")
+        expected = "Подсказка:" if phrase == "дай подсказку" else "Решение:"
+        assert expected in answer["response"]["text"]
+        assert (await session.resend(session.message_id, "да"))["response"] == answer["response"]
+        reopened = await session.say("задача дня")
+        if phrase == "покажи решение":
+            assert "без зачёта" in reopened["response"]["text"]
+            await session.say("нет")
+            assert "без зачёта" in (await session.say("задача дня"))["response"]["text"]
+            await session.say("да")
+        else:
+            assert "ладья" in answer["response"]["text"].lower()
+        again = await session.say("подскажи")
+        assert "подсказка" in again["response"]["text"].lower()
+        assert not again["session_state"].get("pending_action")
+
+
+async def test_personal_summary_and_streak_are_distinct_and_owner_scoped(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    today = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: today)
+    async with build_client(session_factory) as client:
+        user = AliceSession(client, "e2e-personal-summary")
+        await user.say(new=True)
+        await user.say("пешка е два е четыре")
+        opened = await user.say("задача дня")
+        before = await user.say("Какой у меня результат?")
+        assert "сделали 1 ход" in before["response"]["text"]
+        assert "Решённых задач пока нет" in before["response"]["text"]
+        before_id = user.message_id
+        repeated = await user.say("повтори задачу")
+        assert repeated["response"]["text"].endswith(opened["response"]["text"].split("Ход ", 1)[1])
+        move = puzzle_service._daily_puzzle(today).moves[1]
+        solved = await user.say(f"{spell_square(move[:2])} {spell_square(move[2:])}")
+        assert "Первый день засчитан" in solved["response"]["text"]
+        summary = await user.say("моя статистика")
+        assert "Вы решили 1 задачу. Ваша серия — 1 день." in summary["response"]["text"]
+        count = await user.say("сколько задач я решил")
+        assert count["response"]["text"] == "Вы решили 1 задачу."
+        assert (await user.say("моя серия"))["response"]["text"] == "Ваша серия — 1 день. Впереди никого."
+        assert "на 1-м месте" in (await user.say("какое у меня место"))["response"]["text"]
+        other = AliceSession(client, "e2e-personal-other", user_id=USER_B)
+        await other.say(new=True)
+        assert "не решили ни одной задачи" in (await other.say("моя статистика"))["response"]["text"]
+        replay = await user.resend(before_id, "Какой у меня результат?")
+        assert replay["response"] == before["response"]
+
+
+@pytest.mark.parametrize("show_answer", [False, True])
+async def test_show_a_friend_today_without_changing_earned_credit(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch, show_answer: bool
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    async with build_client(session_factory) as client:
+        user = AliceSession(client, "e2e-friend")
+        await user.say(new=True)
+        opening = (await user.say("задача дня"))["response"]["text"]
+        assert opening.startswith("Задача дня — мат в один ход. Для серии решите без подсказок. Ход ")
+        move = puzzle_service._daily_puzzle(day).moves[1]
+        spoken = f"{spell_square(move[:2])} {spell_square(move[2:])}"
+        assert "Первый день" in (await user.say(spoken))["response"]["text"]
+        stats = (await user.say("моя статистика"))["response"]["text"]
+        for phrase in ("задача дня", "повтори задачу дня"):
+            offer = await user.say(phrase)
+            assert "Повторить без зачёта?" in offer["response"]["text"]
+            replay = await user.say("да")
+            assert replay["response"]["text"].endswith(opening.split("Ход ", 1)[1])
+            assert (await user.resend(user.message_id, "да"))["response"] == replay["response"]
+            assert "Подсказка:" in (await user.say("подскажи"))["response"]["text"]
+            assert "1 день" in (await user.say("моя серия"))["response"]["text"]
+            result = await user.say("покажи решение" if show_answer else spoken)
+            assert "Мат" in result["response"]["text"]
+            assert "серия" not in result["response"]["text"].lower()
+            assert "засчитан" not in result["response"]["text"]
+            assert (await user.say("моя статистика"))["response"]["text"] == stats
+        day += timedelta(days=1)
+        await user.say("задача дня")
+        move = puzzle_service._daily_puzzle(day).moves[1]
+        assert "2 дня" in (await user.say(f"{spell_square(move[:2])} {spell_square(move[2:])}"))["response"]["text"]
+
+
+async def test_second_daily_hint_gives_the_square_without_another_warning(
+    session_factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: date(2026, 12, 23))
+    async with build_client(session_factory) as client:
+        user = AliceSession(client, "e2e-daily-hints")
+        await user.say(new=True)
+        await user.say("задача дня")
+        assert "Подсказать?" in (await user.say("подскажи"))["response"]["text"]
+        assert "ладья" in (await user.say("да"))["response"]["text"]
+        second = await user.say("подскажи ещё раз")
+        assert "h1" in second["response"]["text"]
+        assert not second["session_state"].get("pending_action")
+        third = await user.say("ещё подсказку")
+        assert "g1" in third["response"]["text"]
+        for response in (second, third):
+            assert "прерв" not in response["response"]["text"]
+            assert "засчит" not in response["response"]["text"]
+
+
+async def test_midnight_expires_daily_without_replaying_or_moving_in_game(
+    session_factory: sessionmaker[Session], database_engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    async with build_client(session_factory) as client:
+        user = AliceSession(client, "e2e-daily-expire")
+        await user.say(new=True)
+        opened = await user.say("задача дня")
+        day += timedelta(days=1)
+        late = await user.say("пешка е два е четыре")
+        assert "Новая задача" in late["response"]["text"]
+        assert stored_moves(database_engine, user.user_state["game_id"]) == []
+        for phrase in ("покажи вчерашнюю задачу", "дай задачу за вчера"):
+            assert "Новая задача" in (await user.say(phrase))["response"]["text"]
+        today = await user.say("задача дня")
+        assert today["response"]["text"] != opened["response"]["text"]
+        day += timedelta(days=1)
+        fresh = AliceSession(client, "e2e-fresh-session")
+        welcome = await fresh.say(new=True)
+        assert "прошлый день" not in welcome["response"]["text"]
+        assert "нерешенная задача" not in welcome["response"]["text"]
+        with database_engine.begin() as connection:
+            assert connection.scalar(text("SELECT COUNT(*) FROM puzzle_attempts WHERE status='active'")) == 0

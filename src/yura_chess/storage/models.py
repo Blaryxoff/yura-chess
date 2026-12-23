@@ -250,6 +250,7 @@ class PuzzleProfileRow(Base):
     )
     clean_streak: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     failure_streak: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    last_practice_id: Mapped[str | None] = mapped_column(String(PUZZLE_ID_LENGTH))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 
@@ -257,14 +258,15 @@ class PuzzleProfileRow(Base):
 class PuzzleAttemptRow(Base):
     """One owner working through one catalogue puzzle.
 
-    The puzzle id is the Lichess id of the offline import rather than a foreign
-    key: the catalogue is a packaged file, not a table. Nothing here references a
+    The puzzle id is the offline Lichess id, prefixed with YYYYMMDD: for a
+    daily challenge to isolate it from free practice. Nothing here references a
     game — an attempt has its own timestamps precisely so an unfinished puzzle
     and an unfinished game can be told apart.
     """
 
     __tablename__ = "puzzle_attempts"
     __table_args__ = (
+        Index("ix_puzzle_attempts_puzzle_status_streak", "puzzle_id", "status", "streak"),
         Index(
             "ix_puzzle_attempts_owner_status_updated",
             "owner_key",
@@ -284,6 +286,7 @@ class PuzzleAttemptRow(Base):
     node: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     mistakes: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     hints: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    ever_solved: Mapped[bool] = mapped_column(Boolean, server_default="0")
     # The clean run the owner was on when this attempt finished.
     streak: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     status: Mapped[str] = mapped_column(

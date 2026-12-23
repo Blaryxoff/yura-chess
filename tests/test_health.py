@@ -362,11 +362,12 @@ _COMMANDS_CATALOGUE_SECTIONS = (
     "Режим тренера",
     "Разбор сыгранной партии",
     "Шахматные задачи",
+    "Личные результаты",
     "Если Алиса не расслышала",
     "Справка голосом",
     "Отзывы о навыке",
 )
-_COMMANDS_CATALOGUE_ITEM_COUNT = 33
+_COMMANDS_CATALOGUE_ITEM_COUNT = 36
 
 
 def test_commands_h1_matches_structured_data_and_keeps_the_full_list(offline_settings: Settings) -> None:

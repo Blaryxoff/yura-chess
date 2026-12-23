@@ -29,9 +29,9 @@ __all__ = [
     "PuzzleProfile",
     "bucket_for_rating",
     "catalogue",
+    "daily_catalogue",
+    "daily_schedule",
 ]
-
-_PUZZLES_RESOURCE = ("yura_chess", "data", "puzzles.jsonl")
 
 # The bucket boundaries the importer already applied to the shipped catalogue.
 _LOW_MAX_RATING = 1400
@@ -123,7 +123,7 @@ class PuzzleAttempt:
 
     `node` is an absolute index into the puzzle's solution line, so re-applying a
     request that advanced it leaves it exactly where it already is. `streak` is
-    the clean run the owner was on when the attempt finished — a snapshot, so a
+    the clean run at completion (consecutive days for daily attempts), so a
     replayed answer reports the same series it reported the first time.
     """
 
@@ -142,7 +142,25 @@ class PuzzleAttempt:
 @cache
 def catalogue() -> tuple[Puzzle, ...]:
     """The shipped puzzles, in the order the importer wrote them."""
-    resource = files(_PUZZLES_RESOURCE[0]).joinpath(*_PUZZLES_RESOURCE[1:])
+    return _load_catalogue("puzzles.jsonl")
+
+
+@cache
+def daily_catalogue() -> tuple[Puzzle, ...]:
+    return _load_catalogue("daily_puzzles.jsonl")
+
+
+@cache
+def daily_schedule() -> tuple[Puzzle, ...]:
+    # Published dates must survive a reordered or expanded catalogue.
+    resource = files("yura_chess").joinpath("data", "daily_schedule.json")
+    slots = json.loads(resource.read_text(encoding="utf-8"))
+    by_id = {p.id: p for p in daily_catalogue()}
+    return tuple(by_id[slot] for slot in slots)
+
+
+def _load_catalogue(filename: str) -> tuple[Puzzle, ...]:
+    resource = files("yura_chess").joinpath("data", filename)
     return tuple(
         Puzzle(
             id=entry["id"],

@@ -94,6 +94,7 @@ class PlayerRecord:
     losses: int = 0
     draws: int = 0
     strongest_win: int | None = None
+    moves: int = 0
 
     @property
     def total(self) -> int:

@@ -745,3 +745,13 @@ def test_migrated_games_table_carries_mode_and_hint_defaults(database_engine: En
     assert columns["mode"][1].strip("'") == "game"
     assert columns["hint_stage"][0].startswith("smallint")
     assert columns["hint_stage"][1].strip("'") == "0"
+
+
+def test_personal_move_count_ignores_opponent_other_users_and_takebacks(repository: GameRepository) -> None:
+    game = repository.create_game(OWNER, PlayerColor.BLACK)
+    played = repository.append_moves(game.id, OWNER, game.revision, ("e2e4", "e7e5", "g1f3", "b8c6"))
+    other = repository.create_game(OTHER_OWNER, PlayerColor.WHITE)
+    repository.append_moves(other.id, OTHER_OWNER, other.revision, ("e2e4",))
+    assert repository.player_move_count(OWNER) == 2
+    repository.truncate_moves(game.id, OWNER, played.revision, keep_plies=3)
+    assert repository.player_move_count(OWNER) == 1

@@ -21,7 +21,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.mysql import insert as mysql_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -93,22 +93,44 @@ class PuzzleRepository:
         self._session.flush()
         return _to_profile(row)
 
-    def start_attempt(self, owner_key: str, puzzle_id: str) -> PuzzleAttempt:
+    def last_practice_id(self, owner_key: str) -> str | None:
+        profile = self._find_profile(owner_key, for_update=True)
+        return profile.last_practice_id if profile else None
+
+    def is_current(self, owner_key: str, attempt: PuzzleAttempt) -> bool:
+        self.load_profile(owner_key, for_update=True)
+        row = self._find_attempt(owner_key, attempt.puzzle_id, for_update=True)
+        return row is not None and row.status == PuzzleAttemptStatus.ACTIVE.value and row.revision == attempt.revision
+
+    def start_attempt(
+        self, owner_key: str, puzzle_id: str, *, daily: bool = False, replay: bool = False
+    ) -> PuzzleAttempt:
         """Open an attempt at this puzzle, or resume the one already open.
 
         An owner works on one puzzle at a time: an attempt at a different puzzle
         that is still running is abandoned rather than left to be resumed later.
-        A puzzle that was already finished starts again from the beginning.
+        A solved daily attempt stays closed without displacing another puzzle.
         """
         # The profile row is the per-owner mutex for puzzle lifecycle changes.
         # It prevents two sessions from leaving different attempts active.
         self.load_profile(owner_key, for_update=True)
         row = self._find_attempt(owner_key, puzzle_id, for_update=True)
+        if daily and row is not None and row.status == PuzzleAttemptStatus.SOLVED.value:
+            return _to_attempt(row)
+        if not daily and not replay:
+            profile = self._find_profile(owner_key, for_update=True)
+            assert profile is not None
+            profile.last_practice_id = puzzle_id
         self._abandon_others(owner_key, puzzle_id)
         if row is None:
             row = self._insert_attempt(owner_key, puzzle_id)
         elif PuzzleAttemptStatus(row.status).is_finished:
-            self._reset(row)
+            if daily:
+                # Returning to the same challenge retains all previous hints and mistakes.
+                row.status = PuzzleAttemptStatus.ACTIVE.value
+                row.revision += 1
+            else:
+                self._reset(row)
         self._session.flush()
         return _to_attempt(row)
 
@@ -130,6 +152,32 @@ class PuzzleRepository:
         """A puzzle that was never attempted is not an error."""
         row = self._find_attempt(owner_key, puzzle_id)
         return _to_attempt(row) if row is not None else None
+
+    def solved_count(self, owner_key: str) -> int:
+        statement = text("""
+            SELECT COUNT(DISTINCT BINARY SUBSTRING_INDEX(puzzle_id, ':', -1))
+            FROM puzzle_attempts
+            WHERE owner_key = :owner_key AND (ever_solved = 1 OR status = 'solved')
+        """)
+        return int(self._session.execute(statement, {"owner_key": owner_key}).scalar_one())
+
+    def count_daily_ahead(self, owner_key: str, today_id: str, yesterday_id: str, days: int) -> int:
+        statement = text("""
+            SELECT COUNT(*)
+            FROM puzzle_attempts AS solved
+            JOIN usage_users AS player ON player.owner_key = solved.owner_key
+            LEFT JOIN puzzle_attempts AS today
+              ON solved.puzzle_id = :yesterday_id
+             AND today.owner_key = solved.owner_key AND today.puzzle_id = :today_id
+            WHERE solved.puzzle_id IN (:today_id, :yesterday_id)
+              AND solved.status = 'solved' AND solved.streak > :days
+              AND player.traffic_source = 'real' AND solved.owner_key <> :owner_key
+              AND (today.owner_key IS NULL OR (
+                  today.status IN ('active', 'abandoned') AND today.hints = 0
+              ))
+        """)
+        params = {"owner_key": owner_key, "today_id": today_id, "yesterday_id": yesterday_id, "days": days}
+        return int(self._session.execute(statement, params).scalar_one())
 
     def find_active_attempt(self, owner_key: str) -> PuzzleAttempt | None:
         """The unfinished puzzle this owner left behind, if there is one."""
@@ -180,6 +228,8 @@ class PuzzleRepository:
         expected_revision: int,
         status: PuzzleAttemptStatus,
         profile: PuzzleProfile,
+        *,
+        daily_streak: int | None = None,
     ) -> tuple[PuzzleAttempt, PuzzleProfile]:
         """Close the attempt and store the difficulty it leaves behind, together.
 
@@ -196,7 +246,9 @@ class PuzzleRepository:
             return _to_attempt(row), self.load_profile(owner_key)
         self._require_revision(row, expected_revision)
         row.status = status.value
-        row.streak = profile.clean_streak
+        if status is PuzzleAttemptStatus.SOLVED:
+            row.ever_solved = True
+        row.streak = profile.clean_streak if daily_streak is None else daily_streak
         row.revision += 1
         stored = self._upsert_profile(profile)
         self._session.flush()
@@ -219,6 +271,8 @@ class PuzzleRepository:
 
     @staticmethod
     def _reset(row: PuzzleAttemptRow) -> None:
+        if row.status == PuzzleAttemptStatus.SOLVED.value:
+            row.ever_solved = True
         row.node = 0
         row.mistakes = 0
         row.hints = 0

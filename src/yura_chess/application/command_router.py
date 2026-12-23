@@ -193,12 +193,26 @@ class PuzzleQuestion(StrEnum):
     """What was asked about tactical puzzles; a game is never touched by any of them."""
 
     START = "start"
+    DAILY = "daily"
+    DAILY_UNAVAILABLE = "daily_unavailable"
+    DAILY_EXPIRED = "daily_expired"
+    HINT = "hint"
     NEXT = "next"
     SOLUTION = "solution"
     STREAK = "streak"
+    DAILY_STREAK = "daily_streak"
+    RANK = "rank"
+    SOLVED_COUNT = "solved_count"
     HISTORY = "history"
     REPEAT = "repeat"
     EXIT = "exit"
+
+
+@dataclass(frozen=True, slots=True)
+class PendingPuzzleAction:
+    question: PuzzleQuestion
+    puzzle_id: str
+    revision: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,6 +220,7 @@ class PuzzleRequest:
     question: PuzzleQuestion
     # A Lichess theme the player named, e.g. `mateIn1`; `None` picks by difficulty.
     theme: str | None = None
+    retry: PendingPuzzleAction | None = None
 
 
 class ScreenWish(StrEnum):
@@ -1145,6 +1160,10 @@ _REVIEW_PATTERNS: tuple[tuple[ReviewQuestion, re.Pattern[str]], ...] = (
     ),
 )
 
+_PUZZLE_START_VERBS = r"дай|давай|покажи|предложи|начни|запусти|открой|хочу|можно|решать|решить|решим|порешаем"
+_DAILY_TARGET = r"задач[ау] (?:дня|на сегодня)|(?:сегодняшн(?:яя|юю)|ежедневн(?:ая|ую)) задач[ау]"
+
+
 # Puzzle phrases are read before the game commands: «еще задачу» would otherwise
 # be heard as a rematch, and «выйти из задач» as a plain stop.
 _PUZZLE_PATTERNS: tuple[tuple[PuzzleQuestion, re.Pattern[str]], ...] = (
@@ -1161,27 +1180,70 @@ _PUZZLE_PATTERNS: tuple[tuple[PuzzleQuestion, re.Pattern[str]], ...] = (
         ),
     ),
     (
+        PuzzleQuestion.DAILY_STREAK,
+        re.compile(
+            r"^(?:скажи )?(?:сколько (?:у меня )?дней (?:в моей серии|у меня в серии|длится моя серия|"
+            r"подряд(?: у меня| я (?:уже )?(?:играю|решаю задачи|решаю задачу дня))?|"
+            r"я (?:уже )?(?:играю|решаю задачи|решаю задачу дня) подряд)|сколько (?:игроков|человек|людей) "
+            r"(?:впереди(?: меня)?|выше меня|меня (?:опережают|обгоняют|обогнали)|"
+            r"(?:опережают|обгоняют|обогнали) меня)|"
+            r"кто (?:впереди меня|меня опережает|опережает меня)|"
+            r"у скольких (?:игроков|человек|людей) серия длиннее(?: моей)?)$"
+        ),
+    ),
+    (
+        PuzzleQuestion.RANK,
+        re.compile(
+            r"^(?:скажи )?(?:какое у меня (?:сейчас )?место|какое место я занимаю|на каком я месте|на каком месте я)$"
+        ),
+    ),
+    (
         PuzzleQuestion.STREAK,
-        re.compile(r"кака(я|ю)( у меня)? серия|сколько( задач)? подряд|мо(я|ю) серия"),
+        re.compile(
+            r"^(?:(?:скажи|назови|покажи) )?(?:какая (?:у меня )?(?:сейчас )?серия|(?:какая )?моя серия|мою серию|"
+            r"сколько (?:задач (?:я решила? )?|я решила? задач )?подряд)$"
+        ),
+    ),
+    (
+        PuzzleQuestion.SOLVED_COUNT,
+        re.compile(
+            r"^(?:скажи )?сколько (?:всего )?(?:(?:задач|головоломок) (?:(?:я )?(?:уже )?решила?|решено)|"
+            r"я (?:уже )?решила? (?:задач|головоломок)|(?:у меня (?:всего )?)?решенных задач)$"
+        ),
     ),
     (
         PuzzleQuestion.HISTORY,
         re.compile(
             r"какие (?:шахматн\w* )?задачи (?:я )?(?:решал|решила|проходил|проходила)|"
-            r"сколько (?:всего )?(?:задач|головоломок) (?:я )?(?:решил|решила)|"
             r"(?:мои|моих)? ?решенн\w+ задач|история (?:моих )?(?:задач|решений)"
+        ),
+    ),
+    (
+        PuzzleQuestion.DAILY,
+        re.compile(
+            rf"^(?:(?:повтори|повторить|еще раз|давай еще раз|хочу еще раз) (?:мне )?(?:{_DAILY_TARGET})|"
+            rf"(?:(?:хочу )?(?:сыграть|решить|решим|покажи|дай|давай) )?(?:{_DAILY_TARGET}) еще раз)$"
         ),
     ),
     (
         PuzzleQuestion.REPEAT,
         re.compile(
             # Only «задачу» takes the infinitive: «повторить позицию» reads the board.
-            r"(повтори|напомни)( мне)? (задачу|задани\w+|позицию|условие)|"
+            r"(повтори|напомни)( мне)? (сегодняшнюю )?(задачу|задани\w+|позицию|условие)|"
             r"(повторить|напомнить)( мне)? (задачу|задани\w+)|"
             r"еще раз (задачу|задани\w+|позицию|условие)|"
             # Bare, so anchored: «какая задача, почему ты так сходил» asks the trainer.
             r"какая сейчас задача|что за задача сейчас|^какая задача$|^что за задача$|"
             r"какие задачи сейчас открыты"
+        ),
+    ),
+    (
+        PuzzleQuestion.DAILY,
+        re.compile(
+            rf"^(?:пожалуйста )?(?:(?:{_PUZZLE_START_VERBS}|какая) )?(?:мне )?(?:пожалуйста )?"
+            r"(?:решить |решим |сегодня )?"
+            r"(?:еще (?:одну )?|друг(?:ую|ая) |нов(?:ую|ая) |следующ(?:ую|ая) )?"
+            rf"(?:{_DAILY_TARGET})(?: на сегодня| на мат в (?:один|1)(?: ход)?)?(?: пожалуйста)?$"
         ),
     ),
     (
@@ -1192,10 +1254,11 @@ _PUZZLE_PATTERNS: tuple[tuple[PuzzleQuestion, re.Pattern[str]], ...] = (
             r"(задачу|головоломку)( \w+){0,2} (друг|нов)ую(?! (игру|партию))"
         ),
     ),
+    (PuzzleQuestion.HINT, re.compile(r"^помоги (?:решить задачу|с задачей)$")),
     (
         PuzzleQuestion.START,
         re.compile(
-            r"(дай|давай|покажи|предложи|начни|запусти|открой|хочу|можно|решать|решить|решим|порешаем)"
+            rf"(?:{_PUZZLE_START_VERBS})"
             r"\w*.*(задач|головоломк|этюд)"
             r"|^задач[аи]?$|^задачк\w+$|^(шахматн\w*|тактическ\w*) (задач|головоломк|этюд)\w*$"
             r"|^(?:режим|раздел) задач\w*$|^перейдем к задачам$"
@@ -1206,6 +1269,18 @@ _PUZZLE_PATTERNS: tuple[tuple[PuzzleQuestion, re.Pattern[str]], ...] = (
             r"|одноходов|двуходов"
         ),
     ),
+)
+
+_DAILY_MENTION = re.compile(rf"(?:{_DAILY_TARGET})\b")
+_DAILY_EXPIRED = re.compile(r"вчерашн\w+ задач|задач[ау](?: дня)? (?:за вчера|на вчера|вчера)\b")
+_DAILY_UNAVAILABLE = re.compile(
+    rf"задач[ау] на завтра\b|завтрашн\w+ задач|(?:{_DAILY_TARGET}) (?:завтра|с |по |на (?!сегодня|мат в (?:один|1)\b))"
+)
+_PUZZLE_HELP_DECLINED = re.compile(
+    r"(?:(?:алиса|юра|нет|я|мне|пожалуйста) )*не (?:мне )?"
+    r"(?:подсказывай|(?:хочу|надо|нужно) (?:мне )?подсказывать|"
+    r"(?:хочу|надо|нужн[аоы]|давай|дай|показывай|говори|скажи|покажи) (?:мне )?"
+    r"(?:показывать )?(?:подсказ(?:к[ауи]|ок)|решени[ея]|ответ)(?: задачи(?: дня)?)?)(?: пожалуйста)?"
 )
 
 # «не надо решение, следующую задачу» refuses one puzzle command and asks for another.
@@ -1254,10 +1329,12 @@ _DECLINE = re.compile(
 )
 
 
-def confirmation_answer(utterance: str, pending_kind: CommandKind | None = None) -> bool | None:
+def confirmation_answer(
+    utterance: str, pending_kind: CommandKind | None = None, *, puzzle_help: bool = False
+) -> bool | None:
     """Return a context-safe confirmation answer for the pending action."""
     text = normalize(utterance).text
-    if _DECLINE.match(text):
+    if _DECLINE.match(text) or (puzzle_help and _PUZZLE_HELP_DECLINED.fullmatch(text)):
         return False
     if _AFFIRM_EXPLICIT.match(text):
         return True
@@ -1488,6 +1565,8 @@ def parse_preference(text: str) -> PreferenceChange | None:
 
 def parse_training(text: str) -> TrainingRequest | None:
     """Read a coaching question, or return `None` when the phrase is not one."""
+    if _PUZZLE_HELP_DECLINED.fullmatch(text):
+        return None
     for question, pattern in _TRAINING_PATTERNS:
         if pattern.search(text):
             if question is not TrainingQuestion.PREVIEW:
@@ -1507,11 +1586,19 @@ def parse_review(text: str) -> ReviewRequest | None:
 
 def parse_puzzle(text: str) -> PuzzleRequest | None:
     """Read a puzzle command, or return `None` when the phrase is not one."""
+    if _PUZZLE_HELP_DECLINED.fullmatch(text):
+        return None
+    if _DAILY_EXPIRED.search(text) and not _REFUSAL_WORD.search(text):
+        return PuzzleRequest(PuzzleQuestion.DAILY_EXPIRED)
+    if _DAILY_UNAVAILABLE.search(text) and not _REFUSAL_WORD.search(text):
+        return PuzzleRequest(PuzzleQuestion.DAILY_UNAVAILABLE)
     for question, pattern in _PUZZLE_PATTERNS:
         if not pattern.search(text) or _puzzle_refused(question, text):
             continue
         if question not in {PuzzleQuestion.START, PuzzleQuestion.NEXT}:
             return PuzzleRequest(question)
+        if _DAILY_MENTION.search(text):
+            return None
         return PuzzleRequest(question, theme=_puzzle_theme(text))
     return None
 
@@ -1519,6 +1606,8 @@ def parse_puzzle(text: str) -> PuzzleRequest | None:
 def _puzzle_refused(question: PuzzleQuestion, text: str) -> bool:
     if question is PuzzleQuestion.SOLUTION:
         refused = _SOLUTION_REFUSED.search(text)
+    elif question is PuzzleQuestion.NEXT:
+        return bool(re.search(r"\bне (?:хочу|надо|давай|дай) (?:мне )?(?:следующ|нов|друг)\w+ задач", text))
     elif question is PuzzleQuestion.START:
         refused = _START_REFUSED.search(text) or _SOLUTION_REFUSED.search(text)
     else:

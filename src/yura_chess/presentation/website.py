@@ -7,7 +7,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
-from yura_chess.domain.puzzle import catalogue
+from yura_chess.domain.puzzle import catalogue, daily_catalogue
 from yura_chess.presentation.dashboard import DASHBOARD_CSS
 from yura_chess.presentation.dashboard import STATISTICS_PATH as DASHBOARD_STATISTICS_PATH
 from yura_chess.presentation.social_card import CARD_HEIGHT, CARD_WIDTH, SOCIAL_CARD_ALT, SOCIAL_CARD_PATH
@@ -177,6 +177,19 @@ SITE_CSS = (
     }
     .puzzle-catalog-note strong {
       color: var(--text);
+    }
+    .puzzle-hero ~ .article > * { max-inline-size: 48rem; }
+    .puzzle-commands { container-type: inline-size; }
+    .puzzle-commands > div {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 4px 24px;
+      padding-block: 13px;
+      border-block-start: 1px solid var(--line);
+    }
+    .puzzle-commands dd { margin: 0; color: var(--muted); }
+    @container (max-width: 36rem) {
+      .puzzle-commands > div { grid-template-columns: 1fr; }
     }
     .puzzle-hero .hero-actions {
       justify-content: center;
@@ -1138,8 +1151,10 @@ LANDING_BODY = f"""    <header>
         <li><code>«Покажи PGN»</code></li>
         <li><code>«Сыграть эту позицию заново»</code></li>
         <li><code>«Дай задачу»</code></li>
+        <li><code>«Задача дня»</code></li>
         <li><code>«Задача на мат в два хода»</code></li>
-        <li><code>«Какая у меня серия?»</code></li>
+        <li><code>«Моя серия»</code></li>
+        <li><code>«Моя статистика»</code></li>
         <li><code>«Повтори медленно»</code></li>
       </ul>
     </section>
@@ -1507,6 +1522,17 @@ HOW_TO_PLAY_PAGE_HTML = _document(
 """,
 )
 
+_DAILY_STREAK_DESCRIPTION = "Сколько дней подряд вы находите мат без подсказок и сколько игроков вас опережают."
+_PERSONAL_STATS_DESCRIPTION = "Сыгранные партии, победы, поражения и ничьи, ваши ходы, решённые задачи и дневная серия."
+
+_DAILY_HELP_NOTICE = """      <p>
+        В задаче дня можно ошибаться и пробовать снова. Позицию можно повторять сколько угодно.
+        Если вы рискуете потерять серию, Алиса переспросит перед первой подсказкой или показом решения.
+        <strong>«Да» — серия прервётся.</strong> День не засчитается, даже если решить задачу заново.
+        Дальше Алиса подсказывает без предупреждения.
+        <strong>«Нет» — серия сохранится.</strong> На тренировке Алиса отвечает сразу.
+      </p>"""
+
 _COMMANDS_TITLE = "Голосовые команды для шахмат с Алисой"
 _COMMANDS_CRUMB_SCHEMA = _breadcrumb_schema(_COMMANDS_TITLE, COMMANDS_PATH)
 
@@ -1593,11 +1619,22 @@ COMMANDS_PAGE_HTML = _document(
 
       <h2>Шахматные задачи</h2>
       <ul>
+        <li><code>«задача дня»</code> — мат в один ход, одна позиция для всех. Меняется в полночь по Москве.</li>
         <li><code>«дай задачу»</code>, <code>«задача на мат в два хода»</code> — темы: мат в один ход, мат в два хода,
             вилка, связка, сквозной удар</li>
-        <li><code>«повтори задачу»</code>, <code>«следующая задача»</code>, <code>«покажи решение»</code></li>
-        <li><code>«какая у меня серия»</code>, <code>«вернуться к партии»</code></li>
+        <li><code>«повтори задачу»</code>, <code>«подскажи»</code>, <code>«покажи решение»</code>.
+            Команда <code>«следующая задача»</code> открывает тренировку.</li>
+        <li>Чтобы продолжить игру, скажите <code>«вернуться к партии»</code>, затем <code>«продолжить»</code>.</li>
       </ul>
+{_DAILY_HELP_NOTICE}
+
+      <h2>Личные результаты</h2>
+      <ul>
+        <li><code>«Моя серия»</code> — {_DAILY_STREAK_DESCRIPTION.lower()}</li>
+        <li><code>«Моя статистика»</code> — {_PERSONAL_STATS_DESCRIPTION.lower()}</li>
+      </ul>
+      <p>Алиса учитывает партии, которые закончились матом или ничьей, а ваши ходы считает во всех партиях.
+        Каждая решённая задача учитывается один раз.</p>
 
       <h2>Если Алиса не расслышала</h2>
       <p>Во время партии можно проверить, что услышала Алиса, или попросить повторить ответ.</p>
@@ -1918,14 +1955,15 @@ COACH_PAGE_HTML = _document(
 """,
 )
 
+_PUZZLE_TOTAL = len({p.id for p in (*catalogue(), *daily_catalogue())})
 _PUZZLES_TITLE = "Шахматные задачи голосом"
 _PUZZLES_CRUMB_SCHEMA = _breadcrumb_schema(_PUZZLES_TITLE, PUZZLES_PATH)
 
 PUZZLES_PAGE_HTML = _document(
-    title="Шахматные задачи голосом — мат в два хода, вилки и связки с Алисой",
+    title="Шахматные задачи голосом с Алисой — задача дня и тренировка",
     description=(
-        "Голосовые шахматные задачи в Алисе: мат в один и два хода, вилка, связка, сквозной удар, "
-        "мат по последней горизонтали. Позиция читается вслух, есть подсказки и серия решений."
+        "Найдите мат в один ход на слух в навыке «Шахматы с Юрой». Решайте задачу дня без подсказок, "
+        "сравнивайте серии и тренируйте мат в два хода, вилки и связки."
     ),
     path=PUZZLES_PATH,
     structured_data=[_page_schema(_PUZZLES_TITLE, PUZZLES_PATH), _PUZZLES_CRUMB_SCHEMA],
@@ -1933,23 +1971,57 @@ PUZZLES_PAGE_HTML = _document(
       <a class="piece home" href="{LANDING_PATH}" aria-label="На главную «Шахматы с Юрой»">♝</a>
       <h1>{_PUZZLES_TITLE}</h1>
       <p class="lead">
-        Задача читается вслух — позицию нужно удержать в голове и найти решение на слух.
-        Такие задачи помогают тренировать расчёт вариантов и умение удерживать позицию в голове.
+        Сможете найти мат в один ход на слух? Запустите навык и скажите <code>«Задача дня»</code>.
       </p>
-{_launch_cta(PUZZLES_PATH)}
+{_launch_cta(PUZZLES_PATH, "Скажите Алисе")}
     </header>
 
     <section class="article">
-      <h2>Как открыть задачу</h2>
+      <h2>Задача дня</h2>
       <p>
-        Скажите <code>«дай задачу»</code>. Прогресс задач хранится отдельно от партии, поэтому
-        начатая игра никуда не денется: <code>«вернуться к партии»</code> возвращает к ней в той же позиции.
-      </p>
-      <p class="puzzle-catalog-note">
-        <strong>{len(catalogue())} задач</strong> уже ждут своего решения — от первых матов до коротких комбинаций.
+        Каждый день в полночь по Москве появляется новая позиция, одна для всех.
+        Вернуться ко вчерашней задаче нельзя.
+        На доске от четырёх до восьми фигур. Алиса назовёт их поля и скажет, чей ход.
+        Найдите мат и назовите ход вслух.
       </p>
 
-      <h2>Темы задач</h2>
+      <h3>Как сохранить серию</h3>
+      <p>
+        Найдите мат до полуночи без подсказок. Пропустите день — серия прервётся.
+      </p>
+      <p>
+        Хотите показать задачу другу? После решения снова скажите <code>«Задача дня»</code>.
+        Алиса предложит сыграть ещё раз без зачёта. Даже с подсказкой ваша серия останется прежней.
+      </p>
+{_DAILY_HELP_NOTICE}
+
+      <h3>Что сказать Алисе</h3>
+      <dl class="puzzle-commands">
+        <div><dt><code>«Повтори задачу»</code></dt><dd>Снова услышать позицию.</dd></div>
+        <div><dt><code>«Моя серия»</code></dt><dd>{_DAILY_STREAK_DESCRIPTION}</dd></div>
+        <div><dt><code>«Моя статистика»</code></dt><dd>{_PERSONAL_STATS_DESCRIPTION}</dd></div>
+        <div><dt><code>«Подскажи»</code></dt><dd>Попросить подсказку.</dd></div>
+        <div><dt><code>«Покажи решение»</code></dt><dd>Услышать правильный ход.</dd></div>
+      </dl>
+    </section>
+
+    <section class="article">
+      <h2>Задачи для тренировки</h2>
+      <p>
+        Скажите <code>«дай задачу»</code> или выберите тему.
+        Команда <code>«следующая задача»</code> открывает тренировку даже после задачи дня.
+        Тренировка не влияет на дневную серию.
+      </p>
+      <p>
+        Чтобы продолжить игру, скажите <code>«вернуться к партии»</code>, затем <code>«продолжить»</code>.
+      </p>
+      <p class="puzzle-catalog-note">
+        <strong>{format(_PUZZLE_TOTAL, ",").replace(",", " ")} разных задач</strong> в двух подборках.
+        Для тренировки есть <strong>{len(catalogue())} задач</strong>, для задачи дня —
+        <strong>{len(daily_catalogue())} позиций</strong>. Тренировочные задачи не повторяют задачи дня.
+      </p>
+
+      <h3>Темы задач</h3>
       <ul>
         <li><strong>Мат в один ход</strong> — <code>«задача на мат в один ход»</code></li>
         <li><strong>Мат в два хода</strong> — <code>«задача на мат в два хода»</code></li>
@@ -1961,21 +2033,7 @@ PUZZLES_PAGE_HTML = _document(
         <li><strong>Вскрытое нападение</strong> и <strong>висячая фигура</strong></li>
       </ul>
 
-      <h2>Если позиция не удержалась в голове</h2>
-      <p>
-        <code>«Повтори задачу»</code> читает позицию заново — столько раз, сколько нужно, без штрафа.
-        <code>«Подскажи»</code> сначала даёт намёк, а при повторном вопросе уточняет его. Команда
-        <code>«покажи решение»</code> продиктует оставшиеся ходы и завершит задачу, а
-        <code>«следующая задача»</code> откроет новую.
-      </p>
-
-      <h2>Серия решений</h2>
-      <p>
-        Вопрос <code>«какая у меня серия»</code> называет счёт задач, решённых подряд. Серия сохраняется
-        между сессиями Алисы, поэтому её можно набирать понемногу каждый день.
-      </p>
-
-      <h2>Зачем решать задачи на слух</h2>
+      <h3>Зачем решать задачи на слух</h3>
       <p>
         Когда доска перед глазами, варианты можно проверять взглядом. На слух так не выйдет —
         позицию приходится строить в голове и держать её, пока считаешь. Это тот же механизм, что
@@ -1984,7 +2042,7 @@ PUZZLES_PAGE_HTML = _document(
         <a href="{ACCESSIBILITY_PATH}">игру без экрана</a>.
       </p>
 
-      <h2>Что дальше</h2>
+      <h3>Что дальше</h3>
       <p>
         Разбирать собственные ошибки помогает <a href="{COACH_PATH}">режим тренера</a>,
         а полный список фраз собран в <a href="{COMMANDS_PATH}">голосовых командах</a>.
