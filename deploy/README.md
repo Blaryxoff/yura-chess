@@ -24,11 +24,11 @@ where this repository is unpacked at `/srv/yura-chess/repo`. See
 
 ```bash
 TAG="$(git rev-parse HEAD)"
-docker build --tag "ghcr.io/blaryxoff/yura-chess:$TAG" .
-docker push "ghcr.io/blaryxoff/yura-chess:$TAG"
+docker build --tag "ghcr.io/0xblaryx/yura-chess:$TAG" .
+docker push "ghcr.io/0xblaryx/yura-chess:$TAG"
 ```
 
-Pushes to `master` also publish `ghcr.io/blaryxoff/yura-chess:<40-character-git-sha>`
+Pushes to `master` also publish `ghcr.io/0xblaryx/yura-chess:<40-character-git-sha>`
 through `.github/workflows/publish.yml`.
 
 Only immutable tags are deployable. `deploy.sh` refuses `latest`.

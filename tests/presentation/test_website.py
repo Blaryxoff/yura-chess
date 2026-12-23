@@ -8,6 +8,10 @@ import pytest
 from yura_chess.presentation import website
 
 
+def test_landing_page_links_to_the_project_repository() -> None:
+    assert 'href="https://github.com/0xblaryx/yura-chess"' in website.LANDING_PAGE_HTML
+
+
 @pytest.mark.parametrize(
     "html",
     [
