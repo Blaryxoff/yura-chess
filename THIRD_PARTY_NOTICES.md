@@ -2,7 +2,7 @@
 
 «Шахматы с Юрой» distributes its own source under GPL-3.0-or-later (see
 [`LICENSE`](LICENSE)). The published container image
-`ghcr.io/blaryxoff/yura-chess` additionally contains the third-party works below,
+`ghcr.io/0xblaryx/yura-chess` additionally contains the third-party works below,
 each under its own terms.
 
 ## python-chess

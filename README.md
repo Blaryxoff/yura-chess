@@ -271,7 +271,7 @@ uv run alembic upgrade head && uv run alembic check
 
 Продакшн живёт на одном хосте: Incus-контейнер, собственная MariaDB 11.4, TLS на
 хостовом nginx, приложение слушает только loopback. Деплоятся только неизменяемые
-теги образа `ghcr.io/blaryxoff/yura-chess:<git-sha>`; `deploy.sh` отказывается
+теги образа `ghcr.io/0xblaryx/yura-chess:<git-sha>`; `deploy.sh` отказывается
 работать с `latest`, накатывает миграции отдельным one-shot контейнером до старта
 нового кода, ждёт health-check и сам возвращает предыдущий образ при неудаче.
 
