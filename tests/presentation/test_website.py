@@ -109,6 +109,17 @@ def test_puzzles_page_states_the_catalogue_size() -> None:
     assert html.rindex('<section class="article">') < html.rindex("puzzle-catalog-note")
 
 
+def test_daily_rules_stay_visible_when_questions_are_closed() -> None:
+    daily = website.PUZZLES_PAGE_HTML.split('id="daily"', 1)[1].split("</section>", 1)[0]
+    visible, help_text, replay = daily.split("<details>")
+    assert "Ошибаться и повторять позицию можно" in visible
+    assert "Пропуск дня, подсказка или готовый ответ прерывают серию" in visible
+    assert "<summary>Как работают подсказки?</summary>" in help_text
+    assert "«Да» — серия прервётся" in help_text
+    assert "<summary>Как сыграть ещё раз?</summary>" in replay
+    assert "без зачёта" in replay
+
+
 def test_daily_replay_is_unscored_and_expires_at_midnight() -> None:
     html = website.PUZZLES_PAGE_HTML
     assert "Вчерашнюю задачу открыть нельзя" in html

@@ -179,17 +179,92 @@ SITE_CSS = (
       color: var(--text);
     }
     .puzzle-hero ~ .article > * { max-inline-size: 48rem; }
-    .puzzle-commands { container-type: inline-size; }
-    .puzzle-commands > div {
-      display: grid;
-      grid-template-columns: 2fr 3fr;
-      gap: 4px 24px;
-      padding-block: 13px;
-      border-block-start: 1px solid var(--line);
+    .daily {
+      --space: clamp(1rem, 3vw, 2rem);
+      --rule: 1px solid var(--line);
+      container-type: inline-size;
+      padding: 0;
+      overflow: clip;
+      font-size: 1rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
     }
-    .puzzle-commands dd { margin: 0; color: var(--muted); }
-    @container (max-width: 36rem) {
-      .puzzle-commands > div { grid-template-columns: 1fr; }
+    .daily-intro {
+      position: relative;
+      isolation: isolate;
+      padding: var(--space);
+      background: linear-gradient(105deg, #382d1c, #29241c 60%, #45351f);
+      border-block-end: var(--rule);
+    }
+    .daily-intro::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: repeating-conic-gradient(#f4cc7620 0 25%, transparent 0 50%) right top / 5rem 5rem;
+      mask-image: linear-gradient(90deg, transparent 50%, black);
+    }
+    .daily-intro svg {
+      position: absolute;
+      inset-inline-end: 8%;
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      inline-size: min(20%, 8rem);
+      z-index: -1;
+    }
+    .daily h2 { margin: 0; line-height: 1.2; }
+    .daily-intro p { margin: .55rem 0 0; max-inline-size: min(65%, 35rem); }
+    .daily-intro small { display: block; color: var(--gold); margin-block-start: .75rem; font-size: .9rem; }
+    .daily-guide {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: var(--space);
+      gap: var(--space);
+    }
+    .daily h3 { margin: 0 0 1rem; color: var(--text); font-size: 1.35rem; }
+    .daily-rules { border-inline-end: var(--rule); padding-inline-end: var(--space); }
+    .daily-rules ul { list-style: none; padding: 0; margin-block-end: 1.25rem; }
+    .daily-rules li { display: flex; gap: .75rem; }
+    .daily-rules li + li { margin-block-start: .85rem; }
+    .daily-rules li::before {
+      content: "✓" / "";
+      flex: none;
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      text-align: center;
+      font-weight: 700;
+      border-radius: 50%;
+      background: #304236;
+      color: #a8e5bb;
+    }
+    .daily-rules li:last-child::before { content: "×" / ""; color: #ffb799; background: #50352b; }
+    .daily details { border-block-start: var(--rule); }
+    .daily summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: .85rem;
+      color: var(--gold);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .daily summary::-webkit-details-marker { display: none; }
+    .daily summary::after { content: "+" / ""; font-size: 1.4rem; line-height: 1; }
+    .daily details[open] summary::after { content: "−" / ""; }
+    .daily summary:hover { color: var(--text); }
+    .daily summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .daily details p { margin: 0 0 1rem; color: var(--muted); }
+    .puzzle-commands { margin: 0; }
+    .puzzle-commands > div { position: relative; padding-inline-start: 2.25rem; }
+    .puzzle-commands > div + div { margin-block-start: .85rem; }
+    .puzzle-commands svg { position: absolute; inset-inline-start: 0; inset-block-start: .1rem; color: var(--gold); }
+    .puzzle-commands code { font-weight: 650; }
+    .puzzle-commands dd { margin: .15rem 0 0; color: var(--muted); font-size: .95rem; }
+    @container (max-width: 46rem) {
+      .daily-guide { grid-template-columns: 1fr; }
+      .daily-rules { border: 0; padding: 0; border-block-end: var(--rule); }
+      .daily-intro svg { inset-inline-end: 4%; inset-block-start: 1rem; translate: none; }
+      .daily-intro p { max-inline-size: 75%; }
     }
     .puzzle-hero .hero-actions {
       justify-content: center;
@@ -543,6 +618,7 @@ SITE_CSS = (
       .site-top { position: sticky; top: -12px; z-index: 20; }
       .site-nav { background: #1d1c19; }
       #review-form { scroll-margin-top: 72px; }
+      .daily { scroll-margin-block-start: 7rem; }
     }
     @media (max-width: 900px) {
       .support { grid-template-columns: 1fr; gap: 24px; text-align: center; }
@@ -1959,6 +2035,15 @@ _PUZZLE_TOTAL = len({p.id for p in (*catalogue(), *daily_catalogue())})
 _PUZZLES_TITLE = "Шахматные задачи голосом"
 _PUZZLES_CRUMB_SCHEMA = _breadcrumb_schema(_PUZZLES_TITLE, PUZZLES_PATH)
 
+
+def _command_icon(path: str) -> str:
+    return (
+        '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+        f'<path d="{path}"/></svg>'
+    )
+
+
 PUZZLES_PAGE_HTML = _document(
     title="Шахматные задачи голосом с Алисой — задача дня и тренировка",
     description=(
@@ -1976,32 +2061,73 @@ PUZZLES_PAGE_HTML = _document(
 {_launch_cta(PUZZLES_PATH, "Скажите Алисе")}
     </header>
 
-    <section class="article">
-      <h2>Задача дня</h2>
-      <p>
-        Алиса скажет, чей ход и где стоят фигуры. Их всего от четырёх до восьми.
-        Назовите ход, который сразу ставит мат.
-      </p>
-      <p>
-        Позиция одна для всех и меняется в полночь по Москве. Вчерашнюю задачу открыть нельзя.
-      </p>
-
-      <h3>Как сохранить серию</h3>
-      <p>Каждый день находите мат без подсказок. Пропустите день — серия прервётся.</p>
+    <section class="daily" id="daily" aria-labelledby="daily-title">
+      <div class="daily-intro">
+        <svg aria-hidden="true" viewBox="0 0 120 120" fill="none">
+          <defs>
+            <linearGradient id="brass">
+              <stop stop-color="#edb75d"/><stop offset=".32" stop-color="#ffedbf"/>
+              <stop offset=".65" stop-color="#eab65e"/><stop offset="1" stop-color="#a26427"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="106" rx="50" ry="6" fill="#171613" opacity=".5"/>
+          <g fill="url(#brass)" stroke="#372211" stroke-width="2" stroke-linejoin="round">
+            <path d="M27 12h14v12h11V12h16v12h11V12h14v23l-12 9H39l-12-9Z"/>
+            <path d="M42 47h36q0 27 10 36H32q10-9 10-36Z"/>
+            <rect x="36" y="41" width="48" height="8" rx="4"/>
+            <rect x="29" y="81" width="62" height="9" rx="4"/>
+            <path d="M29 90h62q9 5 8 14H21q-1-9 8-14Z"/>
+          </g>
+          <path d="M9 50h14m-7-7v14m81-48h14m-7-7v14" stroke="#ffe4aa" stroke-width="2"/>
+        </svg>
+        <h2 id="daily-title">Задача дня</h2>
+        <p>На доске от четырёх до восьми фигур. Алиса опишет позицию и скажет, чей ход. Найдите мат в один ход.</p>
+        <small>Одна позиция для всех · Новая в полночь по Москве</small>
+      </div>
+      <div class="daily-guide">
+        <div class="daily-rules">
+          <h3>Как сохранить серию</h3>
+          <ul>
+            <li>Решайте задачу дня самостоятельно до полуночи.</li>
+            <li>Ошибаться и повторять позицию можно сколько угодно.</li>
+            <li>Пропуск дня, подсказка или готовый ответ прерывают серию.</li>
+          </ul>
+          <details>
+            <summary>Как работают подсказки?</summary>
 {_DAILY_HELP_NOTICE}
-      <p>
-        Хотите показать задачу другу? После решения снова скажите <code>«Задача дня»</code>
-        и согласитесь на повтор без зачёта. Теперь можно брать подсказки без риска для серии.
-      </p>
-
-      <h3>Что сказать Алисе</h3>
-      <dl class="puzzle-commands">
-        <div><dt><code>«Повтори задачу»</code></dt><dd>Алиса ещё раз назовёт поля всех фигур.</dd></div>
-        <div><dt><code>«Моя серия»</code></dt><dd>{_DAILY_STREAK_DESCRIPTION}</dd></div>
-        <div><dt><code>«Моя статистика»</code></dt><dd>{_PERSONAL_STATS_DESCRIPTION}</dd></div>
-        <div><dt><code>«Подскажи»</code></dt><dd>Сначала фигура, потом поле, на третий раз — весь ход.</dd></div>
-        <div><dt><code>«Покажи решение»</code></dt><dd>Алиса назовёт верный ход и закончит задачу.</dd></div>
-      </dl>
+          </details>
+          <details>
+            <summary>Как сыграть ещё раз?</summary>
+            <p>После решения снова скажите <code>«Задача дня»</code> и согласитесь на повтор без зачёта.
+              Теперь можно брать подсказки без риска для серии. Вчерашнюю задачу открыть нельзя.</p>
+          </details>
+        </div>
+        <div>
+          <h3>Что сказать Алисе</h3>
+          <dl class="puzzle-commands">
+            <div>
+              <dt>{_command_icon("M3 10a9 9 0 1 1 2 8M3 4v6h6")}<code>«Повтори задачу»</code></dt>
+              <dd>Алиса снова опишет позицию.</dd>
+            </div>
+            <div>
+              <dt>{_command_icon("M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4")}<code>«Подскажи»</code></dt>
+              <dd>Сначала фигура, потом поле, на третий раз — весь ход.</dd>
+            </div>
+            <div>
+              <dt>{_command_icon("M3 6l5 5 4-7 4 7 5-5-2 11H5ZM6 21h12")}<code>«Покажи решение»</code></dt>
+              <dd>Алиса назовёт ход, который ставит мат.</dd>
+            </div>
+            <div>
+              <dt>{_command_icon("M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4")}<code>«Моя серия»</code></dt>
+              <dd>«Ваша серия — 7 дней. Впереди вас 3 игрока».</dd>
+            </div>
+            <div>
+              <dt>{_command_icon("M3 20h18M6 16v-5m6 5V4m6 12V8")}<code>«Моя статистика»</code></dt>
+              <dd>{_PERSONAL_STATS_DESCRIPTION}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     </section>
 
     <section class="article">
