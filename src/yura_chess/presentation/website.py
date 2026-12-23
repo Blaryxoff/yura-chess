@@ -226,18 +226,16 @@ SITE_CSS = (
     .daily-rules ul { list-style: none; padding: 0; margin-block-end: 1.25rem; }
     .daily-rules li { display: flex; gap: .75rem; }
     .daily-rules li + li { margin-block-start: .85rem; }
-    .daily-rules li::before {
-      content: "✓" / "";
+    .daily-rules li svg {
       flex: none;
       inline-size: 1.5rem;
       block-size: 1.5rem;
-      text-align: center;
-      font-weight: 700;
+      stroke-width: 2.5;
       border-radius: 50%;
       background: #304236;
       color: #a8e5bb;
     }
-    .daily-rules li:last-child::before { content: "×" / ""; color: #ffb799; background: #50352b; }
+    .daily-rules li:last-child svg { color: #ffb799; background: #50352b; }
     .daily details { border-block-start: var(--rule); }
     .daily summary {
       display: flex;
@@ -2036,7 +2034,7 @@ _PUZZLES_TITLE = "Шахматные задачи голосом"
 _PUZZLES_CRUMB_SCHEMA = _breadcrumb_schema(_PUZZLES_TITLE, PUZZLES_PATH)
 
 
-def _command_icon(path: str) -> str:
+def _puzzle_icon(path: str) -> str:
     return (
         '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" '
         'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
@@ -2088,9 +2086,9 @@ PUZZLES_PAGE_HTML = _document(
         <div class="daily-rules">
           <h3>Как сохранить серию</h3>
           <ul>
-            <li>Решайте задачу дня самостоятельно до полуночи.</li>
-            <li>Ошибаться и повторять позицию можно сколько угодно.</li>
-            <li>Пропуск дня, подсказка или готовый ответ прерывают серию.</li>
+            <li>{_puzzle_icon("M6.5 12l4 4 7-8")}Решайте задачу дня самостоятельно до полуночи.</li>
+            <li>{_puzzle_icon("M6.5 12l4 4 7-8")}Ошибаться и повторять позицию можно сколько угодно.</li>
+            <li>{_puzzle_icon("M8 8l8 8M16 8l-8 8")}Пропуск дня, подсказка или готовый ответ прерывают серию.</li>
           </ul>
           <details>
             <summary>Как работают подсказки?</summary>
@@ -2106,23 +2104,23 @@ PUZZLES_PAGE_HTML = _document(
           <h3>Что сказать Алисе</h3>
           <dl class="puzzle-commands">
             <div>
-              <dt>{_command_icon("M3 10a9 9 0 1 1 2 8M3 4v6h6")}<code>«Повтори задачу»</code></dt>
+              <dt>{_puzzle_icon("M3 10a9 9 0 1 1 2 8M3 4v6h6")}<code>«Повтори задачу»</code></dt>
               <dd>Алиса снова опишет позицию.</dd>
             </div>
             <div>
-              <dt>{_command_icon("M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4")}<code>«Подскажи»</code></dt>
+              <dt>{_puzzle_icon("M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4")}<code>«Подскажи»</code></dt>
               <dd>Сначала фигура, потом поле, на третий раз — весь ход.</dd>
             </div>
             <div>
-              <dt>{_command_icon("M3 6l5 5 4-7 4 7 5-5-2 11H5ZM6 21h12")}<code>«Покажи решение»</code></dt>
+              <dt>{_puzzle_icon("M3 6l5 5 4-7 4 7 5-5-2 11H5ZM6 21h12")}<code>«Покажи решение»</code></dt>
               <dd>Алиса назовёт ход, который ставит мат.</dd>
             </div>
             <div>
-              <dt>{_command_icon("M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4")}<code>«Моя серия»</code></dt>
+              <dt>{_puzzle_icon("M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4")}<code>«Моя серия»</code></dt>
               <dd>«Ваша серия — 7 дней. Впереди вас 3 игрока».</dd>
             </div>
             <div>
-              <dt>{_command_icon("M3 20h18M6 16v-5m6 5V4m6 12V8")}<code>«Моя статистика»</code></dt>
+              <dt>{_puzzle_icon("M3 20h18M6 16v-5m6 5V4m6 12V8")}<code>«Моя статистика»</code></dt>
               <dd>{_PERSONAL_STATS_DESCRIPTION}</dd>
             </div>
           </dl>
