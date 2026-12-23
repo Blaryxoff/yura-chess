@@ -87,18 +87,15 @@ def test_daily_challenge_is_discoverable_alongside_ordinary_mate_in_one() -> Non
 
 def test_daily_help_penalty_is_clear_on_both_puzzle_and_command_pages() -> None:
     for html in (website.PUZZLES_PAGE_HTML, website.COMMANDS_PAGE_HTML):
-        assert "В задаче дня можно ошибаться и пробовать снова" in html
-        assert "Если вы рискуете потерять серию" in html
-        assert "перед первой подсказкой или показом решения" in html
-        assert "Дальше Алиса подсказывает без предупреждения" in html
-        assert "На тренировке Алиса отвечает сразу" in html
+        assert "Ошибки и повтор позиции не влияют на серию" in html
+        assert "Перед первой подсказкой или показом решения Алиса переспросит" in html
+        assert "Следующие подсказки Алиса даёт сразу" in html
+        assert "На тренировке подтверждение не нужно" in html
         assert "<code>«следующая задача»</code> открывает тренировку" in html
         assert "<code>«вернуться к партии»</code>, затем <code>«продолжить»</code>" in html
+        assert "«Нет» — решаете дальше сами" in html
         assert "«Да» — серия прервётся" in html
-        assert "«Нет» — серия сохранится" in html
-        assert "День не засчитается" in html
-        assert "решить задачу заново" in html
-        assert "Позицию можно повторять сколько угодно" in html
+        assert "День уже не засчитается, даже если начать заново" in html
         assert "попросите подсказку, серия прервётся" not in html
 
 
@@ -114,10 +111,10 @@ def test_puzzles_page_states_the_catalogue_size() -> None:
 
 def test_daily_replay_is_unscored_and_expires_at_midnight() -> None:
     html = website.PUZZLES_PAGE_HTML
-    assert "Вернуться ко вчерашней задаче нельзя" in html
+    assert "Вчерашнюю задачу открыть нельзя" in html
     assert "снова скажите <code>«Задача дня»</code>" in html
-    assert "Алиса предложит сыграть ещё раз без зачёта" in html
-    assert "Даже с подсказкой ваша серия останется прежней" in html
+    assert "согласитесь на повтор без зачёта" in html
+    assert "Теперь можно брать подсказки без риска для серии" in html
 
 
 def test_reviews_page_offers_a_native_form_after_the_yandex_guides() -> None:
@@ -173,7 +170,7 @@ def test_puzzle_page_counts_distinct_puzzles_and_teaches_the_daily_commands() ->
     total = len(website.catalogue()) + len(website.daily_catalogue())
     assert f"{total:,}".replace(",", " ") + " разных задач" in html
     assert html.index("Задача дня") < html.index("Как сохранить серию") < html.index("Задачи для тренировки")
-    for phrase in ("Моя серия", "Моя статистика", "Повтори задачу", "Покажи решение"):
+    for phrase in ("Моя серия", "Моя статистика", "Повтори задачу", "Подскажи", "Покажи решение"):
         assert f"«{phrase}»" in html
 
 
@@ -185,6 +182,6 @@ def test_personal_stats_and_daily_streak_have_one_example_each() -> None:
             assert duplicate not in html.lower()
         assert "тренировочную серию" not in html.lower()
     for html in (website.COMMANDS_PAGE_HTML, website.PUZZLES_PAGE_HTML):
-        assert "сколько игроков вас опережают" in html
-        assert "ваши ходы, решённые задачи и дневная серия" in html
-        assert "победы, поражения и ничьи" in html
+        assert "Впереди вас 3 игрока" in html
+        assert "ходы, решённые задачи и серия" in html
+        assert "победы, поражения, ничьи" in html
