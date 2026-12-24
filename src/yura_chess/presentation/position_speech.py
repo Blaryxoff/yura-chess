@@ -89,11 +89,13 @@ LAST_MOVE = re.compile(
     r"^повтори ход который был (?:твой|ваш)$|"
     r"^повтори ход который (?:ты|вы) сдела(?:л|ла|ли)$|"
     r"^свой ход повтори$|"
+    r"^какой (?:у тебя|твой) ход$|"
     r"^(?:ну ка )?(?:повтори(?:ть|т|л)?|напомни|назови)(?: еще раз)? (?:свой ход|ход свой|ход)$|"
     r"(?:повтори|напомни|назови)(?: еще раз)? (?:последний свой|предыдущий свой|предыдущий) ход|"
     r"^еще раз назови ход$|твой последний ход"
 )
 MULTIPLE_MOVES = re.compile(r"^(?:повтори(?:ть|т|л)?|напомни|назови)(?: еще раз)? (?:последние |предыдущие )?ходы$")
+_OPPONENT_MOVE_QUERY = re.compile(r"^какой (?:у тебя|твой) ход$")
 MATE_STATUS = re.compile(r"^(?:(?:я )?спрашиваю )?(?:(?:есть ли|на доске) )?(?:шах и )?мат(?: сейчас)?$")
 _NUMBER_WORDS = {
     "один": 1,
@@ -278,6 +280,9 @@ def answer_position_query(
     board: chess.Board,
     page: int = 0,
     player: chess.Color | None = None,
+    finished: bool = False,
+    engine_pending: bool = False,
+    opponent_name: str | None = "Юры",
 ) -> PositionAnswer:
     """Answer whatever `utterance` asks about `board`; never mutates the board.
 
@@ -308,6 +313,8 @@ def answer_position_query(
             else describe_numbered_move(board, index, colour)
         )
         return PositionAnswer(PositionQuery.NUMBERED_MOVE, speech)
+    if _OPPONENT_MOVE_QUERY.fullmatch(normalized.text):
+        return _answer_opponent_move_and_turn(board, player, finished, engine_pending, opponent_name)
     if MULTIPLE_MOVES.search(normalized.text):
         return PositionAnswer(
             PositionQuery.MOVE_SCOPE,
@@ -354,6 +361,39 @@ def answer_position_query(
     if WHOLE_BOARD_REQUEST.search(normalized.text):
         return read_board(board, complete=True)
     return read_board(board)
+
+
+def _answer_opponent_move_and_turn(
+    board: chess.Board,
+    player: chess.Color | None,
+    finished: bool,
+    engine_pending: bool,
+    opponent_name: str | None,
+) -> PositionAnswer:
+    if player is None:
+        return PositionAnswer(PositionQuery.LAST_MOVE, describe_last_move(board))
+
+    opponent = not player
+    opponent_history = [item for item in _move_history(board) if item[2] == opponent]
+    if opponent_history:
+        before, move, _ = opponent_history[-1]
+        move_description = describe_move(before, move).text.rstrip(".")
+        move_text = (
+            f"Последний ход {opponent_name}: {move_description}"
+            if opponent_name is not None
+            else f"Последний ход: {move_description}"
+        )
+    else:
+        move_text = "Юра еще не ходил" if opponent_name is not None else "Ходов еще не было"
+    if finished:
+        return PositionAnswer(PositionQuery.LAST_MOVE, Speech.of(f"{move_text}. Партия завершена."))
+    if engine_pending:
+        return PositionAnswer(
+            PositionQuery.LAST_MOVE,
+            Speech.of(f"{move_text}. Юра готовит ход. Скажите «продолжаем»."),
+        )
+    side = "белых" if board.turn == chess.WHITE else "черных"
+    return PositionAnswer(PositionQuery.LAST_MOVE, Speech.of(f"{move_text}. Сейчас ход {side}."))
 
 
 def _last_named_square(board: chess.Board) -> str | None:

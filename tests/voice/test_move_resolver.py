@@ -675,6 +675,7 @@ def test_new_routing_does_not_capture_negations_continuations_or_other_intents(u
         ("hot алиса", CommandKind.AMBIGUOUS_TURN),
         ("кот", CommandKind.AMBIGUOUS_TURN),
         ("какой ход", CommandKind.POSITION_QUERY),
+        ("какой твой ход", CommandKind.POSITION_QUERY),
         ("алиса какой ход", CommandKind.POSITION_QUERY),
         ("какой ход ты сделал", CommandKind.POSITION_QUERY),
         ("ты какой ход последний сделала", CommandKind.POSITION_QUERY),

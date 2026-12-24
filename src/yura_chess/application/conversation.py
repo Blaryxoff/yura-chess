@@ -1025,6 +1025,8 @@ class ConversationService:
                 board,
                 state.position_page,
                 game.player_color.to_chess(),
+                finished=game.status is not GameStatus.ACTIVE,
+                engine_pending=_engine_to_move(game, board),
             )
             return ConversationReply(
                 answer.speech,
@@ -1164,7 +1166,13 @@ class ConversationService:
             pending = routed.clarification or prior.clarification
             return ConversationReply(self._clarification_speech(pending, board), replace(state, clarification=pending))
         if routed.kind is CommandKind.POSITION_QUERY:
-            answer = answer_position_query(routed.addressed or utterance, board, prior.position_page, board.turn)
+            answer = answer_position_query(
+                routed.addressed or utterance,
+                board,
+                prior.position_page,
+                board.turn,
+                opponent_name=None,
+            )
             return ConversationReply(answer.speech, replace(state, position_page=answer.page))
         if routed.kind is CommandKind.SCREEN and routed.screen is not None:
             if routed.screen.wish is ScreenWish.TAP:
