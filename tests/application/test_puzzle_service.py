@@ -568,7 +568,7 @@ async def test_a_current_puzzle_question_without_one_explains_how_to_start(
 
     reply = await conversation.handle(OWNER, "какая сейчас задача", context(1))
 
-    assert reply.speech.text == "Сейчас нет задачи. Скажите «дай задачу»."
+    assert reply.speech.text == "Сейчас нет задачи. Скажите «решить задачу»."
     assert puzzles.find_open(OWNER) is None
 
 

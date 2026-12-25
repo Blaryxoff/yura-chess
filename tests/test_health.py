@@ -665,7 +665,7 @@ def test_public_pages_keep_internal_qa_language_out_of_player_copy() -> None:
     assert "Команда <code>«какая позиция»</code>" in ACCESSIBILITY_PAGE_HTML
     assert "<code>«оцени позицию»</code>" in COACH_PAGE_HTML
     assert "<code>«сколько я сделал ходов»</code>" in BLINDFOLD_PAGE_HTML
-    assert "<code>«дай задачу»</code>" in PUZZLES_PAGE_HTML
+    assert "<code>«решить задачу»</code>" in PUZZLES_PAGE_HTML
     assert ".hero-actions .launch:only-child" in LANDING_PAGE_HTML
     assert "border-left: 2px solid var(--gold)" in LANDING_PAGE_HTML
     assert ".launch-command { display: block; color: var(--gold); font-weight: 700; }" in LANDING_PAGE_HTML

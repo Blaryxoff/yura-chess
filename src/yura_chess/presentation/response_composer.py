@@ -51,9 +51,7 @@ _DRAW_TEXTS: dict[GameEnd, str] = {
 }
 
 NEXT_STEP_PROMPT = "Теперь можно разобрать партию, начать новую игру или решить задачу."
-NEXT_STEP_DAILY_PROMPT = (
-    "Теперь можно разобрать партию или начать новую игру. Для мата в один ход скажите «задача дня»."
-)
+NEXT_STEP_DAILY_PROMPT = "Скажите «разбери партию», «новая игра» или «задача дня» на мат в один ход."
 HARDER_REMATCH_COMMAND = "реванш сложнее"
 
 
@@ -79,15 +77,16 @@ def compose_turn(
         commentary = None
     prompt = (NEXT_STEP_DAILY_PROMPT if daily_nudge else NEXT_STEP_PROMPT) if result.outcome is not None else None
     if prompt is not None and harder_level is not None:
-        tail = (
-            "Еще можно разобрать партию. Для мата в один ход скажите «задача дня»."
-            if daily_nudge
-            else "Еще можно разобрать партию или решить задачу."
-        )
-        prompt = (
-            f"Можно сыграть реванш посложнее — на уровне {harder_level}. "
-            f"Для этого скажите: «{HARDER_REMATCH_COMMAND}». {tail}"
-        )
+        if daily_nudge:
+            prompt = (
+                f"Сыграем на уровне {harder_level} по команде «{HARDER_REMATCH_COMMAND}». "
+                "Еще можно сказать «разбери партию» или «задача дня»."
+            )
+        else:
+            prompt = (
+                f"Можно сыграть реванш посложнее — на уровне {harder_level}. "
+                f"Для этого скажите: «{HARDER_REMATCH_COMMAND}». Еще можно разобрать партию или решить задачу."
+            )
     parts = [text for text in (move_text, outcome_text, commentary, prompt) if text]
     if not parts:
         if result.status is TurnStatus.ENGINE_UNAVAILABLE:

@@ -1593,7 +1593,7 @@ async def test_help_before_a_game_offers_topics_without_starting_anything(
     assert "Разделы справки" in reply.speech.text
     assert "Разделы справки. Правила, ходы, позиция, факты." in reply.speech.spoken()
     assert "Партия, настройки, тренер, разбор, задачи, речь." in reply.speech.spoken()
-    assert "Чтобы решить шахматную задачу, скажите «дай задачу»." in reply.speech.spoken()
+    assert "Для тренировки скажите «решить задачу», а для мата в один ход — «задача дня»." in reply.speech.spoken()
     assert "Назовите раздел. Или скажите: «все команды»." in reply.speech.spoken()
     assert reply.state.help == HelpState(topic=None, page=0)
     assert reply.state.game_id is None
@@ -1624,7 +1624,7 @@ async def test_help_uses_short_sentences_for_tts_intonation(
         ("справка про настройки", HelpTopic.SETTINGS, "говори кратко"),
         ("справка про тренера", HelpTopic.TRAINING, "режим тренера"),
         ("справка про разбор", HelpTopic.REVIEW, "разбери партию"),
-        ("справка про задачи", HelpTopic.PUZZLES, "дай задачу"),
+        ("справка про задачи", HelpTopic.PUZZLES, "решить задачу"),
         ("справка про речь", HelpTopic.SPEECH, "что ты услышал"),
         ("все команды", HelpTopic.ALL, "Все команды."),
     ],
@@ -2433,7 +2433,7 @@ _CATEGORY_PHRASES = (
     "сыграть эту позицию заново",
     "выйти из разбора",
     # Puzzles.
-    "дай задачу",
+    "решить задачу",
     "задача на мат в один ход",
     "следующая задача",
     "покажи решение",

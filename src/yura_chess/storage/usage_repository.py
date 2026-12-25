@@ -230,7 +230,7 @@ class UsageRepository:
         """Atomically claim one daily-puzzle discovery nudge for this Moscow day.
 
         Rules:
-        - Blocked whenever today's main Moscow attempt (`YYYYMMDD:<id>`) already exists.
+        - Blocked once today's main Moscow attempt (`YYYYMMDD:<id>`) is solved or failed.
         - At most one nudge per Moscow day across all placements.
         - Track ignored prior days: if two consecutive nudged days close without opening
           that day's daily puzzle, pause for three Moscow days (D+1..D+3) and resume on
@@ -241,11 +241,15 @@ class UsageRepository:
         ).one_or_none()
         if user is None:
             return False
-        has_today = self._session.execute(
-            text("SELECT 1 FROM puzzle_attempts WHERE owner_key = :owner AND puzzle_id = :pid LIMIT 1"),
+        # Today's Moscow main daily attempt blocks nudging once solved or failed.
+        finished_today = self._session.execute(
+            text(
+                "SELECT 1 FROM puzzle_attempts "
+                "WHERE owner_key = :owner AND puzzle_id = :pid AND status IN ('solved', 'failed') LIMIT 1"
+            ),
             {"owner": owner_key, "pid": today_daily_id},
         ).first()
-        if has_today is not None:
+        if finished_today is not None:
             return False
         if user.daily_nudge_day is not None and user.daily_nudge_day >= today_msk:
             return False

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from yura_chess.application.command_router import CommandKind
 from yura_chess.domain.game import GameStatus, PlayerColor
+from yura_chess.domain.puzzle import PuzzleAttemptStatus
 from yura_chess.storage.game_repository import GameRepository
 from yura_chess.storage.models import (
     GameMoveRow,
@@ -524,10 +525,18 @@ def test_daily_nudge_enforces_daily_cap_pause_and_reset(session: Session) -> Non
     assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_day == d6
     assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_ignored_streak == 0
 
-    # Opening today's daily blocks nudging today and resets ignored streak for tomorrow.
+    # Opening today's daily without finishing does not block; solving or failing it does.
     d7 = d6 + timedelta(days=1)
     puzzles.start_attempt(REAL_OWNER, "20261230:ghi", daily=True)
-    puzzles.start_attempt(REAL_OWNER, "20261231:jkl", daily=True)
+    today_attempt = puzzles.start_attempt(REAL_OWNER, "20261231:jkl", daily=True)
+    puzzles.finish_attempt(
+        REAL_OWNER,
+        "20261231:jkl",
+        today_attempt.revision,
+        status=PuzzleAttemptStatus.SOLVED,
+        profile=puzzles.load_profile(REAL_OWNER, for_update=True),
+        daily_streak=1,
+    )
     assert usage.claim_daily_nudge(REAL_OWNER, d7, "20261231:jkl", req(d7, 1), "game_over") is False
 
     # Late return (D6+10): never triggers a fresh pause, and prior open kept streak at 0.

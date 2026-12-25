@@ -56,7 +56,7 @@ from yura_chess.storage.puzzle_repository import PuzzleRepository
 MAX_PUZZLE_HINT = 4
 
 _MORE = " Скажите «следующая задача» или «выйти из задач»."
-_PRACTICE_DAILY_NUDGE = " Следующая задача — для тренировки. Для мата в один ход скажите «задача дня»."
+_PRACTICE_DAILY_NUDGE = " Для тренировки скажите «следующая задача», а для мата в один ход — «задача дня»."
 _DAILY_TRAINING_BRIDGE = " Для тренировки скажите «следующая задача»."
 
 
@@ -201,9 +201,18 @@ class PuzzleService:
         with session_scope(self._session_factory) as session:
             return PuzzleRepository(session).has_any_attempt(owner_key)
 
-    def yesterday_streak(self, owner_key: str) -> int:
+    def daily_nudge_state(self, owner_key: str) -> tuple[bool, int]:
+        """Return ``(finished_today, live_streak)`` for a single Moscow date."""
         with session_scope(self._session_factory) as session:
-            return _previous_streak(PuzzleRepository(session), owner_key, _moscow_day())
+            repository = PuzzleRepository(session)
+            today = _moscow_day()
+            current = repository.find_attempt(owner_key, _daily_key(today))
+            finished = current is not None and current.status in {
+                PuzzleAttemptStatus.SOLVED,
+                PuzzleAttemptStatus.FAILED,
+            }
+            streak = 0 if finished else _current_streak(repository, owner_key, today)
+            return finished, streak
 
     @staticmethod
     def today_daily_target() -> tuple[date, str]:
@@ -256,7 +265,7 @@ class PuzzleService:
             if open_puzzle is not None and open_puzzle.expired():
                 return PuzzleReply(_EXPIRED, active=False)
             if open_puzzle is None:
-                return PuzzleReply(Speech.of("Сейчас нет задачи. Скажите «дай задачу»."), active=False)
+                return PuzzleReply(Speech.of("Сейчас нет задачи. Скажите «решить задачу»."), active=False)
             if request.question is PuzzleQuestion.HINT:
                 return self.hint(owner_key, open_puzzle, context)
             return self.present(open_puzzle, lead="Повторяю. ")
@@ -303,7 +312,7 @@ class PuzzleService:
             )
         elif request.question is PuzzleQuestion.SOLUTION:
             reply = (
-                PuzzleReply(Speech.of("Сейчас нет задачи. Скажите «дай задачу»."), active=False)
+                PuzzleReply(Speech.of("Сейчас нет задачи. Скажите «решить задачу»."), active=False)
                 if open_puzzle is None
                 else self._reveal(puzzles, open_puzzle)
             )
@@ -498,7 +507,7 @@ class PuzzleService:
             pool = [entry for entry in pool if request.theme in entry.themes]
             if not pool:
                 return PuzzleReply(
-                    Speech.of("Задач на эту тему у меня нет. Скажите «дай задачу»."),
+                    Speech.of("Задач на эту тему у меня нет. Скажите «решить задачу»."),
                     active=open_puzzle is not None,
                 )
         if open_puzzle is not None:

@@ -146,10 +146,15 @@ _MONTHS = {
 
 
 _WELCOME = f"Здравствуйте! Это навык «Шахматы с Юрой». {_PERSONA_WHO_ANSWER}"
+_RETURN_WELCOME = "С возвращением в «Шахматы с Юрой»!"
 
 
 def _new_session_welcome(speech: Speech) -> Speech:
     return Speech.of(f"{_WELCOME} {speech.text}")
+
+
+def _return_session_welcome(speech: Speech) -> Speech:
+    return Speech.of(f"{_RETURN_WELCOME} {speech.text}")
 
 
 def _puzzle_variant(reply: PuzzleReply) -> ReplyVariant | None:
@@ -284,7 +289,12 @@ class ConversationService:
             )
             reply = self._with_puzzle_card(
                 owner_key,
-                ConversationReply(replayed_puzzle.speech, replay_state, sound=replayed_puzzle.sound),
+                ConversationReply(
+                    replayed_puzzle.speech,
+                    replay_state,
+                    sound=replayed_puzzle.sound,
+                    variant=_puzzle_variant(replayed_puzzle),
+                ),
                 preferences,
             )
         else:
@@ -456,13 +466,19 @@ class ConversationService:
                 resume_speech = self._resume_prompt(candidate, request.timezone, preferences.notation_style)
                 variant: ReplyVariant | None = None
                 if candidate.last_player_move_at is None and not _engine_to_move(candidate, candidate.board()):
-                    tail = self._daily_nudge_tail(owner_key)
-                    variant = ReplyVariant(
-                        speech=_new_session_welcome(Speech.of(f"{resume_speech.text} {tail}")),
-                        daily_placement="returning_untouched",
-                    )
+                    daily_finished, live_streak = self._puzzles.daily_nudge_state(owner_key)
+                    if daily_finished:
+                        resume_speech = Speech.of(self._with_puzzle_option(resume_speech.text, "«решить задачу»."))
+                    else:
+                        clause = self._daily_command_clause(live_streak)
+                        variant = ReplyVariant(
+                            speech=_return_session_welcome(
+                                Speech.of(self._with_puzzle_option(resume_speech.text, clause))
+                            ),
+                            daily_placement="returning_untouched",
+                        )
                 return ConversationReply(
-                    _new_session_welcome(resume_speech),
+                    _return_session_welcome(resume_speech),
                     prompt_state,
                     variant=variant,
                 )
@@ -470,17 +486,29 @@ class ConversationService:
                 # A returning launch whose stored game_id already ended: greet without
                 # creating a throwaway game and keep the finished game available for review.
                 self._record(owner_key, route(""), game.board(), request, state.pending_action)
-                body = (
-                    "С возвращением! Скажите «новая игра» или «разбери партию»."
+                daily_finished, live_streak = self._puzzles.daily_nudge_state(owner_key)
+                if daily_finished:
+                    body = (
+                        "Скажите «новая игра», «разбери партию» или «решить задачу»."
+                        if game.moves
+                        else "Скажите «новая игра» или «решить задачу»."
+                    )
+                    return ConversationReply(
+                        _return_session_welcome(Speech.of(body)),
+                        self._with_game(state, game),
+                    )
+                body = "Скажите «новая игра» или «разбери партию»." if game.moves else "Скажите «новая игра»."
+                clause = self._daily_command_clause(live_streak)
+                nudged_body = (
+                    f"Скажите «новая игра», «разбери партию» или {clause}"
                     if game.moves
-                    else "С возвращением! Скажите «новая игра»."
+                    else f"Скажите «новая игра» или {clause}"
                 )
-                tail = self._daily_nudge_tail(owner_key)
                 return ConversationReply(
-                    _new_session_welcome(Speech.of(body)),
+                    _return_session_welcome(Speech.of(body)),
                     self._with_game(state, game),
                     variant=ReplyVariant(
-                        speech=_new_session_welcome(Speech.of(f"{body} {tail}")),
+                        speech=_return_session_welcome(Speech.of(nudged_body)),
                         daily_placement="returning_idle",
                     ),
                 )
@@ -757,11 +785,15 @@ class ConversationService:
                         and board is not None
                         and not _engine_to_move(game, board)
                     ):
-                        tail = self._daily_nudge_tail(owner_key)
-                        decline_variant = ReplyVariant(
-                            speech=Speech.of(f"{base_decline} {tail}"),
-                            daily_placement="continue_declined",
-                        )
+                        daily_finished, live_streak = self._puzzles.daily_nudge_state(owner_key)
+                        if daily_finished:
+                            base_decline = "Хорошо. Скажите «новая игра» или «решить задачу»."
+                        else:
+                            clause = self._daily_command_clause(live_streak)
+                            decline_variant = ReplyVariant(
+                                speech=Speech.of(f"Хорошо. Скажите «новая игра» или {clause}"),
+                                daily_placement="continue_declined",
+                            )
                     return ConversationReply(
                         Speech.of(base_decline),
                         cancelled_state,
@@ -780,7 +812,7 @@ class ConversationService:
                         ConversationReply(self._puzzles.present(unsolved).speech, next_state),
                         preferences,
                     )
-                return ConversationReply(Speech.of("Задача уже закрыта. Скажите «дай задачу»."), next_state)
+                return ConversationReply(Speech.of("Задача уже закрыта. Скажите «решить задачу»."), next_state)
             if confirmed.kind is CommandKind.REMATCH and confirmed.rematch is not None:
                 base = game or self._games.find_latest_game(owner_key)
                 if base is not None:
@@ -851,19 +883,12 @@ class ConversationService:
                 )
         if open_puzzle is not None and routed.puzzle is not None and routed.puzzle.ambiguous_in_puzzle:
             in_daily = ":" in open_puzzle.attempt.puzzle_id
-            if routed.puzzle.question is PuzzleQuestion.DAILY:
-                prompt_text = (
-                    "Задача дня уже открыта. Скажите «подсказка» или «повтори задачу»."
-                    if in_daily
-                    else "Вы хотите подсказку по текущей задаче или перейти к задаче дня? "
-                    "Скажите «подсказка» или «задача дня»."
-                )
+            if in_daily:
+                prompt_text = "Мы уже решаем задачу дня. Скажите «подскажи» или «повтори задачу»."
+            elif routed.puzzle.question is PuzzleQuestion.DAILY:
+                prompt_text = "Сейчас у нас тренировка. Скажите «подскажи» или «задача дня»."
             else:
-                prompt_text = (
-                    "Вы хотите подсказку или повторить задачу? Скажите «подсказка» или «повтори задачу»."
-                    if in_daily
-                    else "Вы хотите подсказку или другую задачу? Скажите «подсказка» или «следующая задача»."
-                )
+                prompt_text = "Скажите «подскажи» или «следующая задача»."
             return self._with_puzzle_card(
                 owner_key,
                 ConversationReply(Speech.of(prompt_text), next_state),
@@ -1403,14 +1428,21 @@ class ConversationService:
         reply = self._turn_reply(owner_key, result, state, preferences)
         if request.is_new_session and not utterance.strip():
             if returning:
-                body = f"Новая партия. Вы играете {side}. {reply.speech.text}"
-                tail = self._daily_nudge_tail(owner_key)
+                body = f"Начинаем новую партию. Вы играете {side}. {reply.speech.text}"
+                daily_finished, live_streak = self._puzzles.daily_nudge_state(owner_key)
+                if daily_finished:
+                    return replace(
+                        reply,
+                        speech=_return_session_welcome(Speech.of(self._with_move_or_puzzle(body, "«решить задачу»."))),
+                        sound=_opening_sound(reply),
+                    )
+                clause = self._daily_command_clause(live_streak)
                 return replace(
                     reply,
-                    speech=_new_session_welcome(Speech.of(body)),
+                    speech=_return_session_welcome(Speech.of(body)),
                     sound=_opening_sound(reply),
                     variant=ReplyVariant(
-                        speech=_new_session_welcome(Speech.of(f"{body} {tail}")),
+                        speech=_return_session_welcome(Speech.of(self._with_move_or_puzzle(body, clause))),
                         daily_placement="returning_idle",
                     ),
                 )
@@ -1587,10 +1619,23 @@ class ConversationService:
     def _has_prior_activity(self, owner_key: str) -> bool:
         return self._games.find_latest_game(owner_key) is not None or self._puzzles.has_any_attempt(owner_key)
 
-    def _daily_nudge_tail(self, owner_key: str) -> str:
-        if self._puzzles.yesterday_streak(owner_key) > 0:
-            return "Чтобы продолжить серию, скажите «задача дня»."
-        return "Для мата в один ход скажите «задача дня»."
+    @staticmethod
+    def _daily_command_clause(live_streak: int) -> str:
+        if live_streak > 0:
+            return "«задача дня», чтобы продолжить серию."
+        return "«задача дня» на мат в один ход."
+
+    @staticmethod
+    def _with_puzzle_option(resume_text: str, clause: str) -> str:
+        if resume_text.endswith("Назовите ход."):
+            return f"{resume_text[:-1]} или скажите {clause}"
+        return f"{resume_text} Или скажите {clause}"
+
+    @staticmethod
+    def _with_move_or_puzzle(text: str, clause: str) -> str:
+        if text.endswith("Ваш ход."):
+            return f"{text[:-8]}Ходите или скажите {clause}"
+        return f"{text} Или скажите {clause}"
 
     def _commentary(
         self,
@@ -1709,10 +1754,17 @@ class ConversationService:
     def _with_training_warning(self, owner_key: str, reply: ConversationReply) -> ConversationReply:
         """Warn about a costly training move; the move itself always stands."""
         game = self._load(owner_key, reply.state.game_id)
-        warning = self._training.warning(owner_key, game) if game is not None else None
+        if game is None or game.status is not GameStatus.ACTIVE:
+            return reply
+        warning = self._training.warning(owner_key, game)
         if warning is None:
             return reply
-        return replace(reply, speech=Speech.of(f"{reply.speech.text} {warning.text}"))
+        variant = (
+            replace(reply.variant, speech=Speech.of(f"{reply.variant.speech.text} {warning.text}"))
+            if reply.variant is not None
+            else None
+        )
+        return replace(reply, speech=Speech.of(f"{reply.speech.text} {warning.text}"), variant=variant)
 
     def _load(self, owner_key: str, game_id: str | None) -> GameState | None:
         if game_id is None:
