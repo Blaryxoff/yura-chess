@@ -169,14 +169,14 @@ def _candidate(
         return Comment(CommentCategory.CHECK, "Вам шах." if not by_player else "Вы объявили шах.")
     gain = -losses.get(ply, 0)
     if by_player and gain >= BLUNDER_CENTIPAWNS:
-        return Comment(CommentCategory.EVALUATION, "Оценка позиции заметно изменилась в вашу пользу.")
+        return Comment(CommentCategory.EVALUATION, "Ваша позиция стала заметно лучше.")
     if next_stage is not stage:
         return Comment(CommentCategory.STAGE, _STAGE_ENTERED[next_stage])
     if next_opening is not None and next_opening != opening:
         # An untranslated line says nothing rather than pronouncing English aloud.
         translated = spoken_opening_name(next_opening)
         if translated is not None:
-            return Comment(CommentCategory.OPENING, f"Это {translated}, код {next_opening.eco}.")
+            return Comment(CommentCategory.OPENING, f"Это {translated}.")
     return None
 
 

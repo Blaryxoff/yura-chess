@@ -203,6 +203,7 @@ def test_a_legal_wrong_move_is_counted_once_and_never_played(
     reply = puzzles.play(OWNER, open_puzzle(puzzles), "b3b4", context(2))
 
     assert "не решает" in reply.speech.text
+    assert "покажи решение" not in reply.speech.text
     assert reply.active is True
     stored = attempt(session_factory, MATE_IN_TWO)
     assert (stored.node, stored.mistakes, stored.status) == (0, 1, PuzzleAttemptStatus.ACTIVE)

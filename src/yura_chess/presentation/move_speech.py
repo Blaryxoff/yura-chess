@@ -271,3 +271,20 @@ def _suffix(board_after: chess.Board) -> str:
     if board_after.is_check():
         return " Шах."
     return ""
+
+
+def spoken_candidate(uci: str) -> str:
+    """Format a candidate move cleanly for speech, naming promotions in Russian."""
+    squares = f"{uci[:2]} {uci[2:4]}"
+    if len(uci) == 5:
+        piece_type = chess.Piece.from_symbol(uci[4]).piece_type
+        return f"{squares} с превращением в {PIECE_NAMES_ACCUSATIVE[piece_type]}"
+    return squares
+
+
+def join_choices(choices: list[str]) -> str:
+    if len(choices) <= 1:
+        return choices[0] if choices else ""
+    if len(choices) == 2:
+        return f"{choices[0]} или {choices[1]}"
+    return f"{', '.join(choices[:-1])} или {choices[-1]}"

@@ -1443,6 +1443,12 @@ async def test_practice_solve_nudges_daily_once_and_repeat_slow_works_without_a_
                 json=alice_request(4, command="не знаю", session_state=opened2["session_state"], screen=True),
             )
         ).json()
+        confirmed = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(5, command="да", session_state=revealed["session_state"], screen=True),
+            )
+        ).json()
 
     assert (
         "Для тренировки скажите «следующая задача», а для мата в один ход — «задача дня»." in solved["response"]["text"]
@@ -1450,8 +1456,12 @@ async def test_practice_solve_nudges_daily_once_and_repeat_slow_works_without_a_
     assert solved["response"]["buttons"] == [{"title": DAILY_BUTTON_TITLE, "hide": True}]
     assert "задача дня" in repeated["response"]["text"]
     assert "buttons" not in repeated["response"]
+    assert "Показать решение задачи?" in revealed["response"]["text"]
     assert "задача дня" not in revealed["response"]["text"]
     assert "buttons" not in revealed["response"]
+    assert confirmed["response"]["text"].startswith("Решение:")
+    assert "задача дня" not in confirmed["response"]["text"]
+    assert "buttons" not in confirmed["response"]
     with session_scope(session_factory) as session:
         marked = session.scalars(
             select(UsageRequestRow).where(UsageRequestRow.daily_prompt_kind == "practice_solved")

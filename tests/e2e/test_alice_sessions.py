@@ -604,6 +604,6 @@ async def test_midnight_expires_daily_without_replaying_or_moving_in_game(
         fresh = AliceSession(client, "e2e-fresh-session")
         welcome = await fresh.say(new=True)
         assert "прошлый день" not in welcome["response"]["text"]
-        assert "нерешенная задача" not in welcome["response"]["text"]
+        assert "нерешённая задача" not in welcome["response"]["text"]
         with database_engine.begin() as connection:
             assert connection.scalar(text("SELECT COUNT(*) FROM puzzle_attempts WHERE status='active'")) == 0

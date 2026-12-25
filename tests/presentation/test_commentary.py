@@ -66,14 +66,15 @@ def test_the_first_known_opening_is_named() -> None:
     given = comment(("e2e4",))
     assert given is not None
     assert given.category is CommentCategory.OPENING
-    assert "код" in given.text
+    assert "дебют королевской пешки" in given.text
+    assert "код" not in given.text
 
 
 def test_a_named_opening_is_spoken_in_russian_only() -> None:
     given = comment(("e2e4",))
     assert given is not None
-    # Only the ECO code stays Latin; the name itself never reaches TTS in English.
-    assert given.text == "Это дебют королевской пешки, код B00."
+    # Automatic opening commentary stays purely Russian without the ECO code.
+    assert given.text == "Это дебют королевской пешки."
 
 
 def test_leaving_the_opening_is_commented() -> None:

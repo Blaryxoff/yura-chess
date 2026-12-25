@@ -41,13 +41,15 @@ from yura_chess.presentation.move_speech import (
     PIECE_NAMES_ACCUSATIVE,
     Speech,
     describe_move,
+    join_choices,
+    spoken_candidate,
 )
 from yura_chess.settings import Settings
 from yura_chess.storage.analysis_repository import AnalysisRepository
 from yura_chess.storage.database import session_scope
 from yura_chess.storage.game_repository import GameRepository
 from yura_chess.voice.illegal_move import explain
-from yura_chess.voice.move_resolver import resolve
+from yura_chess.voice.move_resolver import promotion_choice, resolve
 from yura_chess.voice.normalizer import normalize
 from yura_chess.voice.types import ResolutionStatus
 
@@ -191,8 +193,8 @@ class TrainingService:
         for uci in game.moves[: checkpoint.ply]:
             board.push(chess.Move.from_uci(uci))
         return Speech.of(
-            f"Внимание: ваш ход {board.fullmove_number} потерял {_pawns(checkpoint.centipawn_loss)}. "
-            "Скажите «оставить мой ход» или «вернуть ход»."
+            f"Внимание! {_warning_detail(board.fullmove_number, checkpoint)} "
+            "Можете сказать «вернуть ход» или играть дальше."
         )
 
     def _set_mode(self, owner_key: str, game: GameState, mode: GameMode) -> Speech:
@@ -208,9 +210,8 @@ class TrainingService:
             GameRepository(session).set_mode(game.id, owner_key, game.revision, mode)
         if mode is GameMode.TRAINING:
             return Speech.of(
-                "Включаю режим тренера. Я буду оценивать позицию, отвечать на вопросы, "
-                "давать подсказки и предупреждать об ошибках. Чтобы снова играть без подсказок, "
-                "скажите «выключи тренера»."
+                "Включаю режим тренера. Буду оценивать позицию, подсказывать и предупреждать об ошибках. "
+                "Чтобы снова играть без подсказок, скажите «выключи тренера»."
             )
         return Speech.of("Выключаю режим тренера. Дальше играем без подсказок.")
 
@@ -222,8 +223,11 @@ class TrainingService:
         if score is None:
             return Speech.of("Оценивать нечего: ходов в этой позиции нет.")
         if numeric:
-            return Speech.of(f"Оценка позиции: {_numeric(score)}.")
-        return Speech.of(f"{_verbal(score)}. Скажите «назови оценку числом», если нужна цифра.")
+            rendered = _numeric(score)
+            if rendered in {"ноль", "примерно ноль"}:
+                return Speech.of(f"Оценка позиции — {rendered}.")
+            return Speech.of(f"Оценка позиции: {rendered}.")
+        return Speech.of(f"{_verbal(score)}. Можно сказать «назови оценку числом».")
 
     def _why_last_move(self, game: GameState) -> Speech:
         """The purpose of the engine's last move, read from the position itself."""
@@ -232,14 +236,23 @@ class TrainingService:
             return Speech.of("Я еще не ходил в этой позиции.")
         move = board.peek()
         board.pop()
-        return Speech.of(f"Мой ход {_move_phrase(board, move.uci())}. {_purpose(board, move)}")
+        purpose = _purpose(board, move)
+        if move.promotion is not None:
+            if board.is_capture(move):
+                return Speech.of(f"Мой ход: {_move_phrase(board, move.uci())}.")
+            piece = PIECE_NAMES_ACCUSATIVE[move.promotion]
+            src, dst = chess.square_name(move.from_square), chess.square_name(move.to_square)
+            if not purpose:
+                return Speech.of(f"Моя пешка пошла с {src} на {dst} и превратилась в {piece}.")
+            return Speech.of(f"Мой ход: пешка с {src} на {dst} превратилась в {piece}. {purpose}")
+        return Speech.of(f"Мой ход {_move_phrase(board, move.uci())}. {purpose}")
 
     async def _threat(self, game: GameState) -> Speech:
         board = game.board()
         if board.turn != game.player_color.to_chess():
             return Speech.of("Сначала я должен ответить на ваш ход. Скажите «продолжаем».")
         if board.is_check():
-            return Speech.of("Прямо сейчас вам шах — это и есть угроза.")
+            return Speech.of("Вам шах. Сначала защитите короля.")
         if board.is_game_over():
             return Speech.of("Партия закончена, угрожать больше нечем.")
         before = await self._analyse(board)
@@ -255,7 +268,7 @@ class TrainingService:
         threatened = after.score_for(game.player_color)
         best = after.best
         if current is None or threatened is None or best is None:
-            return Speech.of("Ясной угрозы я не вижу.")
+            return Speech.of("Ясной угрозы сейчас нет.")
         if current.as_centipawns() - threatened.as_centipawns() < THREAT_CENTIPAWNS:
             return Speech.of("Ясной угрозы сейчас нет.")
         return Speech.of(f"Я угрожаю сыграть {_move_phrase(free, best.move)}.")
@@ -271,7 +284,7 @@ class TrainingService:
         if not best:
             return Speech.of("Ходов в этой позиции нет.")
         moves = ", ".join(_move_phrase(board, candidate.move) for candidate in best)
-        return Speech.of(f"Хорошие ходы, от лучшего: {moves}.")
+        return Speech.of(f"Начну с лучшего хода. {moves}.")
 
     async def _preview(self, game: GameState, move_text: str) -> Speech:
         """Value a suggested move on a copy; the game never sees it."""
@@ -280,23 +293,27 @@ class TrainingService:
             return Speech.of("Сначала я должен ответить на ваш ход. Скажите «продолжаем».")
         normalized = normalize(move_text)
         if not normalized.has_move_tokens:
-            return Speech.of("Назовите ход, который разобрать, например «что будет, если я сыграю конь эф три».")
+            return Speech.of("Спросите, например, «что будет, если я сыграю конём на эф три?»")
         resolution = resolve(normalized, board)
         if resolution.status is ResolutionStatus.UNMATCHED:
             return Speech.of(explain(resolution.recognized, board).text)
         if resolution.status is not ResolutionStatus.RESOLVED or resolution.move is None:
-            choices = ", или ".join(resolution.candidates[:6])
-            return Speech.of(f"Не понял, какой ход разобрать. Уточните: {choices}.")
+            return _preview_clarification(resolution.candidates)
         move = chess.Move.from_uci(resolution.move)
-        preview = board.copy(stack=False)
+        preview = board.copy()
         preview.push(move)
+        move_spoken = _move_phrase(board, move.uci())
+        if preview.is_game_over():
+            if preview.is_checkmate() or preview.is_stalemate():
+                return Speech.of(f"Ход я не делаю. Вариант — {move_spoken}.")
+            return Speech.of(f"Ход я не делаю. Вариант — {move_spoken}. Партия закончится вничью.")
         analysis = await self._analyse(preview)
         if analysis is None:
             return _busy()
         score = analysis.score_for(game.player_color)
         if score is None:
-            return Speech.of(f"После {_move_phrase(board, move.uci())} партия сразу заканчивается.")
-        return Speech.of(f"После {_move_phrase(board, move.uci())} {_verbal(score).lower()}. Ход я не делаю.")
+            return Speech.of(f"Ход я не делаю. Вариант — {move_spoken}.")
+        return Speech.of(f"Ход я не делаю. Вариант — {move_spoken}. {_verbal(score)}.")
 
     async def _hint(self, owner_key: str, game: GameState, context: RequestContext) -> Speech:
         """Four escalating hints; a repeated request advances the stage once."""
@@ -344,8 +361,7 @@ class TrainingService:
             board.push(chess.Move.from_uci(uci))
         move = chess.Move.from_uci(game.moves[checkpoint.ply])
         return Speech.of(
-            f"Ход {board.fullmove_number}, {_move_phrase(board, move.uci())}: "
-            f"он стоил {_pawns(checkpoint.centipawn_loss)}."
+            f"Ход {board.fullmove_number}, {_move_phrase(board, move.uci())}. {_loss_sentence(checkpoint)}"
         )
 
     async def _score_after(
@@ -384,7 +400,69 @@ def _candidate_for(analysis: PositionAnalysis, move_uci: str) -> MoveCandidate |
 
 
 def _busy() -> Speech:
-    return Speech.of("Не успел посчитать позицию. Спросите еще раз чуть позже. Партия не изменилась.")
+    return Speech.of("Не успел оценить позицию. Партия не изменилась. Спросите чуть позже.")
+
+
+def _preview_clarification(candidates: tuple[str, ...]) -> Speech:
+    """Keep ambiguous preview requests inside preview mode instead of eliciting bare moves."""
+    if not candidates:
+        return Speech.of("Спросите, например, «что будет, если я сыграю конём на эф три?»")
+    promotion = promotion_choice(candidates)
+    if promotion is not None:
+        square = promotion[2:4]
+        order = ("q", "r", "b", "n")
+        named = [c[4] for c in candidates if len(c) == 5]
+        pieces = join_choices(
+            [PIECE_NAMES_ACCUSATIVE[chess.Piece.from_symbol(letter).piece_type] for letter in order if letter in named]
+        )
+        example = spoken_candidate(f"{promotion[:4]}r" if "r" in named else candidates[0])
+        return Speech.of(
+            f"На {square} пешка может превратиться в {pieces}. "
+            f"Повторите вопрос целиком. Например, «что будет, если я сыграю {example}?»"
+        )
+    if all(len(c) == 5 for c in candidates) and len({c[2:4] for c in candidates}) == 1:
+        square = candidates[0][2:4]
+        sources = sorted({c[:2] for c in candidates})
+        if len(sources) > 1:
+            joined_sources = f"{', '.join(sources[:-1])} и {sources[-1]}"
+            example = spoken_candidate(candidates[0])
+            return Speech.of(
+                f"На {square} могут пойти с превращением пешки с {joined_sources}. "
+                f"Повторите вопрос целиком. Например, «что будет, если я сыграю {example}?»"
+            )
+    spoken = [spoken_candidate(candidate) for candidate in candidates]
+    if len(spoken) == 2:
+        return Speech.of(
+            f"Для разбора повторите вопрос целиком. "
+            f"«Что будет, если я сыграю {spoken[0]}?» Или «что будет, если я сыграю {spoken[1]}?»"
+        )
+    if len(spoken) > 4:
+        return Speech.of(
+            f"Например, возможны ходы {join_choices(spoken[:4])}. Для разбора повторите вопрос целиком. "
+            f"Например, «что будет, если я сыграю {spoken[0]}?»"
+        )
+    return Speech.of(
+        f"Возможны ходы {join_choices(spoken)}. Для разбора повторите вопрос целиком. "
+        f"Например, «что будет, если я сыграю {spoken[0]}?»"
+    )
+
+
+def _warning_detail(move_number: int, checkpoint: AnalysisCheckpoint) -> str:
+    before, after = checkpoint.score_before, checkpoint.score_after
+    if after.mate_in is not None and after.mate_in < 0 and (before.mate_in is None or before.mate_in > 0):
+        return f"После вашего хода {move_number} у соперника форсированный мат."
+    if before.mate_in is not None and before.mate_in > 0 and (after.mate_in is None or after.mate_in < 0):
+        return f"На ходе {move_number} вы упустили форсированный мат."
+    return f"После вашего хода {move_number} оценка снизилась на {_pawns(checkpoint.centipawn_loss)}."
+
+
+def _loss_sentence(checkpoint: AnalysisCheckpoint) -> str:
+    before, after = checkpoint.score_before, checkpoint.score_after
+    if after.mate_in is not None and after.mate_in < 0 and (before.mate_in is None or before.mate_in > 0):
+        return "После этого хода у соперника появился форсированный мат."
+    if before.mate_in is not None and before.mate_in > 0 and (after.mate_in is None or after.mate_in < 0):
+        return "Вы упустили форсированный мат."
+    return f"Оценка снизилась на {_pawns(checkpoint.centipawn_loss)}."
 
 
 def _verbal(score: Score) -> str:
@@ -411,9 +489,14 @@ def _numeric(score: Score) -> str:
     if score.mate_in is not None:
         side = "в вашу пользу" if score.mate_in > 0 else "в мою пользу"
         return f"мат в {abs(score.mate_in)} {side}"
-    value = (score.centipawns or 0) / 100
-    sign, side = ("плюс", "в вашу пользу") if value >= 0 else ("минус", "в мою пользу")
-    return f"{sign} {abs(value):.1f} пешки {side}"
+    cp = score.centipawns or 0
+    if cp == 0:
+        return "ноль"
+    rounded = round(abs(cp) / 100, 1)
+    if rounded == 0.0:
+        return "примерно ноль"
+    sign, side = ("плюс", "в вашу пользу") if cp > 0 else ("минус", "в мою пользу")
+    return f"{sign} {rounded:.1f} пешки {side}"
 
 
 def _pawns(centipawns: int) -> str:
@@ -432,7 +515,7 @@ def _purpose(board: chess.Board, move: chess.Move) -> str:
     if captured is not None:
         return f"Он забирает {PIECE_NAMES_ACCUSATIVE[captured.piece_type]}."
     if move.promotion is not None:
-        return "Пешка превращается в фигуру."
+        return ""
     if board.is_castling(move):
         return "Я увожу короля в безопасность."
     attacked = _attacked_piece(after, move.to_square)
@@ -452,10 +535,10 @@ def _idea(board: chess.Board, move: chess.Move) -> str:
     if board.is_capture(move):
         return "здесь есть взятие"
     if move.promotion is not None:
-        return "пешка может пройти в ферзи"
+        return "здесь можно превратить пешку"
     if _attacked_piece(after, move.to_square) is not None:
         return "здесь есть нападение на фигуру"
-    return "лучший ход тихий: улучшите положение фигуры"
+    return "улучшите позицию одной из фигур"
 
 
 def _attacked_piece(after: chess.Board, square: chess.Square) -> chess.PieceType | None:
@@ -481,11 +564,11 @@ def _piece_name(board: chess.Board, square: chess.Square) -> str:
 
 
 def _hint_text(board: chess.Board, move: chess.Move, stage: int) -> str:
-    again = " Скажите «дай подсказку» еще раз."
+    again = " Скажите «подскажи» ещё раз."
     if stage <= 1:
         return f"Подсказка: {_idea(board, move)}.{again}"
     if stage == 2:
-        return f"Подсказка: ходить надо так — {_piece_name(board, move.from_square)}.{again}"
+        return f"Подсказка: ходит {_piece_name(board, move.from_square)}.{again}"
     if stage == 3:
-        return f"Подсказка: поле назначения — {chess.square_name(move.to_square)}.{again}"
+        return f"Подсказка: ход на {chess.square_name(move.to_square)}. Чтобы услышать весь ход, скажите «подскажи»."
     return f"Полная подсказка: {_move_phrase(board, move.uci())}."

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import chess
 import pytest
@@ -11,9 +11,12 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
+from yura_chess.application import puzzle_service
 from yura_chess.application.command_router import (
     CommandKind,
     PendingClarification,
+    PendingPuzzleAction,
+    PuzzleQuestion,
     ReviewQuestion,
     TrainingQuestion,
     route,
@@ -1430,7 +1433,7 @@ async def test_new_session_greeting_explains_the_skill_when_resuming_a_puzzle(
 
     assert "Шахматы с Юрой" in prompted.speech.text
     assert "Чтобы услышать инструкцию" not in prompted.speech.text
-    assert "нерешенная задача" in prompted.speech.text
+    assert "У вас есть нерешённая задача" in prompted.speech.text
     assert prompted.state.pending_action is not None
     assert prompted.state.pending_action.kind is CommandKind.PUZZLE
 
@@ -1442,10 +1445,234 @@ async def test_bare_dont_know_reveals_the_solution_only_inside_a_puzzle(
     conversation = subject(session_factory, offline_settings)
     offered = await conversation.handle(OWNER, "дай задачу", context(1))
 
-    solved = await conversation.handle(OWNER, "не знаю", context(2), offered.state)
+    asked = await conversation.handle(OWNER, "не знаю", context(2), offered.state)
+    assert asked.speech.text == "Показать решение задачи? Скажите «да» или «нет»."
+    assert PuzzleService(session_factory).find_open(OWNER) is not None
 
+    declined = await conversation.handle(OWNER, "нет", context(3), asked.state)
+    assert declined.speech.text == "Хорошо. Ваш ход."
+    assert PuzzleService(session_factory).find_open(OWNER) is not None
+
+    asked_again = await conversation.handle(OWNER, "не знаю", context(4), declined.state)
+    solved = await conversation.handle(OWNER, "да", context(5), asked_again.state)
     assert solved.speech.text.startswith("Решение:")
     assert PuzzleService(session_factory).find_open(OWNER) is None
+
+
+async def test_resign_and_answer_requests_inside_puzzle_never_resign_the_game(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    started = await conversation.handle(OWNER, "новая игра", context(1))
+    game_id = started.state.game_id
+    assert game_id is not None
+
+    opened = await conversation.handle(OWNER, "решить задачу", context(2), started.state)
+    asked = await conversation.handle(OWNER, "я сдаюсь", context(3), opened.state)
+    assert asked.speech.text == "Показать решение задачи? Скажите «да» или «нет»."
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game_id, OWNER).status is GameStatus.ACTIVE
+
+    declined = await conversation.handle(OWNER, "нет", context(4), asked.state)
+    assert declined.speech.text == "Хорошо. Ваш ход."
+    assert PuzzleService(session_factory).find_open(OWNER) is not None
+
+    shown = await conversation.handle(OWNER, "покажи ответ", context(5), declined.state)
+    assert shown.speech.text.startswith("Решение:")
+    assert PuzzleService(session_factory).find_open(OWNER) is None
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game_id, OWNER).status is GameStatus.ACTIVE
+
+    opened_two = await conversation.handle(OWNER, "решить задачу", context(6), shown.state)
+    asked_two = await conversation.handle(OWNER, "какой ответ", context(7), opened_two.state)
+    assert asked_two.speech.text.startswith("Решение:")
+
+    daily = await conversation.handle(OWNER, "задача дня", context(8), asked_two.state)
+    for idx, phrase in enumerate(("не знаю", "я сдаюсь", "покажи ответ"), start=9):
+        warned = await conversation.handle(OWNER, phrase, context(idx), daily.state)
+        assert "засчитается" in warned.speech.text or "прервёт серию" in warned.speech.text
+        daily = await conversation.handle(OWNER, "нет", context(idx + 10), warned.state)
+        assert daily.speech.text == "Хорошо. Ваш ход."
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game_id, OWNER).status is GameStatus.ACTIVE
+        resign_usage = session.get(UsageRequestRow, request_key("shell", "conversation", "3"))
+        answer_usage = session.get(UsageRequestRow, request_key("shell", "conversation", "5"))
+    assert resign_usage is not None and resign_usage.command_kind == "puzzle"
+    assert answer_usage is not None and answer_usage.command_kind == "puzzle"
+
+
+async def test_puzzle_answer_phrases_override_start_in_practice_and_daily(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    for idx, phrase in enumerate(("покажи ответ задачи", "дай ответ задачи", "покажи мне правильный ответ задачи")):
+        opened = await conversation.handle(OWNER, "решить задачу", context(idx * 2 + 1))
+        shown = await conversation.handle(OWNER, phrase, context(idx * 2 + 2), opened.state)
+        assert shown.speech.text.startswith("Решение:")
+        assert PuzzleService(session_factory).find_open(OWNER) is None
+
+    practice = await conversation.handle(OWNER, "решить задачу", context(15))
+    practice_before = PuzzleService(session_factory).find_open(OWNER)
+    assert practice_before is not None
+    daily_in_practice = await conversation.handle(OWNER, "покажи ответ задачи дня", context(16), practice.state)
+    assert daily_in_practice.speech.text == "Сейчас у нас тренировка. Чтобы открыть задачу дня, скажите «задача дня»."
+    practice_after = PuzzleService(session_factory).find_open(OWNER)
+    assert practice_after is not None
+    assert (practice_after.attempt.puzzle_id, practice_after.attempt.revision) == (
+        practice_before.attempt.puzzle_id,
+        practice_before.attempt.revision,
+    )
+
+    daily = await conversation.handle(OWNER, "задача дня", context(20))
+    before = PuzzleService(session_factory).find_open(OWNER)
+    assert before is not None
+    for idx, phrase in enumerate(("покажи ответ задачи", "покажи ответ задачи дня"), start=21):
+        warned = await conversation.handle(OWNER, phrase, context(idx), daily.state)
+        assert "засчитается" in warned.speech.text or "прервёт серию" in warned.speech.text
+        assert warned.state.pending_action is not None
+        assert warned.state.pending_action.puzzle_action == PendingPuzzleAction(
+            PuzzleQuestion.SOLUTION, before.attempt.puzzle_id, before.attempt.revision
+        )
+        still_open = PuzzleService(session_factory).find_open(OWNER)
+        assert still_open is not None
+        assert (still_open.attempt.puzzle_id, still_open.attempt.revision) == (
+            before.attempt.puzzle_id,
+            before.attempt.revision,
+        )
+
+
+async def test_expired_daily_blocks_resign_and_answer_requests_from_resigning_game(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    conversation = subject(session_factory, offline_settings)
+    started = await conversation.handle(OWNER, "новая игра", context(1))
+    game_id = started.state.game_id
+    assert game_id is not None
+
+    for idx, phrase in enumerate(("я сдаюсь", "покажи ответ", "покажи ответ задачи дня")):
+        opened = await conversation.handle(OWNER, "задача дня", context(10 + idx * 3), started.state)
+        day += timedelta(days=1)
+        expired_reply = await conversation.handle(OWNER, phrase, context(11 + idx * 3), opened.state)
+        assert expired_reply.speech.text == "Новая задача уже доступна. Скажите «задача дня»."
+        assert expired_reply.state.pending_action is None
+        await conversation.handle(OWNER, "да", context(12 + idx * 3), expired_reply.state)
+        with session_scope(session_factory) as session:
+            assert GameRepository(session).load(game_id, OWNER).status is GameStatus.ACTIVE
+
+
+async def test_stale_pending_resign_and_hint_do_not_hijack_open_puzzle(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    started = await conversation.handle(OWNER, "новая игра", context(1))
+    game_id = started.state.game_id
+    assert game_id is not None
+
+    # Session A asks to resign; session B opens a puzzle in parallel.
+    pending_resign = await conversation.handle(OWNER, "я сдаюсь", context(2), started.state)
+    assert pending_resign.state.pending_action is not None
+    assert pending_resign.state.pending_action.kind is CommandKind.RESIGN
+    await conversation.handle(OWNER, "решить задачу", context(3), started.state)
+
+    for idx, phrase in enumerate(("не знаю", "я сдаюсь"), start=4):
+        asked = await conversation.handle(OWNER, phrase, context(idx), pending_resign.state)
+        assert asked.speech.text == "Показать решение задачи? Скажите «да» или «нет»."
+        assert asked.state.pending_action is not None
+        assert asked.state.pending_action.kind is CommandKind.PUZZLE
+
+    bare_yes = await conversation.handle(OWNER, "да", context(10), pending_resign.state)
+    assert "Сейчас открыта задача" in bare_yes.speech.text
+    assert PuzzleService(session_factory).find_open(OWNER) is not None
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game_id, OWNER).status is GameStatus.ACTIVE
+
+    shown = await conversation.handle(OWNER, "покажи ответ", context(11), pending_resign.state)
+    assert shown.speech.text.startswith("Решение:")
+    with session_scope(session_factory) as session:
+        assert GameRepository(session).load(game_id, OWNER).status is GameStatus.ACTIVE
+
+    # Pending HINT is replaced cleanly when the player asks for the answer instead.
+    daily = await conversation.handle(OWNER, "задача дня", context(12), started.state)
+    pending_hint = await conversation.handle(OWNER, "дай подсказку", context(13), daily.state)
+    assert pending_hint.state.pending_action is not None
+    assert pending_hint.state.pending_action.puzzle_action is not None
+    assert pending_hint.state.pending_action.puzzle_action.question is PuzzleQuestion.HINT
+
+    switched_yes = await conversation.handle(OWNER, "да покажи ответ", context(14), pending_hint.state)
+    assert switched_yes.state.pending_action is not None
+    assert switched_yes.state.pending_action.puzzle_action is not None
+    assert switched_yes.state.pending_action.puzzle_action.question is PuzzleQuestion.SOLUTION
+
+    switched = await conversation.handle(OWNER, "покажи ответ", context(16), pending_hint.state)
+    assert switched.state.pending_action is not None
+    assert switched.state.pending_action.puzzle_action is not None
+    assert switched.state.pending_action.puzzle_action.question is PuzzleQuestion.SOLUTION
+    confirmed = await conversation.handle(OWNER, "да покажи ответ", context(15), switched.state)
+    assert confirmed.speech.text.startswith("Решение:")
+    with session_scope(session_factory) as session:
+        yes_usage = session.get(UsageRequestRow, request_key("shell", "conversation", "15"))
+    assert yes_usage is not None and yes_usage.command_kind == "puzzle"
+
+
+async def test_puzzle_resume_accepts_continue_and_solution_confirm_checks_revision_and_expiry(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    day = date(2026, 12, 23)
+    monkeypatch.setattr(puzzle_service, "_moscow_day", lambda: day)
+    conversation = subject(session_factory, offline_settings)
+    await conversation.handle(OWNER, "решить задачу", context(1, new=True))
+
+    for idx, phrase in enumerate(("продолжим", "да продолжим"), start=2):
+        prompted = await conversation.handle(OWNER, "", context(idx * 2, new=True), ConversationState())
+        resumed = await conversation.handle(OWNER, phrase, context(idx * 2 + 1), prompted.state)
+        assert "Скажите «да» или «нет»" not in resumed.speech.text
+        assert "Задача" in resumed.speech.text or "Ход" in resumed.speech.text
+
+    prompted_game = await conversation.handle(OWNER, "", context(10, new=True), ConversationState())
+    not_resumed = await conversation.handle(OWNER, "продолжить партию", context(11), prompted_game.state)
+    assert not_resumed.speech.text == "Скажите «да» или «нет»."
+
+    # Revision mismatch on same puzzle_id rejects stale SOLUTION confirmation.
+    open_now = PuzzleService(session_factory).find_open(OWNER)
+    assert open_now is not None
+    asked = await conversation.handle(OWNER, "не знаю", context(20))
+    PuzzleService(session_factory).hint(OWNER, open_now, context(21))
+    stale_rev = await conversation.handle(OWNER, "да", context(22), asked.state)
+    assert stale_rev.speech.text == "Задача изменилась. Скажите «решить задачу»."
+
+    # ID mismatch rejects stale SOLUTION confirmation.
+    asked2 = await conversation.handle(OWNER, "не знаю", context(23))
+    await conversation.handle(OWNER, "следующая задача", context(24))
+    stale_id = await conversation.handle(OWNER, "да", context(25), asked2.state)
+    assert stale_id.speech.text == "Задача изменилась. Скажите «решить задачу»."
+
+    # Daily puzzle with hint already used still confirms «не знаю» -> «да», and rejects after midnight.
+    daily = await conversation.handle(OWNER, "задача дня", context(30))
+    hint_warn = await conversation.handle(OWNER, "подскажи", context(31), daily.state)
+    after_hint = await conversation.handle(OWNER, "да", context(32), hint_warn.state)
+    assert "Подсказка:" in after_hint.speech.text
+    asked_daily = await conversation.handle(OWNER, "не знаю", context(33), after_hint.state)
+    assert asked_daily.speech.text == "Показать решение задачи? Скажите «да» или «нет»."
+
+    day += timedelta(days=1)
+    expired_confirm = await conversation.handle(OWNER, "да", context(34), asked_daily.state)
+    assert expired_confirm.speech.text == "Задача изменилась. Скажите «задача дня»."
+
+    daily2 = await conversation.handle(OWNER, "задача дня", context(35))
+    hint_warn2 = await conversation.handle(OWNER, "подскажи", context(36), daily2.state)
+    after_hint2 = await conversation.handle(OWNER, "да", context(37), hint_warn2.state)
+    asked_daily2 = await conversation.handle(OWNER, "не знаю", context(38), after_hint2.state)
+    solved_daily2 = await conversation.handle(OWNER, "да", context(39), asked_daily2.state)
+    assert solved_daily2.speech.text.startswith("Решение:")
 
 
 @pytest.mark.parametrize(

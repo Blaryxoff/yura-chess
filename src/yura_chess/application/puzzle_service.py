@@ -350,8 +350,7 @@ class PuzzleService:
                     Speech.of(
                         "Это не мат. Попробуйте ещё раз."
                         if ":" in attempt.puzzle_id
-                        else f"Ход {_phrase(board, move)} задачу не решает. "
-                        "Назовите другой ход или скажите «покажи решение»."
+                        else f"Ход {_phrase(board, move)} задачу не решает. Попробуйте ещё раз."
                     ),
                     active=True,
                 )
@@ -405,7 +404,7 @@ class PuzzleService:
             return _EXPIRED
         if open_puzzle.is_replay:
             return Speech.of("Продолжить повтор задачи дня без зачёта?")
-        return Speech.of(f"У вас есть нерешенная задача, ход {side}. Продолжить ее?")
+        return Speech.of(f"У вас есть нерешённая задача. Ход {side}. Продолжим?")
 
     def daily_retry(self, owner_key: str) -> tuple[PendingPuzzleAction, Speech] | None:
         with session_scope(self._session_factory) as session:
@@ -428,7 +427,7 @@ class PuzzleService:
             unit = plural_form(days, ("дня", "дней", "дней"))
             if hint:
                 return Speech.of(f"Подсказка прервёт серию из {days} {unit}. {prompt}")
-            return Speech.of(f"Если покажу ответ, серия из {days} {unit} прервётся. {prompt}")
+            return Speech.of(f"Ответ прервёт серию из {days} {unit}. {prompt}")
         condition = "С подсказкой" if hint else "Если покажу ответ,"
         return Speech.of(f"{condition} день не засчитается. {prompt}")
 
@@ -801,7 +800,7 @@ def _phrase(board: chess.Board, move: chess.Move) -> str:
 
 
 def _hint_text(board: chess.Board, move: chess.Move, stage: int) -> str:
-    again = " Скажите «подскажи» еще раз."
+    again = " Скажите «подскажи» ещё раз."
     if stage <= 1:
         return f"Подсказка: {_idea(board, move)}.{again}"
     if stage == 2:
@@ -809,7 +808,7 @@ def _hint_text(board: chess.Board, move: chess.Move, stage: int) -> str:
         name = PIECE_NAMES[piece.piece_type] if piece is not None else "фигура"
         return f"Подсказка: ходит {name}.{again}"
     if stage == 3:
-        return f"Подсказка: поле назначения — {chess.square_name(move.to_square)}.{again}"
+        return f"Подсказка: ход на {chess.square_name(move.to_square)}. Чтобы услышать весь ход, скажите «подскажи»."
     return f"Полная подсказка: {_phrase(board, move)}."
 
 
@@ -825,4 +824,4 @@ def _idea(board: chess.Board, move: chess.Move) -> str:
         return "решение начинается со взятия"
     if move.promotion is not None:
         return "решает превращение пешки"
-    return "решает тихий ход, а не взятие"
+    return "улучшите позицию одной из фигур"

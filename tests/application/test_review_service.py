@@ -43,7 +43,7 @@ class FakeEngine:
 
     def __init__(
         self,
-        scores: dict[str, int] | None = None,
+        scores: dict[str, int | Score] | None = None,
         analysis_error: Exception | None = None,
         default: int = 0,
         fail_after: int | None = None,
@@ -73,14 +73,11 @@ class FakeEngine:
         if self.fail_after is not None and len(self.analysed) >= self.fail_after:
             raise EngineSearchTimeoutError("slow")
         self.analysed.append(board.fen())
-        lines = [
-            MoveCandidate(
-                move=move.uci(),
-                score=Score(centipawns=self.scores.get(move.uci(), self.default)),
-                principal_variation=(move.uci(),),
-            )
-            for move in board.legal_moves
-        ]
+        lines = []
+        for move in board.legal_moves:
+            raw = self.scores.get(move.uci(), self.default)
+            score = raw if isinstance(raw, Score) else Score(centipawns=raw)
+            lines.append(MoveCandidate(move=move.uci(), score=score, principal_variation=(move.uci(),)))
         lines.sort(key=lambda candidate: candidate.score.as_centipawns(), reverse=True)
         return PositionAnalysis(
             fen=board.fen(),
@@ -150,6 +147,8 @@ async def test_the_summary_names_the_result_the_counts_and_the_turning_point(
     assert "Вы проиграли." in reply.text
     assert "грубых ошибок 2" in reply.text
     assert "Перелом" in reply.text
+    assert "порогам" not in reply.text
+    assert "сантипешек" not in reply.text
     after = load(session_factory, game.id)
     assert (after.moves, after.revision, after.status) == (game.moves, game.revision, game.status)
 
@@ -491,7 +490,9 @@ async def test_a_review_question_never_touches_a_running_game(
 
     reply = await conversation.handle(OWNER, "сколько ошибок я сделал", context(2), started.state)
 
-    assert "порогам" in reply.speech.text or "Существенных ошибок" in reply.speech.text
+    assert "Существенных ошибок" in reply.speech.text
+    assert "порогам" not in reply.speech.text
+    assert "сантипешек" not in reply.speech.text
     after = load(session_factory, running.id)
     assert (after.moves, after.revision, after.pending_engine_turn) == (
         running.moves,
@@ -606,7 +607,7 @@ async def test_the_words_a_player_uses_for_their_mistakes_reach_the_same_summary
 
     assert asked.speech.text == canonical.speech.text
     assert len(asked.speech.spoken()) <= TTS_LIMIT
-    assert "Скажите «где был перелом», «какая моя главная ошибка» или «продиктуй партию»." in asked.speech.text
+    assert "Скажите «где перелом», «главная ошибка» или «продиктуй ходы»." in asked.speech.text
 
 
 async def test_a_review_asked_during_a_running_game_says_to_finish_it_first(
@@ -664,3 +665,54 @@ async def test_the_puzzle_offered_when_the_game_ends_does_not_take_the_review_aw
     assert puzzle.card is not None
     assert puzzle.card.title == "Задача"
     assert "Вы выиграли." in summary.speech.text
+
+
+async def test_partial_review_is_honest_about_incomplete_analysis(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    game = finished_game(session_factory)
+    unavailable = ReviewService(
+        session_factory, FakeEngine(analysis_error=EngineUnavailableError("busy")), offline_settings
+    )
+
+    for question in (
+        ReviewQuestion.SUMMARY,
+        ReviewQuestion.MISTAKE_COUNT,
+        ReviewQuestion.TURNING_POINT,
+        ReviewQuestion.MAIN_MISTAKE,
+    ):
+        zero_reply = await unavailable.answer(OWNER, game, ReviewRequest(question))
+        assert "Пока не удалось оценить ни одного хода." in zero_reply.text
+        assert zero_reply.text.count("продолжить разбор") == 1
+
+    partial_engine = FakeEngine(scores={"d2d4": 250}, fail_after=2)
+    partial_service = ReviewService(session_factory, partial_engine, offline_settings)
+
+    summary = await partial_service.answer(OWNER, game, ReviewRequest(ReviewQuestion.SUMMARY))
+    counts = await partial_service.answer(OWNER, game, ReviewRequest(ReviewQuestion.MISTAKE_COUNT))
+    turning = await partial_service.answer(OWNER, game, ReviewRequest(ReviewQuestion.TURNING_POINT))
+    worst = await partial_service.answer(OWNER, game, ReviewRequest(ReviewQuestion.MAIN_MISTAKE))
+
+    for partial_reply in (summary, counts, turning, worst):
+        assert "Пока разобрал 1 из 2." in partial_reply.text
+        assert partial_reply.text.count("продолжить разбор") == 1
+    assert "продиктуй ходы" not in summary.text
+    assert turning.text.startswith("Возможный перелом")
+    assert "сыграть эту позицию заново" not in turning.text
+    assert worst.text.startswith("Пока самая серьёзная ошибка")
+    assert "сыграть эту позицию заново" not in worst.text
+
+
+async def test_review_names_forced_mate_instead_of_hundred_pawns(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    engine = FakeEngine(scores={"d2d4": Score(centipawns=50), "d8h4": Score(mate_in=1)}, default=0)
+    service = ReviewService(session_factory, engine, offline_settings)
+    game = finished_game(session_factory)
+
+    worst = await service.answer(OWNER, game, ReviewRequest(ReviewQuestion.MAIN_MISTAKE))
+
+    assert "форсированный мат" in worst.text
+    assert "100." not in worst.text

@@ -18,6 +18,8 @@ from yura_chess.settings import Settings
 from yura_chess.storage.analysis_repository import AnalysisRepository
 from yura_chess.storage.database import session_scope
 from yura_chess.storage.game_repository import GameRepository
+from yura_chess.voice.move_resolver import resolve
+from yura_chess.voice.normalizer import normalize
 
 pytestmark = pytest.mark.anyio
 
@@ -29,7 +31,7 @@ class FakeEngine:
 
     def __init__(
         self,
-        scores: dict[str, int] | None = None,
+        scores: dict[str, int | Score] | None = None,
         analysis_error: Exception | None = None,
         default: int = 0,
     ) -> None:
@@ -55,14 +57,11 @@ class FakeEngine:
         if self.analysis_error is not None:
             raise self.analysis_error
         self.analysed.append(board.fen())
-        lines = [
-            MoveCandidate(
-                move=move.uci(),
-                score=Score(centipawns=self.scores.get(move.uci(), self.default)),
-                principal_variation=(move.uci(),),
-            )
-            for move in board.legal_moves
-        ]
+        lines = []
+        for move in board.legal_moves:
+            raw = self.scores.get(move.uci(), self.default)
+            score = raw if isinstance(raw, Score) else Score(centipawns=raw)
+            lines.append(MoveCandidate(move=move.uci(), score=score, principal_variation=(move.uci(),)))
         lines.sort(key=lambda candidate: candidate.score.as_centipawns(), reverse=True)
         return PositionAnalysis(
             fen=board.fen(),
@@ -77,11 +76,17 @@ def context(message_id: int, *, new: bool = False) -> RequestContext:
     return RequestContext("shell", "training", value, value.ljust(64, "0"), new)
 
 
-def start_training_game(session_factory: sessionmaker[Session], moves: tuple[str, ...] = ()) -> str:
+def start_training_game(
+    session_factory: sessionmaker[Session],
+    moves: tuple[str, ...] = (),
+    *,
+    initial_fen: str = chess.STARTING_FEN,
+    player_color: PlayerColor = PlayerColor.WHITE,
+) -> str:
     """Create a training game directly, so the tests choose the exact position."""
     with session_scope(session_factory) as session:
         repository = GameRepository(session)
-        state = repository.create_game(OWNER, PlayerColor.WHITE, mode=GameMode.TRAINING)
+        state = repository.create_game(OWNER, player_color, mode=GameMode.TRAINING, initial_fen=initial_fen)
         if moves:
             state = repository.append_moves(state.id, OWNER, state.revision, moves)
         return state.id
@@ -262,7 +267,8 @@ async def test_candidates_name_at_most_three_moves_and_change_nothing(
 
     reply = await service.answer(OWNER, game, TrainingRequest(TrainingQuestion.CANDIDATES), context(1))
 
-    listed = reply.text.split(":", 1)[1]
+    assert reply.text.startswith("Начну с лучшего хода. ")
+    listed = reply.text.removeprefix("Начну с лучшего хода. ")
     assert listed.count(",") == 2
     after = load(session_factory, game_id)
     assert (after.moves, after.revision, after.pending_engine_turn) == (game.moves, game.revision, None)
@@ -419,8 +425,9 @@ async def test_hint_climbs_one_stage_per_request_and_repeats_on_replay(
     replayed = await service.answer(OWNER, load(session_factory, game_id), hint, context(5))
 
     assert load(session_factory, game_id).hint_stage == 4
-    assert "пешка" in texts[1]
-    assert "поле назначения — e4" in texts[2]
+    assert "улучшите позицию одной из фигур" in texts[0]
+    assert "ходит пешка" in texts[1]
+    assert "ход на e4" in texts[2]
     assert "e2 e4" in texts[3]
     assert replayed.text == texts[4]
 
@@ -529,3 +536,172 @@ async def test_a_move_still_plays_when_the_analysis_fails(
     assert load(session_factory, game_id).moves[0] == "e2e4"
     with session_scope(session_factory) as session:
         assert AnalysisRepository(session).find(game_id, OWNER, 0) is None
+
+
+@pytest.mark.parametrize(
+    ("centipawns", "expected"),
+    [
+        (0, "Оценка позиции — ноль."),
+        (-2, "Оценка позиции — примерно ноль."),
+        (2, "Оценка позиции — примерно ноль."),
+    ],
+)
+async def test_numeric_evaluation_avoids_minus_zero_for_equal_scores(
+    centipawns: int,
+    expected: str,
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    service = TrainingService(session_factory, FakeEngine(default=centipawns), offline_settings)
+    game = load(session_factory, start_training_game(session_factory))
+
+    reply = await service.answer(OWNER, game, TrainingRequest(TrainingQuestion.EVALUATION_NUMBER), context(1))
+
+    assert reply.text == expected
+    assert "0.0" not in reply.text
+
+
+async def test_mate_blunder_warning_and_where_wrong_name_forced_mate(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    # White plays a blunder that allows mate in 2 (from Black's POV after the move, Score(mate=2)).
+    engine = FakeEngine(scores={"d2d4": Score(centipawns=100), "e7e5": Score(mate_in=2)}, default=0)
+    conversation = ConversationService(session_factory, engine, offline_settings)
+    game_id = start_training_game(session_factory)
+
+    moved = await conversation.handle(OWNER, "пешка а два а три", context(1), ConversationState(game_id=game_id))
+    asked = await conversation.handle(OWNER, "где я ошибся", context(2), moved.state)
+
+    assert "форсированный мат" in moved.speech.text
+    assert "Можете сказать «вернуть ход» или играть дальше." in moved.speech.text
+    assert "оставить мой ход" not in moved.speech.text
+    assert "100." not in moved.speech.text
+    assert "форсированный мат" in asked.speech.text
+    assert "100." not in asked.speech.text
+
+
+async def test_preview_clarification_returns_full_preview_questions_and_names_promotions(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    rooks_fen = "4k3/8/8/8/8/8/4K3/R6R w - - 0 1"
+    service = TrainingService(session_factory, FakeEngine(), offline_settings)
+    rooks_game = load(session_factory, start_training_game(session_factory, initial_fen=rooks_fen))
+
+    ambiguous = await service.answer(
+        OWNER,
+        rooks_game,
+        TrainingRequest(TrainingQuestion.PREVIEW, move_text="ладья дэ один"),
+        context(1),
+    )
+
+    assert "что будет, если я сыграю a1 d1" in ambiguous.text
+    assert "h1 d1" in ambiguous.text
+    rooks_board = chess.Board(rooks_fen)
+    for phrase, expected_uci in (
+        ("что будет если я сыграю а один дэ один", "a1d1"),
+        ("что будет если я сыграю аш один дэ один", "h1d1"),
+    ):
+        routed_back = route(phrase, rooks_board)
+        assert routed_back.kind is CommandKind.TRAINING
+        assert routed_back.training is not None
+        assert routed_back.training.question is TrainingQuestion.PREVIEW
+        assert resolve(normalize(routed_back.training.move_text), rooks_board).move == expected_uci
+
+    promo_fen = "k7/4P3/8/8/8/8/8/4K3 w - - 0 1"
+    promo_game = load(session_factory, start_training_game(session_factory, initial_fen=promo_fen))
+
+    promo = await service.answer(
+        OWNER,
+        promo_game,
+        TrainingRequest(TrainingQuestion.PREVIEW, move_text="пешка е восемь"),
+        context(2),
+    )
+
+    assert "пешка может превратиться в ферзя, ладью, слона или коня" in promo.text
+    assert "что будет, если я сыграю e7 e8 с превращением в" in promo.text
+    promo_board = chess.Board(promo_fen)
+    for piece_word, suffix in (("ферзя", "q"), ("ладью", "r"), ("слона", "b"), ("коня", "n")):
+        routed_promo = route(f"что будет если я сыграю е семь е восемь с превращением в {piece_word}", promo_board)
+        assert routed_promo.training is not None
+        assert resolve(normalize(routed_promo.training.move_text), promo_board).move == f"e7e8{suffix}"
+
+    # Two pawns promoting on the same square must name both source squares instead of slicing candidates.
+    multi_promo_fen = "3r3k/2P1P3/8/8/8/8/8/4K3 w - - 0 1"
+    multi_promo_game = load(session_factory, start_training_game(session_factory, initial_fen=multi_promo_fen))
+    multi_promo = await service.answer(
+        OWNER,
+        multi_promo_game,
+        TrainingRequest(TrainingQuestion.PREVIEW, move_text="пешка дэ восемь"),
+        context(3),
+    )
+    assert "c7 и e7" in multi_promo.text
+    assert "что будет, если я сыграю" in multi_promo.text
+
+
+async def test_preview_detects_fivefold_repetition_without_calling_engine(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    cycle = ("g1f3", "g8f6", "f3g1", "f6g8")
+    moves = cycle * 3 + ("g1f3", "g8f6", "f3g1")
+    engine = FakeEngine(analysis_error=EngineUnavailableError("busy"))
+    service = TrainingService(session_factory, engine, offline_settings)
+    game = load(session_factory, start_training_game(session_factory, moves, player_color=PlayerColor.BLACK))
+
+    reply = await service.answer(
+        OWNER,
+        game,
+        TrainingRequest(TrainingQuestion.PREVIEW, move_text="конь эф шесть жэ восемь"),
+        context(1),
+    )
+
+    assert engine.analysed == []
+    assert "Ход я не делаю" in reply.text
+    assert "вничью" in reply.text
+
+
+async def test_promotion_hint_and_why_last_move_use_clean_russian_wording(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    promo_fen = "8/P3k3/8/8/8/8/8/4K3 w - - 0 1"
+    service = TrainingService(session_factory, FakeEngine(scores={"a7a8q": 900}), offline_settings)
+    game_id = start_training_game(session_factory, initial_fen=promo_fen)
+
+    hint = await service.answer(
+        OWNER, load(session_factory, game_id), TrainingRequest(TrainingQuestion.HINT), context(1)
+    )
+    assert "здесь можно превратить пешку" in hint.text
+    assert "превращение пешки" not in hint.text
+
+    black_promo_fen = "4k3/8/8/8/8/8/p7/4K3 b - - 0 1"
+    after_promo = load(
+        session_factory,
+        start_training_game(session_factory, ("a2a1q",), initial_fen=black_promo_fen),
+    )
+    why = await service.answer(OWNER, after_promo, TrainingRequest(TrainingQuestion.WHY_MOVE), context(2))
+    assert "превратилась в ферзя" in why.text
+    assert "Пешка превращается в фигуру" not in why.text
+    assert "Шах. Он объявляет шах" not in why.text
+
+    quiet_promo_fen = "4k3/8/8/8/8/8/p3K3/8 b - - 0 1"
+    after_quiet_promo = load(
+        session_factory,
+        start_training_game(session_factory, ("a2a1q",), initial_fen=quiet_promo_fen),
+    )
+    why_quiet = await service.answer(OWNER, after_quiet_promo, TrainingRequest(TrainingQuestion.WHY_MOVE), context(3))
+    assert why_quiet.text == "Моя пешка пошла с a2 на a1 и превратилась в ферзя."
+
+    capture_check_promo_fen = "4k3/8/8/8/8/8/1p6/R3K3 b - - 0 1"
+    after_capture_promo = load(
+        session_factory,
+        start_training_game(session_factory, ("b2a1q",), initial_fen=capture_check_promo_fen),
+    )
+    why_capture = await service.answer(
+        OWNER, after_capture_promo, TrainingRequest(TrainingQuestion.WHY_MOVE), context(4)
+    )
+    assert "ладью" in why_capture.text
+    assert "ферзя" in why_capture.text
+    assert why_capture.text.count("Шах") == 1

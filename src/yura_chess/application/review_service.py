@@ -24,7 +24,6 @@ from yura_chess.application.game_service import select_game_engine
 from yura_chess.application.training_service import PositionSearch
 from yura_chess.domain.analysis import (
     BLUNDER_CENTIPAWNS,
-    INACCURACY_CENTIPAWNS,
     MISTAKE_CENTIPAWNS,
     AnalysisCheckpoint,
     AnalysisEngineSettings,
@@ -51,7 +50,7 @@ from yura_chess.storage.review_repository import ReviewRepository, ReviewRevisio
 # разбор». The Alice budget, not the engine, sets this limit.
 PLIES_PER_REQUEST = 6
 
-_CONTINUE = " Скажите «продолжить разбор», чтобы досчитать остальное."
+_CONTINUE = " Скажите «продолжить разбор»."
 _PGN_PREVIEW_LIMIT = 850
 
 
@@ -104,11 +103,7 @@ class ReviewService:
         lines = pages[page]
         if not lines:
             return Speech.of("В этой партии ходов не было.")
-        tail = (
-            " Скажите «дальше», чтобы продолжить."
-            if page + 1 < len(pages)
-            else " Это конец партии. Скажите «выйти из разбора»."
-        )
+        tail = " Скажите «дальше»." if page + 1 < len(pages) else " Конец партии. Скажите «выйти из разбора»."
         return Speech.of(" ".join(lines) + tail)
 
     def close(self, owner_key: str, game: GameState) -> Speech:
@@ -148,8 +143,10 @@ class ReviewService:
 
         branch = run_transaction_with_deadlock_retry(self._session_factory, create_branch)
         number = board.fullmove_number
+        side = "чёрными" if game.player_color is PlayerColor.BLACK else "белыми"
         return branch.id, Speech.of(
-            f"Играем с хода {number} в режиме тренера. Прежняя партия осталась без изменений. Ваш ход."
+            f"Играем с хода {number} в режиме тренера. Прошлая партия сохранена. "
+            f"Вы играете {side}. Скажите «какая позиция» или назовите ход."
         )
 
     async def _summary(
@@ -159,14 +156,16 @@ class ReviewService:
         complete: bool,
     ) -> Speech:
         parts = [_result_text(game), _counts_text(losses, complete)]
+        if not complete:
+            return Speech.of(" ".join(parts) + _partial_tail(game, losses, complete))
         turning = _turning_point(losses)
         if turning is not None:
             parts.append(f"Перелом — {_move_reference(game, turning.ply)}.")
             better = await self._better_move(game, turning.ply)
             if better is not None:
                 parts.append(f"Практичнее было {better}.")
-        parts.append("Скажите «где был перелом», «какая моя главная ошибка» или «продиктуй партию».")
-        return Speech.of(" ".join(parts) + _partial_tail(game, losses, complete))
+        parts.append("Скажите «где перелом», «главная ошибка» или «продиктуй ходы».")
+        return Speech.of(" ".join(parts))
 
     async def _turning_point_speech(
         self,
@@ -177,16 +176,16 @@ class ReviewService:
         turning = _turning_point(losses)
         if turning is None:
             if not complete:
-                return Speech.of(
-                    "В уже разобранной части резкого перелома не видно." + _partial_tail(game, losses, complete)
-                )
-            return Speech.of("Резкого перелома в этой партии не было." + _partial_tail(game, losses, complete))
+                lead = "Пока не удалось оценить ни одного хода." if not losses else "Пока не вижу перелома."
+                return Speech.of(lead + _partial_tail(game, losses, complete))
+            return Speech.of("Резкого перелома в этой партии не было.")
         better = await self._better_move(game, turning.ply)
         alternative = f" Практичнее было {better}." if better is not None else ""
+        label = "Перелом" if complete else "Возможный перелом"
+        branch = " Можно сказать «сыграть эту позицию заново»." if complete else ""
         return Speech.of(
-            f"Перелом — {_move_reference(game, turning.ply)}: он стоил {_pawns(turning.centipawn_loss)}."
-            f"{alternative} Скажите «сыграть эту позицию заново», чтобы попробовать иначе."
-            + _partial_tail(game, losses, complete)
+            f"{label} — {_move_reference(game, turning.ply)}. {_review_loss_sentence(turning)}"
+            f"{alternative}{branch}" + _partial_tail(game, losses, complete)
         )
 
     async def _main_mistake_speech(
@@ -198,14 +197,14 @@ class ReviewService:
         worst = _worst(losses, MISTAKE_CENTIPAWNS)
         if worst is None:
             if not complete:
-                return Speech.of(
-                    "В уже разобранной части существенной ошибки пока не видно." + _partial_tail(game, losses, complete)
-                )
-            return Speech.of("Существенных ошибок я у вас не вижу." + _partial_tail(game, losses, complete))
+                lead = "Пока не удалось оценить ни одного хода." if not losses else "Пока не вижу существенных ошибок."
+                return Speech.of(lead + _partial_tail(game, losses, complete))
+            return Speech.of("Существенных ошибок я не нашёл.")
         better = await self._better_move(game, worst.ply)
         alternative = f" Практичнее было {better}." if better is not None else ""
+        label = "Главная ошибка" if complete else "Пока самая серьёзная ошибка"
         return Speech.of(
-            f"Главная ошибка — {_move_reference(game, worst.ply)}: потеря {_pawns(worst.centipawn_loss)}."
+            f"{label} — {_move_reference(game, worst.ply)}. {_review_loss_sentence(worst)}"
             f"{alternative}" + _partial_tail(game, losses, complete)
         )
 
@@ -217,15 +216,12 @@ class ReviewService:
         if len(export) > _PGN_PREVIEW_LIMIT:
             prefix = export[:_PGN_PREVIEW_LIMIT].rsplit(" ", 1)[0]
             return Speech(
-                text=(
-                    "PGN слишком длинный для одной карточки. Ниже только начало записи:\n"
-                    f"{prefix}\n\nЗапись сокращена. Скажите «продиктуй партию», чтобы услышать все ходы."
-                ),
-                tts="PGN слишком длинный для одной карточки. Скажите «продиктуй партию», чтобы услышать все ходы.",
+                text=f"Запись PGN сокращена.\n{prefix}\n\nЧтобы услышать все ходы, скажите «продиктуй партию».",
+                tts="Запись PGN сокращена. Чтобы услышать все ходы, скажите «продиктуй партию».",
             )
         return Speech(
             text=export,
-            tts="Партия в нотации PGN. Голосом читаю ходы по страницам: скажите «продиктуй партию».",
+            tts="Запись партии в PGN. Чтобы услышать ходы, скажите «продиктуй партию».",
         )
 
     def _resume_moves(self, owner_key: str, game: GameState) -> Speech | None:
@@ -398,12 +394,11 @@ def _counts_text(losses: dict[int, AnalysisCheckpoint], complete: bool = True) -
     inaccuracies = counted.count(MoveQuality.INACCURACY)
     if not (blunders or mistakes or inaccuracies):
         if not complete:
-            return "Пока не удалось оценить достаточно ходов, чтобы честно посчитать ошибки."
-        return "Существенных ошибок в ваших ходах я не нашел."
-    return (
-        f"Неточностей {inaccuracies}, ошибок {mistakes}, грубых ошибок {blunders}. "
-        f"Считаю по порогам {INACCURACY_CENTIPAWNS}, {MISTAKE_CENTIPAWNS} и {BLUNDER_CENTIPAWNS} сантипешек."
-    )
+            if not losses:
+                return "Пока не удалось оценить ни одного хода."
+            return "В проверенных ходах пока не вижу ошибок."
+        return "Существенных ошибок я не нашёл."
+    return f"Неточностей {inaccuracies}, ошибок {mistakes}, грубых ошибок {blunders}."
 
 
 def _move_reference(game: GameState, ply: int) -> str:
@@ -415,7 +410,18 @@ def _move_reference(game: GameState, ply: int) -> str:
 def _partial_tail(game: GameState, losses: dict[int, AnalysisCheckpoint], complete: bool) -> str:
     if complete:
         return ""
-    return f" Разобрал {len(losses)} ваших ходов из {len(_player_plies(game))}.{_CONTINUE}"
+    if not losses:
+        return _CONTINUE
+    return f" Пока разобрал {len(losses)} из {len(_player_plies(game))}.{_CONTINUE}"
+
+
+def _review_loss_sentence(checkpoint: AnalysisCheckpoint) -> str:
+    before, after = checkpoint.score_before, checkpoint.score_after
+    if after.mate_in is not None and after.mate_in < 0 and (before.mate_in is None or before.mate_in > 0):
+        return "После этого хода у соперника появился форсированный мат."
+    if before.mate_in is not None and before.mate_in > 0 and (after.mate_in is None or after.mate_in < 0):
+        return "Вы упустили форсированный мат."
+    return f"Оценка снизилась на {_pawns(checkpoint.centipawn_loss)}."
 
 
 def _pawns(centipawns: int) -> str:
