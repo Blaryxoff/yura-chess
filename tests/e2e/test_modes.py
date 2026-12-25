@@ -72,12 +72,7 @@ def spoken(transcript: list[tuple[str, ConversationReply]], command: str) -> str
     raise AssertionError(f"{command!r} is not in the script")
 
 
-async def test_the_whole_lifecycle_answers_every_scripted_command(
-    session_factory: sessionmaker[Session],
-    offline_settings: Settings,
-) -> None:
-    transcript = await run_script(session_factory, offline_settings, FakeEngine())
-
+def _assert_every_scripted_command_is_answered(transcript: list[tuple[str, ConversationReply]]) -> None:
     unanswered = [command for command, reply in transcript if not reply.speech.text.strip()]
     assert unanswered == []
     # Every command in the shipped script is a command the skill really has.
@@ -85,12 +80,7 @@ async def test_the_whole_lifecycle_answers_every_scripted_command(
     assert misunderstood == []
 
 
-async def test_each_mode_is_entered_and_left_in_one_dialogue(
-    session_factory: sessionmaker[Session],
-    offline_settings: Settings,
-) -> None:
-    transcript = await run_script(session_factory, offline_settings, FakeEngine())
-
+def _assert_each_mode_is_entered_and_left(transcript: list[tuple[str, ConversationReply]]) -> None:
     assert "уровень 3" in spoken(transcript, "да")
     assert "Разделы справки" in spoken(transcript, "что ты умеешь")
     assert "Закрываю справку" in spoken(transcript, "выйти из справки")
@@ -105,11 +95,10 @@ async def test_each_mode_is_entered_and_left_in_one_dialogue(
     assert "задач" in spoken(transcript, "выйти из задач")
 
 
-async def test_the_finished_game_is_reviewed_without_being_changed(
+def _assert_finished_game_is_reviewed_without_being_changed(
     session_factory: sessionmaker[Session],
-    offline_settings: Settings,
+    transcript: list[tuple[str, ConversationReply]],
 ) -> None:
-    transcript = await run_script(session_factory, offline_settings, FakeEngine())
     game_id = transcript[-1][1].state.game_id
     assert game_id is not None
 
@@ -122,6 +111,31 @@ async def test_the_finished_game_is_reviewed_without_being_changed(
     assert finished.mode is GameMode.GAME
     assert finished.moves[0] == "e2e4"
     assert "g1f3" in finished.moves
+
+
+def _assert_script_reads_from_either_side_without_a_screen(transcript: list[tuple[str, ConversationReply]]) -> None:
+    positions = [reply.turn.fen for _, reply in transcript if reply.turn is not None]
+    assert positions
+
+    for fen in positions:
+        white = format_board(fen, chess.WHITE)
+        black = format_board(fen, chess.BLACK)
+        # Both orientations are renderable, and they are not the same picture.
+        assert white and black
+        assert white != black
+        assert chess.Board(fen).fen() == fen
+
+
+async def test_the_whole_lifecycle_covers_commands_modes_persistence_and_orientations(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    transcript = await run_script(session_factory, offline_settings, FakeEngine())
+
+    _assert_every_scripted_command_is_answered(transcript)
+    _assert_each_mode_is_entered_and_left(transcript)
+    _assert_finished_game_is_reviewed_without_being_changed(session_factory, transcript)
+    _assert_script_reads_from_either_side_without_a_screen(transcript)
 
 
 async def test_the_script_runs_identically_for_two_players(
@@ -152,21 +166,3 @@ async def test_an_analysis_timeout_never_costs_the_game_or_the_answer(
         finished = GameRepository(session).load(game_id, OWNER)
     assert "e2e4" in finished.moves
     assert "g1f3" in finished.moves
-
-
-async def test_the_script_needs_no_screen_and_reads_from_either_side(
-    session_factory: sessionmaker[Session],
-    offline_settings: Settings,
-) -> None:
-    """The shell runs the same script with `--orientation white` and `black`."""
-    transcript = await run_script(session_factory, offline_settings, FakeEngine())
-    positions = [reply.turn.fen for _, reply in transcript if reply.turn is not None]
-    assert positions
-
-    for fen in positions:
-        white = format_board(fen, chess.WHITE)
-        black = format_board(fen, chess.BLACK)
-        # Both orientations are renderable, and they are not the same picture.
-        assert white and black
-        assert white != black
-        assert chess.Board(fen).fen() == fen
