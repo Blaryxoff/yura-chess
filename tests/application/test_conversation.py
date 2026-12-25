@@ -1597,7 +1597,7 @@ async def test_help_before_a_game_offers_topics_without_starting_anything(
     assert "Разделы справки. Правила, ходы, позиция, факты." in reply.speech.spoken()
     assert "Партия, настройки, тренер, разбор, задачи, речь." in reply.speech.spoken()
     assert "Для тренировки скажите «решить задачу», а для мата в один ход — «задача дня»." in reply.speech.spoken()
-    assert "Назовите раздел. Или скажите: «все команды»." in reply.speech.spoken()
+    assert "Назовите раздел или скажите «все команды»." in reply.speech.spoken()
     assert reply.state.help == HelpState(topic=None, page=0)
     assert reply.state.game_id is None
     assert reply.turn is None
@@ -1612,8 +1612,8 @@ async def test_help_uses_short_sentences_for_tts_intonation(
     reply = await conversation.handle(OWNER, "справка по ходам", context(1))
 
     spoken = reply.speech.spoken()
-    assert "Ход можно назвать так. Например:" in spoken
-    assert "ответьте «да» или «нет». Либо назовите ход точнее." in spoken
+    assert "Скажите «пешка е два е четыре»" in spoken
+    assert "ответьте «да» или «нет». Если назову несколько" in spoken
 
 
 @pytest.mark.parametrize(
@@ -1644,7 +1644,7 @@ async def test_every_help_section_can_be_asked_for_by_name(
     reply = await conversation.handle(OWNER, utterance, context(1))
 
     assert reply.state.help == HelpState(topic=expected, page=0)
-    assert phrase in reply.speech.text
+    assert phrase.casefold() in reply.speech.text.casefold()
 
 
 @pytest.mark.parametrize(
@@ -2059,7 +2059,7 @@ async def test_the_word_razbor_opens_the_help_topic_while_help_is_open(
     outside = await conversation.handle(OWNER, "разбор", context(3), None)
 
     assert inside.state.help == HelpState(topic=HelpTopic.REVIEW, page=0)
-    assert "разбери партию" in inside.speech.text
+    assert "разбери партию" in inside.speech.text.casefold()
     assert "Законченной партии еще нет" not in inside.speech.text
     assert outside.state.help is None
     assert "Законченной партии еще нет" in outside.speech.text
@@ -2221,7 +2221,7 @@ async def test_help_navigation_walks_the_catalogue_forward_back_and_to_the_start
 ) -> None:
     conversation = subject(session_factory, offline_settings)
     opened = await conversation.handle(OWNER, "все команды", context(1))
-    assert "скажите: «дальше»" in opened.speech.text.lower()
+    assert "скажите «дальше»" in opened.speech.text.lower()
 
     forward = await conversation.handle(OWNER, "дальше", context(2), opened.state)
     assert forward.state.help == HelpState(topic=HelpTopic.ALL, page=1)
@@ -2424,8 +2424,6 @@ _CATEGORY_PHRASES = (
     "продолжить разбор",
     "где перелом",
     "главная ошибка",
-    "сколько раз я ошибся",
-    "сколько ошибок я сделал",
     "сколько у меня ошибок",
     "продиктуй ходы",
     "покажи pgn",
@@ -2453,7 +2451,7 @@ def test_every_public_command_category_lives_in_exactly_one_help_section(phrase:
     assert len(holders) == 1, f"«{phrase}» is listed in {holders}"
 
 
-@pytest.mark.parametrize("phrase", _CATEGORY_PHRASES)
+@pytest.mark.parametrize("phrase", (*_CATEGORY_PHRASES, "сколько раз я ошибся", "сколько ошибок я сделал"))
 def test_every_advertised_command_is_understood_by_the_router(phrase: str) -> None:
     """Help may only advertise phrases the router actually recognises."""
     routed = route(phrase, board=chess.Board())
@@ -2465,17 +2463,20 @@ async def test_the_whole_catalogue_stays_paged_after_the_new_sections(
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
 ) -> None:
+    from yura_chess.presentation.help_speech import page_count
+
     conversation = subject(session_factory, offline_settings)
     reply = await conversation.handle(OWNER, "все команды", context(1))
+    total = page_count(HelpTopic.ALL)
 
-    pages = 1
-    while "скажите: «дальше»" in reply.speech.text.lower():
-        reply = await conversation.handle(OWNER, "дальше", context(pages + 1), reply.state)
-        pages += 1
+    for page in range(1, total):
+        assert "скажите «дальше»" in reply.speech.text.lower()
+        reply = await conversation.handle(OWNER, "дальше", context(page + 1), reply.state)
 
-    assert pages > 1
-    assert reply.state.help == HelpState(topic=HelpTopic.ALL, page=pages - 1)
-    assert "Это конец раздела" in reply.speech.text
+    assert total > 1
+    assert reply.state.help == HelpState(topic=HelpTopic.ALL, page=total - 1)
+    assert "Конец раздела." in reply.speech.text
+    assert "выйти из справки" in reply.speech.text
 
 
 @pytest.mark.parametrize(
