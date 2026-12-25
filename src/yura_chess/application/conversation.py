@@ -1513,16 +1513,19 @@ class ConversationService:
 
     @staticmethod
     def _resume_prompt(game: GameState, timezone_name: str | None, notation: NotationStyle) -> Speech:
+        board = game.board()
+        side = "черными" if game.player_color is PlayerColor.BLACK else "белыми"
+        if not board.move_stack:
+            tail = "Скажите «продолжаем»." if _engine_to_move(game, board) else "Назовите ход."
+            return Speech.of(f"Вы играете {side}, ходов еще не было. {tail}")
+
         if game.last_player_move_at is None:
-            opening = "У вас есть незаконченная партия, в которой вы еще не сделали ход."
+            opening = f"У вас есть незаконченная партия, вы играете {side}."
         else:
             played = _date_phrase(game.last_player_move_at, timezone_name)
             opening = f"У вас есть незаконченная партия, в которую вы последний раз играли {played}."
 
-        board = game.board()
-        if not board.move_stack:
-            history = "Ходов еще не было."
-        elif len(board.move_stack) == 1:
+        if len(board.move_stack) == 1:
             history = f"Последний ход: {describe_recent_moves(board, 1, notation).text}"
         else:
             history = f"Последние два хода: {describe_recent_moves(board, 2, notation).text}"

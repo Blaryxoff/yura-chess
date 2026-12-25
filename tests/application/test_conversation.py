@@ -1445,17 +1445,38 @@ async def test_bare_dont_know_reveals_the_solution_only_inside_a_puzzle(
     assert PuzzleService(session_factory).find_open(OWNER) is None
 
 
+@pytest.mark.parametrize(
+    ("color", "engine_opening", "expected_snippet", "forbidden_snippet"),
+    [
+        (PlayerColor.WHITE, None, "Вы играете белыми, ходов еще не было. Назовите ход.", "не сделали ход"),
+        (PlayerColor.BLACK, None, "Вы играете черными, ходов еще не было. Скажите «продолжаем».", "Назовите ход"),
+        (
+            PlayerColor.BLACK,
+            "e2e4",
+            "У вас есть незаконченная партия, вы играете черными. Последний ход:",
+            "Ходов еще не было",
+        ),
+    ],
+)
 async def test_unplayed_game_is_not_described_as_played_today(
+    color: PlayerColor,
+    engine_opening: str | None,
+    expected_snippet: str,
+    forbidden_snippet: str,
     session_factory: sessionmaker[Session],
     offline_settings: Settings,
 ) -> None:
     with session_scope(session_factory) as session:
-        game = GameRepository(session).create_game(OWNER, PlayerColor.WHITE)
+        repo = GameRepository(session)
+        game = repo.create_game(OWNER, color)
+        if engine_opening is not None:
+            repo.append_moves(game.id, OWNER, game.revision, (engine_opening,))
 
     prompt = await subject(session_factory, offline_settings).handle(OWNER, "", context(1, new=True))
 
     assert prompt.state.game_id == game.id
-    assert "еще не сделали ход" in prompt.speech.text
+    assert expected_snippet in prompt.speech.text
+    assert forbidden_snippet not in prompt.speech.text
     assert "сегодня" not in prompt.speech.text
 
 
