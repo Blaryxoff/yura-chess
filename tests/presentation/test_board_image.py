@@ -12,7 +12,6 @@ from datetime import datetime, timedelta
 from io import BytesIO, StringIO
 from pathlib import Path
 from threading import Event
-from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
@@ -353,16 +352,23 @@ class TestAttachCard:
 
     async def test_slow_upload_is_abandoned_with_the_answer_intact(self) -> None:
         """A trickling upload must not eat the budget the composed reply needs."""
+        started = Event()
+        release = Event()
 
         def slow(_png: bytes) -> str | None:
-            sleep(2.0)
+            started.set()
+            release.wait(timeout=2.0)
             return "img-1"
 
         # Enough budget to start the upload, far too little to finish it.
-        response = await _attach_card(
-            self._response(), compose_board_card(_result(), True), await self._service(slow), 1.0
-        )
+        try:
+            response = await _attach_card(
+                self._response(), compose_board_card(_result(), True), await self._service(slow), 1.0
+            )
+        finally:
+            release.set()
 
+        assert started.is_set()
         assert response.response.card is None
         assert response.response.text == "Мой ход. Е2 Е4."
 
