@@ -495,16 +495,37 @@ class GameRepository:
             replay.game_id = game_id
         self._session.flush()
 
+    def read_locked_alice_response(
+        self,
+        skill_id: str,
+        session_id: str,
+        message_id: str,
+    ) -> str | None:
+        """Read the latest committed Alice response under a row lock."""
+        return self._session.scalars(
+            select(RequestReplayRow.alice_response_payload)
+            .where(
+                RequestReplayRow.skill_id == skill_id,
+                RequestReplayRow.session_id == session_id,
+                RequestReplayRow.message_id == message_id,
+            )
+            .with_for_update()
+        ).one_or_none()
+
     def store_alice_response(
         self,
         replay: RequestReplayRow,
         response_payload: str,
         game_id: str | None = None,
-    ) -> None:
+    ) -> str:
+        existing = self.read_locked_alice_response(replay.skill_id, replay.session_id, replay.message_id)
+        if existing is not None:
+            return existing
         replay.alice_response_payload = response_payload
         if game_id is not None:
             replay.game_id = game_id
         self._session.flush()
+        return response_payload
 
     def _find_replay(
         self,

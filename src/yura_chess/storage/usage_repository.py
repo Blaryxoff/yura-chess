@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from typing import Literal
 
-from sqlalchemy import case, func, text, update
+from sqlalchemy import case, func, select, text, update
 from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.orm import Session
 
@@ -218,6 +218,64 @@ class UsageRepository:
             {"owner_key": owner_key, "claimed_at": now, "cutoff": now - timedelta(days=30)},
         )
         return int(getattr(result, "rowcount", 0)) == 1
+
+    def claim_daily_nudge(
+        self,
+        owner_key: str,
+        today_msk: date,
+        today_daily_id: str,
+        request_key: str,
+        placement: str,
+    ) -> bool:
+        """Atomically claim one daily-puzzle discovery nudge for this Moscow day.
+
+        Rules:
+        - Blocked whenever today's main Moscow attempt (`YYYYMMDD:<id>`) already exists.
+        - At most one nudge per Moscow day across all placements.
+        - Track ignored prior days: if two consecutive nudged days close without opening
+          that day's daily puzzle, pause for three Moscow days (D+1..D+3) and resume on
+          D+4 without mutating state during the pause window.
+        """
+        user = self._session.scalars(
+            select(UsageUserRow).where(UsageUserRow.owner_key == owner_key).with_for_update()
+        ).one_or_none()
+        if user is None:
+            return False
+        has_today = self._session.execute(
+            text("SELECT 1 FROM puzzle_attempts WHERE owner_key = :owner AND puzzle_id = :pid LIMIT 1"),
+            {"owner": owner_key, "pid": today_daily_id},
+        ).first()
+        if has_today is not None:
+            return False
+        if user.daily_nudge_day is not None and user.daily_nudge_day >= today_msk:
+            return False
+
+        if user.daily_nudge_day is None:
+            ignored = 0
+        else:
+            prev_prefix = f"{user.daily_nudge_day:%Y%m%d}:%"
+            opened_prev = self._session.execute(
+                text("SELECT 1 FROM puzzle_attempts WHERE owner_key = :owner AND puzzle_id LIKE :prefix LIMIT 1"),
+                {"owner": owner_key, "prefix": prev_prefix},
+            ).first()
+            ignored = 0 if opened_prev is not None else user.daily_nudge_ignored_streak + 1
+
+        if ignored >= 2 and user.daily_nudge_day is not None and today_msk < user.daily_nudge_day + timedelta(days=4):
+            return False
+
+        user.daily_nudge_day = today_msk
+        user.daily_nudge_ignored_streak = 0 if ignored >= 2 else ignored
+        self._session.execute(
+            update(UsageRequestRow)
+            .where(
+                UsageRequestRow.request_key == request_key,
+                UsageRequestRow.owner_key == owner_key,
+                UsageRequestRow.daily_prompt_kind.is_(None),
+            )
+            .values(daily_prompt_kind=placement)
+        )
+        self._session.flush()
+        return True
 
     def disable_review_prompts(self, owner_key: str) -> None:
         self._session.execute(

@@ -153,6 +153,10 @@ class PuzzleRepository:
         row = self._find_attempt(owner_key, puzzle_id)
         return _to_attempt(row) if row is not None else None
 
+    def has_any_attempt(self, owner_key: str) -> bool:
+        statement = select(PuzzleAttemptRow.puzzle_id).where(PuzzleAttemptRow.owner_key == owner_key).limit(1)
+        return self._session.scalars(statement).first() is not None
+
     def solved_count(self, owner_key: str) -> int:
         statement = text("""
             SELECT COUNT(DISTINCT BINARY SUBSTRING_INDEX(puzzle_id, ':', -1))

@@ -56,6 +56,8 @@ from yura_chess.storage.puzzle_repository import PuzzleRepository
 MAX_PUZZLE_HINT = 4
 
 _MORE = " Скажите «следующая задача» или «выйти из задач»."
+_PRACTICE_DAILY_NUDGE = " Следующая задача — для тренировки. Для мата в один ход скажите «задача дня»."
+_DAILY_TRAINING_BRIDGE = " Для тренировки скажите «следующая задача»."
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +110,10 @@ class PuzzleReply:
     # False once the attempt is over, so the conversation stops intercepting.
     active: bool
     sound: SoundEvent | None = None
+    variant_speech: Speech | None = None
+    # Non-None marks a metered daily-puzzle discovery nudge; None with a variant
+    # marks a non-promotional suffix (e.g. reverse bridge after a daily solve).
+    daily_placement: str | None = None
 
 
 def _daily_puzzle(day: date) -> Puzzle:
@@ -190,6 +196,19 @@ class PuzzleService:
         with session_scope(self._session_factory) as session:
             repository = PuzzleRepository(session)
             return repository.solved_count(owner_key), _current_streak(repository, owner_key, _moscow_day())
+
+    def has_any_attempt(self, owner_key: str) -> bool:
+        with session_scope(self._session_factory) as session:
+            return PuzzleRepository(session).has_any_attempt(owner_key)
+
+    def yesterday_streak(self, owner_key: str) -> int:
+        with session_scope(self._session_factory) as session:
+            return _previous_streak(PuzzleRepository(session), owner_key, _moscow_day())
+
+    @staticmethod
+    def today_daily_target() -> tuple[date, str]:
+        today = _moscow_day()
+        return today, _daily_key(today)
 
     def find_open(self, owner_key: str) -> OpenPuzzle | None:
         return self.find_for_turn(owner_key)[0]
@@ -550,7 +569,20 @@ class PuzzleService:
         series = ""
         if days is not None:
             series = " С подсказкой решение не входит в серию." if attempt.hints else _daily_praise(days)
-        return PuzzleReply(Speech.of(f"{lead}{series}{invitation}"), active=False, sound=SoundEvent.SUCCESS)
+        variant_speech: Speech | None = None
+        daily_placement: str | None = None
+        if not daily:
+            variant_speech = Speech.of(f"{lead}{_PRACTICE_DAILY_NUDGE}")
+            daily_placement = "practice_solved"
+        elif days is not None and days > 0:
+            variant_speech = Speech.of(f"{lead}{series}{_DAILY_TRAINING_BRIDGE}")
+        return PuzzleReply(
+            Speech.of(f"{lead}{series}{invitation}"),
+            active=False,
+            sound=SoundEvent.SUCCESS,
+            variant_speech=variant_speech,
+            daily_placement=daily_placement,
+        )
 
     def _reveal(self, repository: PuzzleRepository, open_puzzle: OpenPuzzle) -> PuzzleReply:
         """Say the whole remaining line and close the attempt as a failure."""
@@ -656,17 +688,19 @@ class PuzzleService:
 
 
 def _reply_payload(reply: PuzzleReply) -> str:
-    return json.dumps(
-        {
-            "kind": "puzzle_reply",
-            "text": reply.speech.text,
-            "tts": reply.speech.tts,
-            "active": reply.active,
-            "sound": reply.sound.value if reply.sound is not None else None,
-        },
-        ensure_ascii=False,
-        separators=(",", ":"),
-    )
+    payload: dict[str, object] = {
+        "kind": "puzzle_reply",
+        "text": reply.speech.text,
+        "tts": reply.speech.tts,
+        "active": reply.active,
+        "sound": reply.sound.value if reply.sound is not None else None,
+    }
+    if reply.variant_speech is not None:
+        payload["variant_text"] = reply.variant_speech.text
+        payload["variant_tts"] = reply.variant_speech.tts
+    if reply.daily_placement is not None:
+        payload["daily_placement"] = reply.daily_placement
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 
 def _stored_reply(replay: RequestReplayRow) -> PuzzleReply | None:
@@ -688,7 +722,16 @@ def _stored_reply(replay: RequestReplayRow) -> PuzzleReply | None:
         sound = SoundEvent(sound_raw) if isinstance(sound_raw, str) else None
     except ValueError:
         sound = None
-    return PuzzleReply(Speech(text, tts), active, sound)
+    variant_text = payload.get("variant_text")
+    variant_tts = payload.get("variant_tts")
+    variant_speech = (
+        Speech(variant_text, variant_tts if isinstance(variant_tts, str) else None)
+        if isinstance(variant_text, str)
+        else None
+    )
+    placement_raw = payload.get("daily_placement")
+    daily_placement = placement_raw if isinstance(placement_raw, str) else None
+    return PuzzleReply(Speech(text, tts), active, sound, variant_speech, daily_placement)
 
 
 def _open_attempt(attempt: PuzzleAttempt) -> OpenPuzzle | None:

@@ -50,6 +50,8 @@ def test_usage_schema_cannot_store_raw_identifiers_or_conversation_data() -> Non
         "review_prompted_at",
         "review_prompt_count",
         "review_prompts_disabled",
+        "daily_nudge_day",
+        "daily_nudge_ignored_streak",
     }
     assert request_columns == {
         "request_key",
@@ -60,6 +62,7 @@ def test_usage_schema_cannot_store_raw_identifiers_or_conversation_data() -> Non
         "resolution_status",
         "routing_outcome",
         "review_prompt_kind",
+        "daily_prompt_kind",
         "player_move_at",
         "created_at",
     }
@@ -477,3 +480,57 @@ def test_every_recordable_command_kind_fits_the_column() -> None:
     recordable = [kind.value for kind in CommandKind]
 
     assert [value for value in recordable if len(value) > limit] == []
+
+
+def test_daily_nudge_enforces_daily_cap_pause_and_reset(session: Session) -> None:
+    usage = UsageRepository(session)
+    puzzles = PuzzleRepository(session)
+
+    def req(day: date, seq: int) -> str:
+        usage.record_request(
+            REAL_OWNER, "skill", f"s-{day.isoformat()}", str(seq), "real", datetime(day.year, day.month, day.day, 12, 0)
+        )
+        return request_key("skill", f"s-{day.isoformat()}", str(seq))
+
+    d1 = date(2026, 12, 25)
+    # Day 1: first nudge succeeds, second on the same day is blocked.
+    r1 = req(d1, 1)
+    r2 = req(d1, 2)
+    assert usage.claim_daily_nudge(REAL_OWNER, d1, "20261225:abc", r1, "game_over") is True
+    assert usage.claim_daily_nudge(REAL_OWNER, d1, "20261225:abc", r2, "practice_solved") is False
+    assert session.get(UsageRequestRow, r1).daily_prompt_kind == "game_over"
+    assert session.get(UsageRequestRow, r2).daily_prompt_kind is None
+
+    # Day 2 (D1 ignored): second nudge allowed, records 1 prior ignored day.
+    d2 = d1 + timedelta(days=1)
+    assert usage.claim_daily_nudge(REAL_OWNER, d2, "20261226:def", req(d2, 1), "returning_idle") is True
+    user = session.get(UsageUserRow, REAL_OWNER)
+    assert user.daily_nudge_day == d2
+    assert user.daily_nudge_ignored_streak == 1
+
+    # Days D2+1..D2+3 (D2 also ignored): paused without mutating DB state.
+    for offset in (1, 2, 3):
+        paused_day = d2 + timedelta(days=offset)
+        assert (
+            usage.claim_daily_nudge(REAL_OWNER, paused_day, f"{paused_day:%Y%m%d}:x", req(paused_day, 1), "game_over")
+            is False
+        )
+        assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_day == d2
+        assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_ignored_streak == 1
+
+    # Day D2+4: resumes and resets ignored streak.
+    d6 = d2 + timedelta(days=4)
+    assert usage.claim_daily_nudge(REAL_OWNER, d6, "20261230:ghi", req(d6, 1), "practice_solved") is True
+    assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_day == d6
+    assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_ignored_streak == 0
+
+    # Opening today's daily blocks nudging today and resets ignored streak for tomorrow.
+    d7 = d6 + timedelta(days=1)
+    puzzles.start_attempt(REAL_OWNER, "20261230:ghi", daily=True)
+    puzzles.start_attempt(REAL_OWNER, "20261231:jkl", daily=True)
+    assert usage.claim_daily_nudge(REAL_OWNER, d7, "20261231:jkl", req(d7, 1), "game_over") is False
+
+    # Late return (D6+10): never triggers a fresh pause, and prior open kept streak at 0.
+    d16 = d6 + timedelta(days=10)
+    assert usage.claim_daily_nudge(REAL_OWNER, d16, "20270109:mno", req(d16, 1), "returning_untouched") is True
+    assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_ignored_streak == 0

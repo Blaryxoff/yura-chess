@@ -6,6 +6,7 @@ import asyncio
 import hmac
 import json
 import re
+from datetime import date
 from hashlib import sha256
 from typing import Any
 
@@ -27,6 +28,7 @@ from yura_chess.adapters.alice.models import (
     ResponseBody,
 )
 from yura_chess.adapters.alice.webhook import (
+    DAILY_BUTTON_TITLE,
     REVIEW_PROMPT_TEXT,
     _attach_review_prompt,
     _clip_tts,
@@ -44,10 +46,12 @@ from yura_chess.application.command_router import (
     TrainingRequest,
 )
 from yura_chess.application.conversation import ConversationService, ConversationState, PendingAction
+from yura_chess.application.game_service import GameService, RequestContext
 from yura_chess.application.player_identity import UnidentifiedRequestError, owner_key, traffic_source
+from yura_chess.application.puzzle_service import PuzzleService
 from yura_chess.domain.game import PlayerColor
 from yura_chess.main import create_app
-from yura_chess.presentation.feedback_speech import REVIEW_BUTTON_URL, REVIEW_PROMPT
+from yura_chess.presentation.feedback_speech import REVIEW_BUTTON_TITLE, REVIEW_BUTTON_URL, REVIEW_PROMPT
 from yura_chess.presentation.help_speech import HelpState, HelpTopic
 from yura_chess.presentation.move_speech import PAUSE_MARKUP
 from yura_chess.settings import Settings
@@ -233,8 +237,13 @@ async def test_repeat_sessions_and_unknown_commands_do_not_prompt_for_reviews(
                     "/alice/webhook", json=alice_request(1, session_id=f"visit-{index}", new=True, screen=True)
                 )
             ).json()
-            assert "buttons" not in response["response"]
+            buttons = response["response"].get("buttons", [])
+            assert all(button["title"] != REVIEW_BUTTON_TITLE for button in buttons)
             assert REVIEW_PROMPT_TEXT not in response["response"]["text"]
+            if index == 1:
+                assert buttons == [{"title": DAILY_BUTTON_TITLE, "hide": True}]
+            else:
+                assert buttons == []
         failed = (await client.post("/alice/webhook", json=alice_request(2, command="абракадабра", screen=True))).json()
         assert REVIEW_PROMPT_TEXT not in failed["response"]["text"]
 
@@ -362,7 +371,10 @@ async def test_a_resignation_does_not_prompt_for_a_review(
             )
         ).json()
 
-    assert "buttons" not in resigned["response"]
+    buttons = resigned["response"].get("buttons", [])
+    assert all(button["title"] != REVIEW_BUTTON_TITLE for button in buttons)
+    assert buttons == [{"title": DAILY_BUTTON_TITLE, "hide": True}]
+    assert "задача дня" in resigned["response"]["text"]
     assert REVIEW_PROMPT_TEXT not in resigned["response"]["text"]
 
 
@@ -1396,3 +1408,305 @@ async def test_a_revision_race_returns_a_spoken_retry_instead_of_http_500(
 
     assert response.status_code == 200
     assert "Повторите" in response.json()["response"]["text"]
+
+
+async def test_practice_solve_nudges_daily_once_and_repeat_slow_works_without_a_game(
+    session_factory: sessionmaker[Session],
+) -> None:
+    owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+    with session_scope(session_factory) as session:
+        PuzzleRepository(session).start_attempt(owner, "001cr")
+
+    async with build_client(session_factory) as client:
+        solved = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(1, command="слон д семь е восемь", screen=True),
+            )
+        ).json()
+        repeated = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(2, command="повтори ответ", session_state=solved["session_state"], screen=True),
+            )
+        ).json()
+        # Reveal on a second practice puzzle never nudges.
+        opened2 = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(3, command="дай задачу", session_state=repeated["session_state"], screen=True),
+            )
+        ).json()
+        revealed = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(4, command="не знаю", session_state=opened2["session_state"], screen=True),
+            )
+        ).json()
+
+    assert "Для мата в один ход скажите «задача дня»." in solved["response"]["text"]
+    assert solved["response"]["buttons"] == [{"title": DAILY_BUTTON_TITLE, "hide": True}]
+    assert "задача дня" in repeated["response"]["text"]
+    assert "buttons" not in repeated["response"]
+    assert "задача дня" not in revealed["response"]["text"]
+    assert "buttons" not in revealed["response"]
+    with session_scope(session_factory) as session:
+        marked = session.scalars(
+            select(UsageRequestRow).where(UsageRequestRow.daily_prompt_kind == "practice_solved")
+        ).all()
+        assert len(marked) == 1
+
+
+async def test_clean_daily_solve_offers_training_bridge_only_when_review_does_not_win(
+    session_factory: sessionmaker[Session],
+) -> None:
+    owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+    async with build_client(session_factory) as client:
+        opened = (
+            await client.post("/alice/webhook", json=alice_request(1, command="задача дня", new=True, screen=True))
+        ).json()
+        open_puzzle = PuzzleService(session_factory).find_open(owner)
+        assert open_puzzle is not None
+        expected = open_puzzle.expected
+        move_cmd = f"{expected[:2]} {expected[2:4]}"
+        solved = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(2, command=move_cmd, session_state=opened["session_state"], screen=True),
+            )
+        ).json()
+
+    assert "Для тренировки скажите «следующая задача»." in solved["response"]["text"]
+    assert "buttons" not in solved["response"]
+    with session_scope(session_factory) as session:
+        marked = session.scalars(select(UsageRequestRow).where(UsageRequestRow.daily_prompt_kind.is_not(None))).all()
+        assert marked == []
+
+
+async def test_daily_solve_suppresses_training_bridge_when_review_prompt_wins(
+    session_factory: sessionmaker[Session],
+) -> None:
+    owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+    with session_scope(session_factory) as session:
+        session.add(PuzzleProfileRow(owner_key=owner, clean_streak=3))
+        session.flush()
+    async with build_client(session_factory) as client:
+        opened = (
+            await client.post("/alice/webhook", json=alice_request(1, command="задача дня", new=True, screen=True))
+        ).json()
+        open_puzzle = PuzzleService(session_factory).find_open(owner)
+        assert open_puzzle is not None
+        expected = open_puzzle.expected
+        solved = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(
+                    2,
+                    command=f"{expected[:2]} {expected[2:4]}",
+                    session_state=opened["session_state"],
+                    screen=True,
+                ),
+            )
+        ).json()
+
+    assert REVIEW_PROMPT_TEXT in solved["response"]["text"]
+    assert "Для тренировки скажите «следующая задача»." not in solved["response"]["text"]
+    assert solved["response"]["buttons"][0]["title"] == REVIEW_BUTTON_TITLE
+
+
+async def test_returning_idle_without_game_starts_playable_game_with_streak_copy(
+    session_factory: sessionmaker[Session],
+) -> None:
+    from datetime import timedelta
+
+    from yura_chess.application.puzzle_service import _daily_key, _moscow_day
+    from yura_chess.domain.puzzle import PuzzleAttemptStatus
+
+    owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+    yesterday_key = _daily_key(_moscow_day() - timedelta(days=1))
+    with session_scope(session_factory) as session:
+        repo = PuzzleRepository(session)
+        attempt = repo.start_attempt(owner, yesterday_key, daily=True)
+        repo.finish_attempt(
+            owner,
+            yesterday_key,
+            attempt.revision,
+            status=PuzzleAttemptStatus.SOLVED,
+            profile=repo.load_profile(owner, for_update=True),
+            daily_streak=3,
+        )
+
+    async with build_client(session_factory) as client:
+        returned = (
+            await client.post(
+                "/alice/webhook", json=alice_request(1, session_id="return-no-game", new=True, screen=True)
+            )
+        ).json()
+        moved = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(
+                    2,
+                    session_id="return-no-game",
+                    command="пешка е два е четыре",
+                    state=returned["user_state_update"],
+                    session_state=returned["session_state"],
+                ),
+            )
+        ).json()
+
+    assert "Назовите ход полностью" not in returned["response"]["text"]
+    assert "Чтобы продолжить серию, скажите «задача дня»." in returned["response"]["text"]
+    assert returned["response"]["buttons"] == [{"title": DAILY_BUTTON_TITLE, "hide": True}]
+    assert "Ваш ход: пешка e2 e4" in moved["response"]["text"]
+
+
+async def test_returning_idle_with_finished_game_preserves_review_without_creating_throwaway_game(
+    session_factory: sessionmaker[Session],
+    database_engine: Engine,
+) -> None:
+    async with build_client(session_factory) as client:
+        opened = (await client.post("/alice/webhook", json=alice_request(1, new=True))).json()
+        moved = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(
+                    2,
+                    command="пешка е два е четыре",
+                    state=opened["user_state_update"],
+                    session_state=opened["session_state"],
+                ),
+            )
+        ).json()
+        asked = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(
+                    3,
+                    command="сдаюсь",
+                    state=moved["user_state_update"],
+                    session_state=moved["session_state"],
+                ),
+            )
+        ).json()
+        await client.post(
+            "/alice/webhook",
+            json=alice_request(
+                4,
+                command="да",
+                state=moved["user_state_update"],
+                session_state=asked["session_state"],
+            ),
+        )
+        # Clear daily nudge cap to verify returning_idle independently.
+        owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+        with session_scope(session_factory) as session:
+            session.get(UsageUserRow, owner).daily_nudge_day = None
+        returned = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(
+                    1,
+                    session_id="session-return",
+                    new=True,
+                    state=moved["user_state_update"],
+                    screen=True,
+                ),
+            )
+        ).json()
+        reviewed = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(
+                    2,
+                    session_id="session-return",
+                    command="покажи pgn",
+                    state=moved["user_state_update"],
+                    session_state=returned["session_state"],
+                ),
+            )
+        ).json()
+
+    assert games_count(database_engine) == 1
+    assert "С возвращением!" in returned["response"]["text"]
+    assert "разбери партию" in returned["response"]["text"]
+    assert "задача дня" in returned["response"]["text"]
+    assert returned["response"]["buttons"] == [{"title": DAILY_BUTTON_TITLE, "hide": True}]
+    assert "1. e4" in reviewed["response"]["text"]
+
+
+async def test_imperative_solve_clarifies_inside_open_puzzle_without_replacing_or_revealing(
+    session_factory: sessionmaker[Session],
+) -> None:
+    owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+    async with build_client(session_factory) as client:
+        # Outside a puzzle, «реши задачу» opens a practice puzzle.
+        started = (await client.post("/alice/webhook", json=alice_request(1, command="реши задачу", new=True))).json()
+        first_open = PuzzleService(session_factory).find_open(owner)
+        assert first_open is not None
+
+        # Inside a practice puzzle, «реши задачу» and «реши задачу дня» clarify with executable commands.
+        clarify_practice = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(2, command="реши задачу", session_state=started["session_state"]),
+            )
+        ).json()
+        clarify_daily = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(3, command="реши задачу дня", session_state=clarify_practice["session_state"]),
+            )
+        ).json()
+        still_open = PuzzleService(session_factory).find_open(owner)
+        assert still_open is not None and still_open.attempt.puzzle_id == first_open.attempt.puzzle_id
+
+        # Switch to daily puzzle and verify «реши задачу дня» does not trigger daily_retry or reveal.
+        daily_started = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(4, command="задача дня", session_state=clarify_daily["session_state"]),
+            )
+        ).json()
+        clarify_in_daily = (
+            await client.post(
+                "/alice/webhook",
+                json=alice_request(5, command="реши задачу дня", session_state=daily_started["session_state"]),
+            )
+        ).json()
+
+    assert "«подсказка»" in clarify_practice["response"]["text"]
+    assert "«следующая задача»" in clarify_practice["response"]["text"]
+    assert "«подсказка»" in clarify_daily["response"]["text"]
+    assert "«задача дня»" in clarify_daily["response"]["text"]
+    assert "Задача дня уже открыта" in clarify_in_daily["response"]["text"]
+    assert "«повтори задачу»" in clarify_in_daily["response"]["text"]
+    assert "Решение:" not in clarify_in_daily["response"]["text"]
+
+
+def test_store_alice_response_never_overwrites_existing_winning_payload(
+    session_factory: sessionmaker[Session],
+) -> None:
+    owner = owner_key(SecretStr(TEST_IDENTITY_SALT), USER_A, "device-1")
+    ctx = RequestContext(
+        skill_id="skill",
+        session_id="race-session",
+        message_id="1",
+        fingerprint="a" * 64,
+        is_new_session=False,
+        traffic_source="real",
+    )
+    service = GameService(session_factory, FakeEngine())
+    winner = service.store_alice_response_with_prompts(owner, ctx, '{"winner":true}', None)
+    rival = service.store_alice_response_with_prompts(
+        owner,
+        ctx,
+        '{"winner":false}',
+        None,
+        daily_nudge_payload='{"nudged":true}',
+        daily_nudge_placement="game_over",
+        today_msk=date(2026, 12, 25),
+        today_daily_id="20261225:abc",
+    )
+    assert winner == '{"winner":true}'
+    assert rival == '{"winner":true}'

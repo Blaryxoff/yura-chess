@@ -221,6 +221,9 @@ class PuzzleRequest:
     # A Lichess theme the player named, e.g. `mateIn1`; `None` picks by difficulty.
     theme: str | None = None
     retry: PendingPuzzleAction | None = None
+    # True for imperative «реши задачу» / «реши задачу дня», which opens a puzzle
+    # outside puzzle mode but must clarify inside an active puzzle.
+    ambiguous_in_puzzle: bool = False
 
 
 class ScreenWish(StrEnum):
@@ -1162,6 +1165,14 @@ _REVIEW_PATTERNS: tuple[tuple[ReviewQuestion, re.Pattern[str]], ...] = (
 
 _PUZZLE_START_VERBS = r"дай|давай|покажи|предложи|начни|запусти|открой|хочу|можно|решать|решить|решим|порешаем"
 _DAILY_TARGET = r"задач[ау] (?:дня|на сегодня)|(?:сегодняшн(?:яя|юю)|ежедневн(?:ая|ую)) задач[ау]"
+_IMPERATIVE_DAILY = re.compile(
+    rf"^(?:(?:алиса|юра) )?(?:пожалуйста )?реши (?:мне )?(?:пожалуйста )?"
+    rf"(?:{_DAILY_TARGET})(?: на сегодня| на мат в (?:один|1)(?: ход)?)?(?: пожалуйста)?$"
+)
+_IMPERATIVE_START = re.compile(
+    r"^(?:(?:алиса|юра) )?(?:пожалуйста )?реши (?:мне )?(?:пожалуйста )?"
+    r"(?:шахматн\w* )?(?:задач[ау]|задачк[ау]|головоломк[ау])(?: пожалуйста)?$"
+)
 
 
 # Puzzle phrases are read before the game commands: «еще задачу» would otherwise
@@ -1592,6 +1603,10 @@ def parse_puzzle(text: str) -> PuzzleRequest | None:
         return PuzzleRequest(PuzzleQuestion.DAILY_EXPIRED)
     if _DAILY_UNAVAILABLE.search(text) and not _REFUSAL_WORD.search(text):
         return PuzzleRequest(PuzzleQuestion.DAILY_UNAVAILABLE)
+    if _IMPERATIVE_DAILY.fullmatch(text):
+        return PuzzleRequest(PuzzleQuestion.DAILY, ambiguous_in_puzzle=True)
+    if _IMPERATIVE_START.fullmatch(text):
+        return PuzzleRequest(PuzzleQuestion.START, ambiguous_in_puzzle=True)
     for question, pattern in _PUZZLE_PATTERNS:
         if not pattern.search(text) or _puzzle_refused(question, text):
             continue

@@ -333,6 +333,8 @@ class UsageUserRow(Base):
     review_prompted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     review_prompt_count: Mapped[int] = mapped_column(Integer, server_default="0")
     review_prompts_disabled: Mapped[bool] = mapped_column(Boolean, server_default="0")
+    daily_nudge_day: Mapped[date | None] = mapped_column(Date, nullable=True)
+    daily_nudge_ignored_streak: Mapped[int] = mapped_column(SmallInteger, server_default="0")
 
 
 class UsageRequestRow(Base):
@@ -355,6 +357,7 @@ class UsageRequestRow(Base):
     resolution_status: Mapped[str | None] = mapped_column(String(16))
     routing_outcome: Mapped[str | None] = mapped_column(String(24))
     review_prompt_kind: Mapped[str | None] = mapped_column(String(16))
+    daily_prompt_kind: Mapped[str | None] = mapped_column(String(24))
     player_move_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime)
 

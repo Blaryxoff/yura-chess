@@ -115,7 +115,7 @@ class ItemsListCard(_AliceModel):
 
 class ResponseButton(_AliceModel):
     title: str = Field(max_length=64)
-    url: str = Field(max_length=1024)
+    url: str | None = Field(default=None, max_length=1024)
     hide: bool = True
 
 

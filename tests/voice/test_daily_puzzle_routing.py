@@ -103,9 +103,31 @@ def test_decline_only_answers_the_pending_puzzle_help_question(phrase: str) -> N
     assert confirmation_answer(phrase, CommandKind.RESIGN) is None
 
 
-@pytest.mark.parametrize("phrase", ["не хочу задачу дня", "не открывай задачу дня", "не хочу следующую задачу"])
+@pytest.mark.parametrize(
+    "phrase", ["не хочу задачу дня", "не открывай задачу дня", "не хочу следующую задачу", "не реши задачу"]
+)
 def test_negated_requests_do_not_open_puzzles(phrase: str) -> None:
     assert route(phrase, chess.Board()).puzzle is None
+
+
+@pytest.mark.parametrize(
+    ("phrase", "question"),
+    [
+        ("реши задачу", PuzzleQuestion.START),
+        ("алиса реши задачу", PuzzleQuestion.START),
+        ("реши пожалуйста задачу", PuzzleQuestion.START),
+        ("реши задачу дня", PuzzleQuestion.DAILY),
+        ("алиса реши задачу дня", PuzzleQuestion.DAILY),
+        ("реши сегодняшнюю задачу", PuzzleQuestion.DAILY),
+    ],
+)
+def test_imperative_solve_phrases_route_as_ambiguous_in_puzzle(phrase: str, question: PuzzleQuestion) -> None:
+    for board in (None, chess.Board()):
+        command = route(phrase, board)
+        assert command.kind is CommandKind.PUZZLE
+        assert command.puzzle is not None
+        assert command.puzzle.question is question
+        assert command.puzzle.ambiguous_in_puzzle is True
 
 
 @pytest.mark.parametrize(

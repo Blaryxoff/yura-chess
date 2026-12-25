@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Protocol
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -42,7 +42,7 @@ from yura_chess.application.game_service import (
     MoveSearch,
     RequestContext,
 )
-from yura_chess.application.puzzle_service import OpenPuzzle, PuzzleService
+from yura_chess.application.puzzle_service import OpenPuzzle, PuzzleReply, PuzzleService
 from yura_chess.application.review_service import ReviewService
 from yura_chess.application.training_service import PositionSearch, TrainingService
 from yura_chess.domain.game import EngineSettings, GameMode, GameState, GameStatus, PlayerColor
@@ -152,6 +152,12 @@ def _new_session_welcome(speech: Speech) -> Speech:
     return Speech.of(f"{_WELCOME} {speech.text}")
 
 
+def _puzzle_variant(reply: PuzzleReply) -> ReplyVariant | None:
+    if reply.variant_speech is None:
+        return None
+    return ReplyVariant(speech=reply.variant_speech, daily_placement=reply.daily_placement)
+
+
 @dataclass(frozen=True, slots=True)
 class ConversationState:
     game_id: str | None = None
@@ -184,6 +190,17 @@ class PendingAction:
 
 
 @dataclass(frozen=True, slots=True)
+class ReplyVariant:
+    """Alternative reply selected atomically by the transport/storage prompt gate."""
+
+    speech: Speech
+    last_reply: str | None = None
+    # Non-None marks a metered daily-puzzle discovery nudge; None marks a
+    # non-promotional fallback suffix (e.g. reverse bridge after a daily solve).
+    daily_placement: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ConversationReply:
     speech: Speech
     state: ConversationState
@@ -209,6 +226,7 @@ class ConversationReply:
     # answer carrying both plies is heard as both.
     engine_sound: SoundEvent | None = None
     review_requested: bool = False
+    variant: ReplyVariant | None = None
 
 
 class ChessEngine(MoveSearch, PositionSearch, Protocol):
@@ -291,22 +309,34 @@ class ConversationService:
             else:
                 reply = await self._handle(owner_key, utterance, request, prior_state, preferences)
                 reply = self._with_stuck_example(owner_key, utterance, prior_state, reply)
-        if route(utterance).kind not in {CommandKind.REPEAT_REPLY, CommandKind.REPEAT_SLOW}:
+        record_repeat = route(utterance).kind not in {CommandKind.REPEAT_REPLY, CommandKind.REPEAT_SLOW}
+        if record_repeat:
             # Stored before the pauses are added, so a repeat reads words rather
             # than speech markup.
             reply = replace(reply, state=replace(reply.state, last_reply=reply.speech.spoken()[:512]))
         # A settings command answers with the preferences it just stored.
         effective = reply.preferences or preferences
-        speech = add_pauses(reply.speech, effective.pause_style)
-        speech = add_move_sounds(
-            speech,
+        speech = self._format_speech(reply.speech, reply, effective)
+        variant = reply.variant
+        if variant is not None:
+            variant_last = variant.speech.spoken()[:512] if record_repeat else reply.state.last_reply
+            variant = replace(
+                variant,
+                speech=self._format_speech(variant.speech, reply, effective),
+                last_reply=variant_last,
+            )
+        return replace(reply, speech=speech, preferences=effective, variant=variant)
+
+    def _format_speech(self, speech: Speech, reply: ConversationReply, preferences: PlayerPreferences) -> Speech:
+        paused = add_pauses(speech, preferences.pause_style)
+        return add_move_sounds(
+            paused,
             reply.sound,
             reply.player_sound,
             reply.engine_sound,
-            effective.sounds_enabled,
+            preferences.sounds_enabled,
             self._sounds,
         )
-        return replace(reply, speech=speech, preferences=effective)
 
     def _preferences(self, owner_key: str) -> PlayerPreferences:
         with session_scope(self._session_factory) as session:
@@ -330,8 +360,8 @@ class ConversationService:
         response_payload: str,
         game_id: str | None,
         review_requested: bool = False,
-    ) -> None:
-        self._games.store_alice_response(owner_key, request, response_payload, game_id, review_requested)
+    ) -> str:
+        return self._games.store_alice_response(owner_key, request, response_payload, game_id, review_requested)
 
     def store_response_with_review_prompt(
         self,
@@ -348,6 +378,38 @@ class ConversationService:
             prompted_response_payload,
             game_id,
         )
+
+    def store_response_with_prompts(
+        self,
+        owner_key: str,
+        request: RequestContext,
+        base_payload: str,
+        game_id: str | None,
+        *,
+        review_requested: bool = False,
+        review_prompt_payload: str | None = None,
+        daily_nudge_payload: str | None = None,
+        daily_nudge_placement: str | None = None,
+        today_msk: date | None = None,
+        today_daily_id: str | None = None,
+        fallback_payload: str | None = None,
+    ) -> str:
+        return self._games.store_alice_response_with_prompts(
+            owner_key,
+            request,
+            base_payload,
+            game_id,
+            review_requested=review_requested,
+            review_prompt_payload=review_prompt_payload,
+            daily_nudge_payload=daily_nudge_payload,
+            daily_nudge_placement=daily_nudge_placement,
+            today_msk=today_msk,
+            today_daily_id=today_daily_id,
+            fallback_payload=fallback_payload,
+        )
+
+    def today_daily_target(self) -> tuple[date, str]:
+        return self._puzzles.today_daily_target()
 
     async def _handle(
         self,
@@ -391,9 +453,36 @@ class ConversationService:
                     self._with_game(state, candidate),
                     pending_action=PendingAction(CommandKind.CONTINUE, ""),
                 )
+                resume_speech = self._resume_prompt(candidate, request.timezone, preferences.notation_style)
+                variant: ReplyVariant | None = None
+                if candidate.last_player_move_at is None and not _engine_to_move(candidate, candidate.board()):
+                    tail = self._daily_nudge_tail(owner_key)
+                    variant = ReplyVariant(
+                        speech=_new_session_welcome(Speech.of(f"{resume_speech.text} {tail}")),
+                        daily_placement="returning_untouched",
+                    )
                 return ConversationReply(
-                    _new_session_welcome(self._resume_prompt(candidate, request.timezone, preferences.notation_style)),
+                    _new_session_welcome(resume_speech),
                     prompt_state,
+                    variant=variant,
+                )
+            if game is not None:
+                # A returning launch whose stored game_id already ended: greet without
+                # creating a throwaway game and keep the finished game available for review.
+                self._record(owner_key, route(""), game.board(), request, state.pending_action)
+                body = (
+                    "С возвращением! Скажите «новая игра» или «разбери партию»."
+                    if game.moves
+                    else "С возвращением! Скажите «новая игра»."
+                )
+                tail = self._daily_nudge_tail(owner_key)
+                return ConversationReply(
+                    _new_session_welcome(Speech.of(body)),
+                    self._with_game(state, game),
+                    variant=ReplyVariant(
+                        speech=_new_session_welcome(Speech.of(f"{body} {tail}")),
+                        daily_placement="returning_idle",
+                    ),
                 )
 
         board = game.board() if game is not None else None
@@ -501,6 +590,16 @@ class ConversationService:
                 Speech.of(state.last_reply) if state.last_reply is not None else Speech.of("Пока нечего повторять.")
             )
             return ConversationReply(speech, state)
+        if routed.kind is CommandKind.REPEAT_SLOW:
+            if state.last_reply is None:
+                return ConversationReply(
+                    Speech.of("Пока нечего повторять."),
+                    self._with_game(next_state, game) if game is not None else next_state,
+                )
+            return ConversationReply(
+                self._slow_repeat(state.last_reply),
+                self._with_game(next_state, game) if game is not None else next_state,
+            )
 
         if (
             help_navigation is None
@@ -650,9 +749,23 @@ class ConversationService:
                         cancelled_state,
                     )
                 if confirmed.kind is CommandKind.CONTINUE:
+                    base_decline = "Хорошо. Скажите «новая игра», если хотите начать другую."
+                    decline_variant: ReplyVariant | None = None
+                    if (
+                        game is not None
+                        and game.last_player_move_at is None
+                        and board is not None
+                        and not _engine_to_move(game, board)
+                    ):
+                        tail = self._daily_nudge_tail(owner_key)
+                        decline_variant = ReplyVariant(
+                            speech=Speech.of(f"{base_decline} {tail}"),
+                            daily_placement="continue_declined",
+                        )
                     return ConversationReply(
-                        Speech.of("Хорошо. Скажите «новая игра», если хотите начать другую."),
+                        Speech.of(base_decline),
                         cancelled_state,
+                        variant=decline_variant,
                     )
                 if confirmed.kind is CommandKind.TRAINING:
                     return ConversationReply(Speech.of("Хорошо. Продолжаем без подсказок."), cancelled_state)
@@ -736,6 +849,27 @@ class ConversationService:
                     self._review.dictate(owner_key, reviewed, review_step),
                     replace(self._with_game(next_state, reviewed), reviewing=True),
                 )
+        if open_puzzle is not None and routed.puzzle is not None and routed.puzzle.ambiguous_in_puzzle:
+            in_daily = ":" in open_puzzle.attempt.puzzle_id
+            if routed.puzzle.question is PuzzleQuestion.DAILY:
+                prompt_text = (
+                    "Задача дня уже открыта. Скажите «подсказка» или «повтори задачу»."
+                    if in_daily
+                    else "Вы хотите подсказку по текущей задаче или перейти к задаче дня? "
+                    "Скажите «подсказка» или «задача дня»."
+                )
+            else:
+                prompt_text = (
+                    "Вы хотите подсказку или повторить задачу? Скажите «подсказка» или «повтори задачу»."
+                    if in_daily
+                    else "Вы хотите подсказку или другую задачу? Скажите «подсказка» или «следующая задача»."
+                )
+            return self._with_puzzle_card(
+                owner_key,
+                ConversationReply(Speech.of(prompt_text), next_state),
+                preferences,
+            )
+
         if (
             routed.puzzle is not None
             and routed.puzzle.question is PuzzleQuestion.DAILY
@@ -999,10 +1133,6 @@ class ConversationService:
                     pending_action=PendingAction(CommandKind.NEW_GAME, utterance[:255]),
                 ),
             )
-        if routed.kind is CommandKind.REPEAT_SLOW:
-            if state.last_reply is None:
-                return ConversationReply(Speech.of("Пока нечего повторять."), self._with_game(next_state, game))
-            return ConversationReply(self._slow_repeat(state.last_reply), self._with_game(next_state, game))
         if routed.kind is CommandKind.REPEAT_HEARD:
             heard = routed.heard or "пока ничего"
             return ConversationReply(Speech.of(f"Я услышал: {heard}."), self._with_game(next_state, game))
@@ -1158,7 +1288,12 @@ class ConversationService:
             return ConversationReply(answered.speech, state, sound=answered.sound)
         if routed.kind is CommandKind.MOVE and routed.move is not None:
             played = self._puzzles.play(owner_key, open_puzzle, routed.move, request)
-            return ConversationReply(played.speech, state, sound=played.sound)
+            return ConversationReply(
+                played.speech,
+                state,
+                sound=played.sound,
+                variant=_puzzle_variant(played),
+            )
         if routed.kind is CommandKind.ILLEGAL_MOVE:
             text = routed.explanation.text if routed.explanation is not None else "Так пойти нельзя."
             return ConversationReply(Speech.of(text), state)
@@ -1250,6 +1385,7 @@ class ConversationService:
         unsolved = self._puzzles.find_open(owner_key)
         if unsolved is not None:
             self._puzzles.abandon(owner_key, unsolved)
+        returning = request.is_new_session and not utterance.strip() and self._has_prior_activity(owner_key)
         # The normaliser's text, not the raw one: «чёрными» only spells «черн» once
         # the ё is folded, and a missed colour silently starts the wrong game.
         spoken = normalize(utterance).text
@@ -1266,6 +1402,18 @@ class ConversationService:
         side = "черными" if player_color is PlayerColor.BLACK else "белыми"
         reply = self._turn_reply(owner_key, result, state, preferences)
         if request.is_new_session and not utterance.strip():
+            if returning:
+                body = f"Новая партия. Вы играете {side}. {reply.speech.text}"
+                tail = self._daily_nudge_tail(owner_key)
+                return replace(
+                    reply,
+                    speech=_new_session_welcome(Speech.of(body)),
+                    sound=_opening_sound(reply),
+                    variant=ReplyVariant(
+                        speech=_new_session_welcome(Speech.of(f"{body} {tail}")),
+                        daily_placement="returning_idle",
+                    ),
+                )
             return replace(
                 reply,
                 speech=Speech.of(
@@ -1404,9 +1552,8 @@ class ConversationService:
         # echo announces is the player's own and needs the same guard.
         if echoed is not None and echoed.endswith(" Шах.") and commentary is not None and "шах" in commentary.lower():
             commentary = None
-        speech = compose_turn(
-            result, board_before_engine, preferences.notation_style, commentary, _harder_level(result, loaded)
-        )
+        harder_level = _harder_level(result, loaded)
+        speech = compose_turn(result, board_before_engine, preferences.notation_style, commentary, harder_level)
         if (
             preferences.detail_level is DetailLevel.DETAILED
             and _player_to_move(result)
@@ -1415,13 +1562,35 @@ class ConversationService:
             speech = Speech.of(f"{speech.text} Сейчас ваш ход.")
         if echoed is not None:
             speech = Speech.of(f"{PLAYER_MOVE_PREFIX}{echoed} {speech.text}")
+        variant: ReplyVariant | None = None
+        if result.outcome is not None and not result.replayed:
+            nudged = compose_turn(
+                result,
+                board_before_engine,
+                preferences.notation_style,
+                commentary,
+                harder_level,
+                daily_nudge=True,
+            )
+            if echoed is not None:
+                nudged = Speech.of(f"{PLAYER_MOVE_PREFIX}{echoed} {nudged.text}")
+            variant = ReplyVariant(speech=nudged, daily_placement="game_over")
         return ConversationReply(
             speech,
             self._state_from_turn(state, result),
             result,
             player_sound=_player_sound(result, board_after_player),
             engine_sound=_engine_sound(result),
+            variant=variant,
         )
+
+    def _has_prior_activity(self, owner_key: str) -> bool:
+        return self._games.find_latest_game(owner_key) is not None or self._puzzles.has_any_attempt(owner_key)
+
+    def _daily_nudge_tail(self, owner_key: str) -> str:
+        if self._puzzles.yesterday_streak(owner_key) > 0:
+            return "Чтобы продолжить серию, скажите «задача дня»."
+        return "Для мата в один ход скажите «задача дня»."
 
     def _commentary(
         self,

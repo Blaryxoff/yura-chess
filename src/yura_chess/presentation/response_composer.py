@@ -51,6 +51,9 @@ _DRAW_TEXTS: dict[GameEnd, str] = {
 }
 
 NEXT_STEP_PROMPT = "Теперь можно разобрать партию, начать новую игру или решить задачу."
+NEXT_STEP_DAILY_PROMPT = (
+    "Теперь можно разобрать партию или начать новую игру. Для мата в один ход скажите «задача дня»."
+)
 HARDER_REMATCH_COMMAND = "реванш сложнее"
 
 
@@ -60,6 +63,7 @@ def compose_turn(
     notation: NotationStyle = NotationStyle.FULL,
     commentary: str | None = None,
     harder_level: int | None = None,
+    daily_nudge: bool = False,
 ) -> Speech:
     """Say what the turn did; `board_before` is the position the engine moved in.
 
@@ -73,11 +77,16 @@ def compose_turn(
         move_text = move_text.removesuffix(" Мат.")
     if commentary is not None and "Шах." in move_text and "шах" in commentary.lower():
         commentary = None
-    prompt = NEXT_STEP_PROMPT if result.outcome is not None else None
+    prompt = (NEXT_STEP_DAILY_PROMPT if daily_nudge else NEXT_STEP_PROMPT) if result.outcome is not None else None
     if prompt is not None and harder_level is not None:
+        tail = (
+            "Еще можно разобрать партию. Для мата в один ход скажите «задача дня»."
+            if daily_nudge
+            else "Еще можно разобрать партию или решить задачу."
+        )
         prompt = (
             f"Можно сыграть реванш посложнее — на уровне {harder_level}. "
-            f"Для этого скажите: «{HARDER_REMATCH_COMMAND}». Еще можно разобрать партию или решить задачу."
+            f"Для этого скажите: «{HARDER_REMATCH_COMMAND}». {tail}"
         )
     parts = [text for text in (move_text, outcome_text, commentary, prompt) if text]
     if not parts:

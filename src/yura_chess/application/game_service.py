@@ -19,6 +19,7 @@ import json
 import logging
 import uuid
 from dataclasses import dataclass, replace
+from datetime import date
 from enum import StrEnum
 from typing import Literal, Protocol
 
@@ -312,15 +313,14 @@ class GameService:
         response_payload: str,
         game_id: str | None,
         review_requested: bool = False,
-    ) -> None:
-        with session_scope(self._session_factory) as session:
-            repository = GameRepository(session)
-            replay, _ = self._claim(repository, request, owner_key, game_id)
-            repository.store_alice_response(replay, response_payload, game_id)
-            if review_requested:
-                FeedbackRepository(session).record_prompt(
-                    owner_key, usage_request_key(request.skill_id, request.session_id, request.message_id), "requested"
-                )
+    ) -> str:
+        return self.store_alice_response_with_prompts(
+            owner_key,
+            request,
+            response_payload,
+            game_id,
+            review_requested=review_requested,
+        )
 
     def store_alice_response_with_review_prompt(
         self,
@@ -330,20 +330,66 @@ class GameService:
         prompted_response_payload: str,
         game_id: str | None,
     ) -> bool:
+        chosen = self.store_alice_response_with_prompts(
+            owner_key,
+            request,
+            response_payload,
+            game_id,
+            review_prompt_payload=prompted_response_payload,
+        )
+        return chosen == prompted_response_payload
+
+    def store_alice_response_with_prompts(
+        self,
+        owner_key: str,
+        request: RequestContext,
+        base_payload: str,
+        game_id: str | None,
+        *,
+        review_requested: bool = False,
+        review_prompt_payload: str | None = None,
+        daily_nudge_payload: str | None = None,
+        daily_nudge_placement: str | None = None,
+        today_msk: date | None = None,
+        today_daily_id: str | None = None,
+        fallback_payload: str | None = None,
+    ) -> str:
+        """Atomically choose and persist one Alice response without overwriting a rival delivery."""
         with session_scope(self._session_factory) as session:
             repository = GameRepository(session)
             replay, _ = self._claim(repository, request, owner_key, game_id)
-            prompted = UsageRepository(session).claim_review_prompt(owner_key)
-            if prompted:
-                FeedbackRepository(session).record_prompt(
-                    owner_key, usage_request_key(request.skill_id, request.session_id, request.message_id), "automatic"
-                )
-            repository.store_alice_response(
-                replay,
-                prompted_response_payload if prompted else response_payload,
-                game_id,
+            existing = repository.read_locked_alice_response(
+                request.skill_id,
+                request.session_id,
+                request.message_id,
             )
-            return prompted
+            if existing is not None:
+                return existing
+            request_key = usage_request_key(request.skill_id, request.session_id, request.message_id)
+            if review_requested:
+                FeedbackRepository(session).record_prompt(owner_key, request_key, "requested")
+            chosen = base_payload
+            usage = UsageRepository(session)
+            if review_prompt_payload is not None and usage.claim_review_prompt(owner_key):
+                FeedbackRepository(session).record_prompt(owner_key, request_key, "automatic")
+                chosen = review_prompt_payload
+            elif (
+                daily_nudge_payload is not None
+                and daily_nudge_placement is not None
+                and today_msk is not None
+                and today_daily_id is not None
+                and usage.claim_daily_nudge(
+                    owner_key,
+                    today_msk,
+                    today_daily_id,
+                    request_key,
+                    daily_nudge_placement,
+                )
+            ):
+                chosen = daily_nudge_payload
+            elif fallback_payload is not None:
+                chosen = fallback_payload
+            return repository.store_alice_response(replay, chosen, game_id)
 
     def set_level(self, owner_key: str, game_id: str, skill_level: int, request: RequestContext) -> LevelChange:
         def change_level(session: Session) -> LevelChange:

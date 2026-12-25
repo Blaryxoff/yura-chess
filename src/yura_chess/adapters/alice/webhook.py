@@ -14,7 +14,7 @@ import hmac
 import json
 import logging
 import re
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hashlib import sha256
 from time import monotonic
 from typing import Literal
@@ -93,6 +93,7 @@ logger = logging.getLogger(__name__)
 # What the card path leaves the webhook for serialising the answer it already has.
 CARD_DEADLINE_MARGIN_SECONDS = 0.2
 REVIEW_PROMPT_TEXT = REVIEW_PROMPT.text
+DAILY_BUTTON_TITLE = "Задача дня"
 
 # The two speech directives the presentation layer emits; each is atomic to Alice.
 _MARKUP = re.compile(r'<speaker audio="[^"]*">|sil <\[\d+\]>')
@@ -137,22 +138,52 @@ def build_router() -> APIRouter:
                     try:
                         game_id = turn.game_id if turn is not None else _response_game_id(response)
                         response_payload = response.model_dump_json(exclude_none=True)
+                        review_prompt_payload: str | None = None
                         if review_prompt_moment:
                             prompted_response = _attach_review_prompt(
                                 response.model_copy(deep=True), payload.has_screen
                             )
-                            if conversation.store_response_with_review_prompt(
-                                owner,
-                                context,
-                                response_payload,
-                                prompted_response.model_dump_json(exclude_none=True),
-                                game_id,
-                            ):
-                                response = prompted_response
-                        else:
-                            conversation.store_response(
-                                owner, context, response_payload, game_id, reply is not None and reply.review_requested
+                            review_prompt_payload = prompted_response.model_dump_json(exclude_none=True)
+                        daily_nudge_payload: str | None = None
+                        daily_nudge_placement: str | None = None
+                        today_msk = None
+                        today_daily_id: str | None = None
+                        fallback_payload: str | None = None
+                        if reply is not None and reply.variant is not None:
+                            variant_reply = replace(
+                                reply,
+                                speech=reply.variant.speech,
+                                state=replace(
+                                    reply.state, last_reply=reply.variant.last_reply or reply.state.last_reply
+                                ),
                             )
+                            variant_response = _compose(payload, variant_reply, settings.identity_salt)
+                            variant_response.response.card = response.response.card
+                            if reply.review_requested and payload.has_screen:
+                                _attach_review_button(variant_response)
+                            if reply.variant.daily_placement is not None:
+                                if payload.has_screen:
+                                    _attach_daily_button(variant_response)
+                                daily_nudge_payload = variant_response.model_dump_json(exclude_none=True)
+                                daily_nudge_placement = reply.variant.daily_placement
+                                today_msk, today_daily_id = conversation.today_daily_target()
+                            else:
+                                fallback_payload = variant_response.model_dump_json(exclude_none=True)
+                        chosen_payload = conversation.store_response_with_prompts(
+                            owner,
+                            context,
+                            response_payload,
+                            game_id,
+                            review_requested=reply is not None and reply.review_requested,
+                            review_prompt_payload=review_prompt_payload,
+                            daily_nudge_payload=daily_nudge_payload,
+                            daily_nudge_placement=daily_nudge_placement,
+                            today_msk=today_msk,
+                            today_daily_id=today_daily_id,
+                            fallback_payload=fallback_payload,
+                        )
+                        if chosen_payload != response_payload:
+                            response = AliceResponse.model_validate_json(chosen_payload)
                     except Exception:  # noqa: BLE001 - the answer and chess mutation already succeeded
                         logger.warning("alice replay response cache write failed", exc_info=True)
                 return response
@@ -179,6 +210,13 @@ def _review_prompt_moment(payload: AliceRequest, reply: ConversationReply) -> bo
 def _attach_review_button(response: AliceResponse) -> None:
     response.response.buttons = [
         ResponseButton(title=REVIEW_BUTTON_TITLE, url=REVIEW_BUTTON_URL, hide=True),
+        *(response.response.buttons or []),
+    ]
+
+
+def _attach_daily_button(response: AliceResponse) -> None:
+    response.response.buttons = [
+        ResponseButton(title=DAILY_BUTTON_TITLE, hide=True),
         *(response.response.buttons or []),
     ]
 
