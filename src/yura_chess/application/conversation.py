@@ -1819,6 +1819,12 @@ class ConversationService:
             if contains_multiple_moves(normalized):
                 return Speech.of("Я услышал несколько ходов. Назовите только свой.")
             recognized = recognize(normalized.signature)
+            if recognized.piece is not None:
+                recognized_type = chess.Piece.from_symbol(recognized.piece).piece_type
+                if not board.pieces(recognized_type, board.turn):
+                    return Speech.of(
+                        f"У вас на доске нет {_spoken_piece_genitive(recognized.piece)}. Назовите другой ход."
+                    )
             if recognized.piece is not None and recognized.destination is None:
                 return Speech.of(f"Куда пойти {_spoken_piece(recognized.piece)}?")
             if recognized.destination is not None:
@@ -1832,10 +1838,15 @@ class ConversationService:
                     return Speech.of(f"Куда пойти {_spoken_piece(piece.symbol().upper())} с {recognized.destination}?")
                 if recognized.piece is not None:
                     piece_type = chess.Piece.from_symbol(recognized.piece).piece_type
-                    if not board.pieces(piece_type, board.turn):
-                        return Speech.of(
-                            f"У вас на доске нет {_spoken_piece_genitive(recognized.piece)}. Назовите другой ход."
-                        )
+                    reaching = [
+                        move
+                        for move in board.legal_moves
+                        if move.to_square == square_index and board.piece_type_at(move.from_square) == piece_type
+                    ]
+                    if reaching:
+                        if recognized.capture and not any(board.is_capture(move) for move in reaching):
+                            return Speech.of(f"На {recognized.destination} брать некого.")
+                        return Speech.of("Назовите ход целиком: откуда и куда.")
                     piece_name = PIECE_NAMES[piece_type].capitalize()
                     return Speech.of(
                         f"{piece_name} на {recognized.destination} не стоит и туда не доходит. Назовите ход точнее."

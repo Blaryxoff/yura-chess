@@ -161,7 +161,7 @@ def _explain_king_safety(board: chess.Board, move: chess.Move) -> Explanation:
     if board.is_check():
         return Explanation(
             IllegalReason.DOES_NOT_ADDRESS_CHECK,
-            f"Королю шах, ход {source} {destination} от него не спасает. Уйдите из-под шаха или защитите короля.",
+            f"После хода {source} {destination} ваш король останется под шахом. Выберите другой ход.",
             source=source,
             destination=destination,
         )
@@ -188,6 +188,13 @@ def _explain_pawn(board: chess.Board, piece: chess.Piece, source: int, destinati
     rank_delta = chess.square_rank(destination) - chess.square_rank(source)
 
     if file_delta == 0:
+        if rank_delta * forward < 0:
+            return Explanation(
+                IllegalReason.PAWN_RULE,
+                f"С {source_name} на {destination_name} нельзя. Пешка назад не ходит.",
+                source=source_name,
+                destination=destination_name,
+            )
         if board.piece_at(destination) is not None:
             return Explanation(
                 IllegalReason.PAWN_RULE,
@@ -210,13 +217,6 @@ def _explain_pawn(board: chess.Board, piece: chess.Piece, source: int, destinati
                 source=source_name,
                 destination=destination_name,
                 blocker=_name(blocker),
-            )
-        if rank_delta * forward < 0:
-            return Explanation(
-                IllegalReason.PAWN_RULE,
-                f"С {source_name} на {destination_name} нельзя. Пешка назад не ходит.",
-                source=source_name,
-                destination=destination_name,
             )
         return Explanation(
             IllegalReason.PAWN_RULE,

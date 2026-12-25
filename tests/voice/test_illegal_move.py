@@ -122,8 +122,8 @@ def test_a_move_that_ignores_the_current_check_is_explained() -> None:
     explanation = _explain("ладья аш один аш два", IN_CHECK_FEN)
 
     assert explanation.reason is IllegalReason.DOES_NOT_ADDRESS_CHECK
-    assert "шах" in explanation.text
-    assert "Уйдите из-под шаха" in explanation.text
+    assert "шахом" in explanation.text
+    assert "Выберите другой ход" in explanation.text
 
 
 def test_pawn_does_not_capture_forward() -> None:
@@ -166,6 +166,11 @@ def test_pawn_moving_backwards_is_explained_directly() -> None:
 
     assert explanation.reason is IllegalReason.PAWN_RULE
     assert "назад не ходит" in explanation.text
+
+    occupied_back = chess.Board("4k3/8/8/8/4P3/4p3/8/4K3 w - - 0 1")
+    back_into_enemy = explain(RecognizedMove(piece="P", source="e4", destination="e3"), occupied_back)
+    assert back_into_enemy.reason is IllegalReason.PAWN_RULE
+    assert "назад не ходит" in back_into_enemy.text
 
 
 def test_a_claimed_capture_on_a_quiet_move_says_the_square_is_empty() -> None:

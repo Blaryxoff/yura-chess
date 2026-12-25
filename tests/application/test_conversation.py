@@ -3957,10 +3957,19 @@ async def test_clarification_handles_unreachable_piece_missing_piece_and_promoti
     unreachable = await conversation.handle(OWNER, "конь е пять", context(2), started.state)
     assert unreachable.speech.text == "Конь на e5 не стоит и туда не доходит. Назовите ход точнее."
 
+    quiet_capture = await conversation.handle(OWNER, "пешка бьет е четыре", context(10), started.state)
+    assert quiet_capture.speech.text == "На e4 брать некого."
+    wrong_source_file = await conversation.handle(OWNER, "конь бэ эф три", context(11), started.state)
+    assert wrong_source_file.speech.text == "Назовите ход целиком: откуда и куда."
+
     with session_scope(session_factory) as session:
         no_knight = GameRepository(session).create_game(
             OWNER, PlayerColor.WHITE, initial_fen="4k3/8/8/8/8/8/8/4K3 w - - 0 1"
         )
+    missing_bare = await conversation.handle(
+        OWNER, "конь", context(12), ConversationState(no_knight.id, no_knight.revision)
+    )
+    assert missing_bare.speech.text == "У вас на доске нет коня. Назовите другой ход."
     missing = await conversation.handle(
         OWNER, "конь е пять", context(3), ConversationState(no_knight.id, no_knight.revision)
     )
