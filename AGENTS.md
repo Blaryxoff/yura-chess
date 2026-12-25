@@ -29,7 +29,7 @@ Before implementation, read the active product and dev plans under `docs/plans/`
 
 - Implement one `### Task N` from the active Ralphex dev plan at a time.
 - Tests run automatically after code changes: focused tests first, then the full configured suite.
-- Add tests with every voice phrase, state transition, rule diagnostic, and regression.
+- Keep regression coverage for every uncovered voice phrase, state transition, rule diagnostic, and subtle defect: assess uncovered risk rather than diff size, group new phrases and scenarios into existing parameterized tables instead of creating tiny standalone files, and skip new tests for genuinely non-functional edits or behavior already caught by existing checks.
 - Prefer captured Alice ASR transcripts over invented synonyms.
 - Captured ASR transcripts are test evidence, not public copy. Keep malformed recognizer output in regression tests or
   technical documentation; public site examples use correctly written player phrases.
