@@ -97,7 +97,7 @@ MAX_SKILL_LEVEL = MAX_LEVEL
 # One rematch step up is two of the twenty engine levels: less is not audible.
 REMATCH_LEVEL_STEP = 2
 STUCK_TURNS_BEFORE_EXAMPLE = 2
-_YOUR_TURN_NUDGE = "Ваш ход. Назовите фигуру и поле назначения."
+_YOUR_TURN_NUDGE = "Ваш ход. Скажите, какой фигурой и куда пойти."
 _FIRST_TURN_NUDGED = frozenset({"давай", "ваш ход", "шах"})
 
 _BLACK = re.compile(r"\bчерн")
@@ -117,15 +117,13 @@ _PERSONA_ANSWERS = {
 }
 _SCREEN_BIGGER_ANSWER = "На весь экран переключить не могу. Читаю доску."
 _SCREEN_BIGGER_NO_GAME = (
-    "На весь экран переключить не могу. Зато я читаю доску вслух. Скажите «новая игра», и я буду называть каждый ход."
+    "Я не могу развернуть доску на весь экран, но могу прочитать позицию вслух. Скажите «новая игра»."
 )
-_SCREEN_TAP_ANSWER = (
-    "Нажимать на клетки здесь нельзя, ходы я принимаю только голосом. Скажите, какая фигура и на какую клетку идет."
-)
-_SCREEN_TAP_NO_GAME = "Нажимать на клетки здесь нельзя, ходы я принимаю только голосом. Скажите «новая игра», и начнем."
+_SCREEN_TAP_ANSWER = "На доске нельзя двигать фигуры пальцем. Скажите, какой фигурой и куда пойти."
+_SCREEN_TAP_NO_GAME = "На доске нельзя двигать фигуры пальцем — ходы только голосом. Скажите «новая игра»."
 _TRAINER_OFFER = (
-    "Сейчас играем без подсказок. Включить режим тренера и ответить на ваш вопрос? "
-    "Его можно снова выключить в любой момент. Скажите «да» или «нет»."
+    "Пока играем без подсказок. Включить режим тренера и ответить на ваш вопрос? "
+    "Его можно выключить в любой момент. Скажите «да» или «нет»."
 )
 _LEVEL_NO_GAME = "Партии сейчас нет. Скажите: «новая игра, уровень пять»."
 _LEVEL_GAME_OVER = "Партия закончена. В новой партии скажите: «новая игра, уровень три»."
@@ -1234,20 +1232,21 @@ class ConversationService:
             and game.last_player_move_at is None
             and not _engine_to_move(game, board)
         )
+        fallback_hint = _fallback_hint(game, board)
         if confirmation_answer(utterance) is not None:
             if first_turn:
                 return ConversationReply(
                     Speech.of(f"Подтверждать нечего. {_YOUR_TURN_NUDGE}"), self._with_game(next_state, game), stuck=True
                 )
             return ConversationReply(
-                Speech.of("Сейчас нечего подтверждать." + _hint(preferences, "Назовите ход или попросите помощь.")),
+                Speech.of("Подтверждать нечего." + _hint(preferences, fallback_hint)),
                 self._with_game(next_state, game),
                 stuck=True,
             )
         if first_turn and routed.normalized.text in _FIRST_TURN_NUDGED:
             return ConversationReply(Speech.of(_YOUR_TURN_NUDGE), self._with_game(next_state, game), stuck=True)
         return ConversationReply(
-            Speech.of("Не понял команду." + _hint(preferences, "Скажите ход или попросите помощь.")),
+            Speech.of("Не понял команду." + _hint(preferences, fallback_hint)),
             self._with_game(next_state, game),
             stuck=True,
         )
@@ -1449,10 +1448,10 @@ class ConversationService:
             return replace(
                 reply,
                 speech=Speech.of(
-                    f"Здравствуйте! Это «Шахматы с Юрой». Вы играете {side}. "
-                    "Назовите ход полностью, например «пешка е два е четыре», "
-                    "или по частям: «пешка е два», затем «е четыре». "
-                    f"Нужна помощь — скажите «помощь». {reply.speech.text}"
+                    f"Здравствуйте! Это «Шахматы с Юрой». Вы играете {side}. {reply.speech.text} "
+                    "Скажите, например, «пешка е два е четыре». "
+                    "Можно по частям: «пешка е два», затем «е четыре». "
+                    "Нужна помощь — скажите «помощь»."
                 ),
                 sound=_opening_sound(reply),
             )
@@ -1816,12 +1815,12 @@ class ConversationService:
             if normalized.text == "мой ход":
                 if engine_to_move:
                     return Speech.of("Юра еще думает над ходом. Скажите «продолжаем».")
-                return Speech.of("Ваш ход. Назовите фигуру и поле назначения.")
+                return Speech.of(_YOUR_TURN_NUDGE)
             if contains_multiple_moves(normalized):
-                return Speech.of("Я услышал несколько ходов. Назовите только ваш текущий ход.")
+                return Speech.of("Я услышал несколько ходов. Назовите только свой.")
             recognized = recognize(normalized.signature)
             if recognized.piece is not None and recognized.destination is None:
-                return Speech.of(f"Куда пойти {_spoken_piece(recognized.piece)}? Назовите поле.")
+                return Speech.of(f"Куда пойти {_spoken_piece(recognized.piece)}?")
             if recognized.destination is not None:
                 square_index = chess.parse_square(recognized.destination)
                 piece = board.piece_at(square_index)
@@ -1830,19 +1829,24 @@ class ConversationService:
                     and piece.color == board.turn
                     and (recognized.piece is None or piece.symbol().casefold() == recognized.piece.casefold())
                 ):
-                    return Speech.of(
-                        f"Куда пойти {_spoken_piece(piece.symbol().upper())} с {recognized.destination}? "
-                        "Назовите поле назначения."
-                    )
+                    return Speech.of(f"Куда пойти {_spoken_piece(piece.symbol().upper())} с {recognized.destination}?")
                 if recognized.piece is not None:
+                    piece_type = chess.Piece.from_symbol(recognized.piece).piece_type
+                    if not board.pieces(piece_type, board.turn):
+                        return Speech.of(
+                            f"У вас на доске нет {_spoken_piece_genitive(recognized.piece)}. Назовите другой ход."
+                        )
+                    piece_name = PIECE_NAMES[piece_type].capitalize()
                     return Speech.of(
-                        f"Для хода {_spoken_piece(recognized.piece)} вы назвали поле {recognized.destination}. "
-                        "Назовите второе поле."
+                        f"{piece_name} на {recognized.destination} не стоит и туда не доходит. Назовите ход точнее."
                     )
-                return Speech.of(f"Вы назвали поле {recognized.destination}. Назовите начальное и конечное поля хода.")
-            return Speech.of("Назовите ваш ход: фигуру и поле назначения.")
+                return Speech.of(f"Вы назвали поле {recognized.destination}. Скажите, откуда и куда пойти.")
+            return Speech.of("Какой фигурой и куда пойти?")
         if len(pending.candidates) == 1:
-            return Speech.of(f"Я услышал «{pending.heard}». Подтвердите ход {_display_uci(pending.candidates[0])}.")
+            return Speech.of(
+                f"Я услышал «{pending.heard}». Сыграть {_spoken_candidate(pending.candidates[0])}? "
+                "Скажите «да» или «нет»."
+            )
         promotion = promotion_choice(pending.candidates)
         if promotion is not None:
             pieces = _promotion_choices(pending.candidates)
@@ -1851,8 +1855,8 @@ class ConversationService:
                 text=f"Пешка идет на {square}. Превратить {pieces}?",
                 tts=f"Пешка идет на {spell_square(square)}. Превратить {pieces}?",
             )
-        choices = ", или ".join(_display_uci(candidate) for candidate in pending.candidates[:6])
-        return Speech.of(f"Ход неоднозначен. Уточните: {choices}.")
+        choices = _join_choices([_spoken_candidate(candidate) for candidate in pending.candidates[:6]])
+        return Speech.of(f"Уточните: {choices}?")
 
     @staticmethod
     def _slow_repeat(text: str) -> Speech:
@@ -2036,7 +2040,7 @@ def _conversational_reply(
     if pending_action is not None:
         expectation = "Скажите «да» или «нет»."
     elif solving_puzzle:
-        expectation = "Назовите ход, попросите подсказку или покажите решение."
+        expectation = "Назовите ход, скажите «подскажи» или «покажи решение»."
     elif game is not None and game.status is GameStatus.ACTIVE:
         expectation = "Юра еще думает над ходом. Скажите «продолжаем»." if engine_to_move else "Ваш ход."
     elif game is not None:
@@ -2052,9 +2056,7 @@ def _conversational_reply(
                 expectation = "Скажите «дальше», чтобы продолжить разбор, или «выйти из разбора»."
             elif not solving_puzzle and not engine_to_move and game is not None and game.status is GameStatus.ACTIVE:
                 expectation = (
-                    "Уточните ход: назовите фигуру и поле назначения."
-                    if clarification_open
-                    else "Ваш ход. Назовите фигуру и поле назначения."
+                    "Уточните ход: скажите, какой фигурой и куда пойти." if clarification_open else _YOUR_TURN_NUDGE
                 )
         return Speech.of(f"Навык «Шахматы с Юрой» уже открыт. {expectation}")
 
@@ -2066,7 +2068,7 @@ def _conversational_reply(
             and game.status is GameStatus.ACTIVE
             and not engine_to_move
         ):
-            return Speech.of("Ваш ход. Назовите фигуру и поле назначения.")
+            return Speech.of(_YOUR_TURN_NUDGE)
         return Speech.of(expectation)
     if kind is CommandKind.NAVIGATE_BACK:
         if help_open:
@@ -2080,9 +2082,9 @@ def _conversational_reply(
         if solving_puzzle:
             return Speech.of("Скажите «выйти из задач», чтобы вернуться к партии.")
         if text == "назад" and game is not None and game.status is GameStatus.ACTIVE and not engine_to_move:
-            return Speech.of(
-                "Что вернуть: отменить последний ход или продолжить партию? Скажите «отмени ход» или «продолжаем»."
-            )
+            if game.last_player_move_at is None:
+                return Speech.of("Вы еще не ходили. Назовите ход.")
+            return Speech.of("Скажите «отмени ход» или «продолжаем».")
         return Speech.of(expectation)
 
     if kind is CommandKind.ATTENTION:
@@ -2102,10 +2104,33 @@ def _conversational_reply(
     return Speech.of(f"Хорошо. {expectation}")
 
 
-def _display_uci(uci: str) -> str:
-    """Separate UCI squares so Alice spells each one instead of reading a word."""
-    promotion = f" {uci[4]}" if len(uci) == 5 else ""
-    return f"{uci[:2]} {uci[2:4]}{promotion}"
+def _fallback_hint(game: GameState, board: chess.Board) -> str:
+    if game.status is not GameStatus.ACTIVE:
+        return "Скажите «новая игра» или «разбери партию»." if game.moves else "Скажите «новая игра»."
+    if _engine_to_move(game, board):
+        return "Скажите «продолжаем»."
+    return "Назовите ход или скажите «помощь»."
+
+
+def _spoken_candidate(uci: str) -> str:
+    """Format a candidate move cleanly for speech, naming promotions in Russian."""
+    squares = f"{uci[:2]} {uci[2:4]}"
+    if len(uci) == 5:
+        piece_type = chess.Piece.from_symbol(uci[4]).piece_type
+        return f"{squares} с превращением в {PIECE_NAMES_ACCUSATIVE[piece_type]}"
+    return squares
+
+
+def _join_choices(choices: list[str]) -> str:
+    if len(choices) <= 1:
+        return choices[0] if choices else ""
+    if len(choices) == 2:
+        return f"{choices[0]} или {choices[1]}"
+    return f"{', '.join(choices[:-1])} или {choices[-1]}"
+
+
+def _spoken_piece_genitive(piece: str) -> str:
+    return {"P": "пешки", "N": "коня", "B": "слона", "R": "ладьи", "Q": "ферзя", "K": "короля"}[piece]
 
 
 def _promotion_choices(candidates: tuple[str, ...]) -> str:
@@ -2164,7 +2189,7 @@ def _player_move_echo(
     if named is None:
         return None
     if board_after_player is None:
-        return f"{_display_uci(named)}."
+        return f"{_spoken_candidate(named)}."
     before = board_after_player.copy(stack=True)
     move = before.pop()
     return describe_move(before, move, notation).text.removesuffix(" Мат.").removesuffix(" Пат.")

@@ -150,7 +150,7 @@ def _explain_pseudo_legal(recognized: RecognizedMove, board: chess.Board, move: 
     if recognized.promotion:
         return Explanation(
             IllegalReason.PROMOTION,
-            "Превращение возможно только когда пешка доходит до последней горизонтали.",
+            "Превратить пешку можно только на последней горизонтали.",
         )
     return _unclear()
 
@@ -161,13 +161,20 @@ def _explain_king_safety(board: chess.Board, move: chess.Move) -> Explanation:
     if board.is_check():
         return Explanation(
             IllegalReason.DOES_NOT_ADDRESS_CHECK,
-            f"Вашему королю сейчас шах, а ход {source} {destination} его не отражает.",
+            f"Королю шах, ход {source} {destination} от него не спасает. Уйдите из-под шаха или защитите короля.",
+            source=source,
+            destination=destination,
+        )
+    if board.piece_type_at(move.from_square) is chess.KING:
+        return Explanation(
+            IllegalReason.LEAVES_KING_IN_CHECK,
+            f"На {destination} король попадет под шах. Выберите другое поле.",
             source=source,
             destination=destination,
         )
     return Explanation(
         IllegalReason.LEAVES_KING_IN_CHECK,
-        f"После хода {source} {destination} ваш король окажется под шахом.",
+        f"Ход {source} {destination} откроет шах вашему королю. Выберите другой ход.",
         source=source,
         destination=destination,
     )
@@ -204,9 +211,17 @@ def _explain_pawn(board: chess.Board, piece: chess.Piece, source: int, destinati
                 destination=destination_name,
                 blocker=_name(blocker),
             )
+        if rank_delta * forward < 0:
+            return Explanation(
+                IllegalReason.PAWN_RULE,
+                f"С {source_name} на {destination_name} нельзя. Пешка назад не ходит.",
+                source=source_name,
+                destination=destination_name,
+            )
         return Explanation(
             IllegalReason.PAWN_RULE,
-            f"Пешка ходит вперед на одно поле, а с начальной позиции на два, поэтому {destination_name} недостижимо.",
+            f"С {source_name} на {destination_name} за один ход нельзя. "
+            "Пешка идет на одно поле вперед, а с начальной позиции может пойти на два.",
             source=source_name,
             destination=destination_name,
         )
@@ -214,10 +229,25 @@ def _explain_pawn(board: chess.Board, piece: chess.Piece, source: int, destinati
     # A diagonal step reaches this far only when there is nothing to capture:
     # with a capture available the move would already be pseudo-legal.
     if abs(file_delta) == 1 and rank_delta == forward:
+        en_passant_rank = 4 if piece.color is chess.WHITE else 3
+        adjacent = chess.square(chess.square_file(destination), chess.square_rank(source))
+        neighbor = board.piece_at(adjacent)
+        plausible_en_passant = (
+            chess.square_rank(source) == en_passant_rank
+            and neighbor is not None
+            and neighbor.piece_type is chess.PAWN
+            and neighbor.color != piece.color
+        )
+        if plausible_en_passant:
+            text = (
+                f"На {destination_name} пусто. "
+                "Взять на проходе можно только сразу после хода соседней пешки на два поля."
+            )
+        else:
+            text = f"По диагонали пешка только бьет. На {destination_name} брать некого."
         return Explanation(
             IllegalReason.EN_PASSANT,
-            f"По диагонали пешка ходит только со взятием, а на {destination_name} брать некого. "
-            "Взятие на проходе возможно только сразу после двойного хода соседней пешки.",
+            text,
             source=source_name,
             destination=destination_name,
         )

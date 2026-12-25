@@ -666,7 +666,7 @@ async def test_an_illegal_puzzle_move_is_explained_and_an_ambiguous_one_asked_ab
     ambiguous = await conversation.handle(OWNER, "ладья на е один", context(3), opened.state)
 
     assert "не решает" not in illegal.speech.text
-    assert "неоднозначен" in ambiguous.speech.text
+    assert "Уточните:" in ambiguous.speech.text
     assert ambiguous.state.clarification is not None
     stored = attempt(session_factory, MATE_IN_TWO)
     assert (stored.node, stored.mistakes) == (0, 0)

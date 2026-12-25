@@ -166,7 +166,7 @@ async def test_no_coaching_question_reaches_the_engine_before_consent(
     reply = await conversation.handle(OWNER, utterance, context(2), started.state)
 
     assert "Включить режим тренера" in reply.speech.text
-    assert "Его можно снова выключить в любой момент" in reply.speech.text
+    assert "Его можно выключить в любой момент" in reply.speech.text
     assert "честная партия" not in reply.speech.text
     assert engine.analysed == []
 

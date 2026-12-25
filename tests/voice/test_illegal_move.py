@@ -108,7 +108,14 @@ def test_pinned_piece_would_leave_the_king_in_check() -> None:
     explanation = _explain("слон е два дэ три", PINNED_FEN)
 
     assert explanation.reason is IllegalReason.LEAVES_KING_IN_CHECK
-    assert "шахом" in explanation.text
+    assert "откроет шах" in explanation.text
+
+
+def test_king_moving_into_check_gives_square_specific_guidance() -> None:
+    explanation = _explain("король е один дэ один", "3r2k1/8/8/8/8/8/8/4K3 w - - 0 1")
+
+    assert explanation.reason is IllegalReason.LEAVES_KING_IN_CHECK
+    assert "попадет под шах" in explanation.text
 
 
 def test_a_move_that_ignores_the_current_check_is_explained() -> None:
@@ -116,6 +123,7 @@ def test_a_move_that_ignores_the_current_check_is_explained() -> None:
 
     assert explanation.reason is IllegalReason.DOES_NOT_ADDRESS_CHECK
     assert "шах" in explanation.text
+    assert "Уйдите из-под шаха" in explanation.text
 
 
 def test_pawn_does_not_capture_forward() -> None:
@@ -141,11 +149,23 @@ def test_double_pawn_step_only_from_the_starting_rank() -> None:
     assert "начальной позиции" in explanation.text
 
 
-def test_diagonal_pawn_move_without_a_capture_mentions_en_passant() -> None:
-    explanation = _explain("пешка жэ два эф три", PAWN_FEN)
+def test_diagonal_pawn_move_without_a_capture_mentions_en_passant_only_when_plausible() -> None:
+    non_ep = _explain("пешка жэ два эф три", PAWN_FEN)
+    assert non_ep.reason is IllegalReason.EN_PASSANT
+    assert "брать некого" in non_ep.text
+    assert "на проходе" not in non_ep.text
 
-    assert explanation.reason is IllegalReason.EN_PASSANT
-    assert "на проходе" in explanation.text
+    plausible_ep = _explain("пешка е пять дэ шесть", "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1")
+    assert plausible_ep.reason is IllegalReason.EN_PASSANT
+    assert "на проходе" in plausible_ep.text
+
+
+def test_pawn_moving_backwards_is_explained_directly() -> None:
+    board = chess.Board("4k3/8/8/8/8/4P3/8/4K3 w - - 0 1")
+    explanation = explain(RecognizedMove(piece="P", source="e3", destination="e2"), board)
+
+    assert explanation.reason is IllegalReason.PAWN_RULE
+    assert "назад не ходит" in explanation.text
 
 
 def test_a_claimed_capture_on_a_quiet_move_says_the_square_is_empty() -> None:

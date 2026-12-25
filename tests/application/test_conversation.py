@@ -100,14 +100,14 @@ def subject(session_factory: sessionmaker[Session], settings: Settings) -> Conve
     ("scenario", "expected"),
     [
         ("no_game", "Скажите «новая игра», чтобы начать."),
-        ("active", "Ваш ход. Назовите фигуру и поле назначения."),
-        ("played", "Ваш ход. Назовите фигуру и поле назначения."),
+        ("active", "Ваш ход. Скажите, какой фигурой и куда пойти."),
+        ("played", "Ваш ход. Скажите, какой фигурой и куда пойти."),
         ("finished", "Можно разобрать партию или начать новую."),
         ("engine", "Юра еще думает над ходом. Скажите «продолжаем»."),
-        ("puzzle", "Назовите ход, попросите подсказку или покажите решение."),
+        ("puzzle", "Назовите ход, скажите «подскажи» или «покажи решение»."),
         ("help", "Скажите «дальше», чтобы продолжить справку, или «закрой справку»."),
         ("review", "Скажите «дальше», чтобы продолжить разбор, или «выйти из разбора»."),
-        ("clarification", "Уточните ход: назовите фигуру и поле назначения."),
+        ("clarification", "Уточните ход: скажите, какой фигурой и куда пойти."),
         ("confirmation", "Скажите «да» или «нет»."),
         ("confirmation_with_help", "Скажите «да» или «нет»."),
     ],
@@ -187,7 +187,8 @@ async def test_skill_launch_preserves_the_current_context_and_replays_without_mu
     ("scenario", "expected"),
     [
         ("no_game", "Скажите «новая игра», чтобы начать."),
-        ("active", "Что вернуть: отменить последний ход или продолжить партию? Скажите «отмени ход» или «продолжаем»."),
+        ("active", "Скажите «отмени ход» или «продолжаем»."),
+        ("unplayed", "Вы еще не ходили. Назовите ход."),
         ("puzzle", "Скажите «выйти из задач», чтобы вернуться к партии."),
         ("clarification", "Скажите «отмена», чтобы отменить неоконченный ход."),
         ("confirmation", "Скажите «да» или «нет»."),
@@ -204,7 +205,8 @@ async def test_back_names_explicit_choices_and_replays_without_mutation(
     state = ConversationState()
     if scenario != "no_game":
         state = (await conversation.handle(OWNER, "новая игра", context(1))).state
-        state = (await conversation.handle(OWNER, "пешка е два е четыре", context(2), state)).state
+        if scenario != "unplayed":
+            state = (await conversation.handle(OWNER, "пешка е два е четыре", context(2), state)).state
     if scenario in {"puzzle", "clarification", "confirmation"}:
         utterance = {"puzzle": "дай задачу", "clarification": "конь", "confirmation": "сдаюсь"}[scenario]
         state = (await conversation.handle(OWNER, utterance, context(3), state)).state
@@ -429,10 +431,10 @@ async def test_incomplete_and_compound_moves_get_specific_non_mutating_clarifica
     # the player did name must not be read back as where the move ends.
     glued = await conversation.handle(OWNER, "ферзь д 23", context(5), sequenced.state)
 
-    assert incomplete.speech.text == "Куда пойти конем? Назовите поле."
-    assert glued.speech.text.startswith("Куда пойти ферзем? Назовите поле.")
-    assert compound.speech.text.startswith("Я услышал несколько ходов. Назовите только ваш текущий ход.")
-    assert sequenced.speech.text == "Я услышал несколько ходов. Назовите только ваш текущий ход."
+    assert incomplete.speech.text == "Куда пойти конем?"
+    assert glued.speech.text.startswith("Куда пойти ферзем?")
+    assert compound.speech.text.startswith("Я услышал несколько ходов. Назовите только свой.")
+    assert sequenced.speech.text == "Я услышал несколько ходов. Назовите только свой."
     with session_scope(session_factory) as session:
         assert GameRepository(session).load(started.state.game_id or "", OWNER).moves == ()
 
@@ -446,7 +448,7 @@ async def test_my_move_confirms_its_the_players_turn(
 
     reply = await conversation.handle(OWNER, "мой ход", context(2), started.state)
 
-    assert reply.speech.text == "Ваш ход. Назовите фигуру и поле назначения."
+    assert reply.speech.text == "Ваш ход. Скажите, какой фигурой и куда пойти."
     with session_scope(session_factory) as session:
         assert GameRepository(session).load(started.state.game_id or "", OWNER).moves == ()
 
@@ -533,10 +535,10 @@ async def test_partial_opening_coordinates_get_a_specific_next_step(
     black_started = await conversation.handle("d" * 64, "новая игра черными", context(4))
     black_square = await conversation.handle("d" * 64, "е семь", context(5), black_started.state)
 
-    expected = "Куда пойти пешкой с e2? Назовите поле назначения."
+    expected = "Куда пойти пешкой с e2?"
     assert piece_and_square.speech.text == expected
     assert square_only.speech.text == expected
-    assert black_square.speech.text == "Куда пойти пешкой с e7? Назовите поле назначения."
+    assert black_square.speech.text == "Куда пойти пешкой с e7?"
 
 
 async def test_physical_board_setup_and_exit_phrases_are_voice_complete(
@@ -784,7 +786,7 @@ async def test_a_bare_yes_with_nothing_pending_says_so_and_leaves_the_game_alone
 
     reply = await conversation.handle(OWNER, "да", context(2), started.state)
 
-    assert reply.speech.text == "Подтверждать нечего. Ваш ход. Назовите фигуру и поле назначения."
+    assert reply.speech.text == "Подтверждать нечего. Ваш ход. Скажите, какой фигурой и куда пойти."
     assert reply.turn is None
     with session_scope(session_factory) as session:
         assert GameRepository(session).load(started.state.game_id or "", OWNER).moves == ()
@@ -800,7 +802,7 @@ async def test_a_bare_no_with_nothing_pending_gets_the_same_answer(
 
     reply = await conversation.handle(OWNER, "нет", context(2), started.state)
 
-    assert reply.speech.text == "Подтверждать нечего. Ваш ход. Назовите фигуру и поле назначения."
+    assert reply.speech.text == "Подтверждать нечего. Ваш ход. Скажите, какой фигурой и куда пойти."
 
 
 async def test_a_bare_yes_after_the_first_move_keeps_the_general_answer(
@@ -813,7 +815,7 @@ async def test_a_bare_yes_after_the_first_move_keeps_the_general_answer(
 
     reply = await conversation.handle(OWNER, "да", context(3), moved.state)
 
-    assert reply.speech.text == "Сейчас нечего подтверждать. Назовите ход или попросите помощь."
+    assert reply.speech.text == "Подтверждать нечего. Назовите ход или скажите «помощь»."
 
 
 @pytest.mark.parametrize("utterance", ["hot", "кот"])
@@ -827,7 +829,7 @@ async def test_the_hot_alias_for_hod_is_recorded_as_ambiguous_turn_not_unmatched
     reply = await conversation.handle(OWNER, utterance, context(2), started.state)
     key = request_key("shell", "conversation", "2")
 
-    assert reply.speech.text == "Ваш ход. Назовите фигуру и поле назначения."
+    assert reply.speech.text == "Ваш ход. Скажите, какой фигурой и куда пойти."
     with session_scope(session_factory) as session:
         transcript = session.scalars(select(AsrTranscriptRow).where(AsrTranscriptRow.request_key == key)).one()
         assert GameRepository(session).load(started.state.game_id or "", OWNER).moves == ()
@@ -1212,7 +1214,7 @@ async def test_a_farewell_ends_the_session_and_keeps_the_game(
         ("спасибо", "Пожалуйста. Ваш ход."),
         ("как дела", "Все хорошо, готов играть. Ваш ход."),
         ("понятно", "Хорошо. Ваш ход."),
-        ("ход", "Ваш ход. Назовите фигуру и поле назначения."),
+        ("ход", "Ваш ход. Скажите, какой фигурой и куда пойти."),
         ("как ходить", "Объяснить правила или подсказать ход?"),
         ("какой у тебя голос", "Я говорю голосом Алисы. Другой голос выбрать нельзя. Ваш ход."),
         ("подожди", "Хорошо, подожду. Партия сохранена."),
@@ -1259,7 +1261,7 @@ async def test_asking_to_move_without_naming_one_asks_for_the_piece_and_the_squa
 
     reply = await conversation.handle(OWNER, "сделай ход", context(2), started.state)
 
-    assert reply.speech.text == "Назовите ваш ход: фигуру и поле назначения."
+    assert reply.speech.text == "Какой фигурой и куда пойти?"
     with session_scope(session_factory) as session:
         game = GameRepository(session).load(started.state.game_id or "", OWNER)
     assert game.moves == ()
@@ -1374,7 +1376,8 @@ async def test_an_illegal_move_replaces_the_resume_prompt_with_the_real_rule(
     reply = await conversation.handle(OWNER, "пешка е 2 е 5", context(2), prompt.state)
 
     assert "Скажите «да» или «нет»" not in reply.speech.text
-    assert "недостижимо" in reply.speech.text
+    assert "e5" in reply.speech.text
+    assert "начальной позиции" in reply.speech.text
     assert reply.state.pending_action is None
     with session_scope(session_factory) as session:
         unchanged = GameRepository(session).load(game.id, OWNER)
@@ -2027,7 +2030,7 @@ async def test_ambiguous_turn_while_solving_a_puzzle_gives_the_puzzle_instructio
 
     reply = await conversation.handle(OWNER, "ход", context(3), offered.state)
 
-    assert reply.speech.text == "Назовите ход, попросите подсказку или покажите решение."
+    assert reply.speech.text == "Назовите ход, скажите «подскажи» или «покажи решение»."
 
 
 async def test_natural_trainer_and_review_questions_reach_their_services(
@@ -2111,9 +2114,7 @@ async def test_asking_to_play_by_tapping_names_the_spoken_move_instead(
 
     reply = await conversation.handle(OWNER, "алиса а можно играть не голосом а визуально", context(2), started.state)
 
-    assert reply.speech.text == (
-        "Нажимать на клетки здесь нельзя, ходы я принимаю только голосом. Скажите, какая фигура и на какую клетку идет."
-    )
+    assert reply.speech.text == "На доске нельзя двигать фигуры пальцем. Скажите, какой фигурой и куда пойти."
 
 
 async def test_asking_to_enlarge_the_board_during_a_puzzle_reads_the_puzzle(
@@ -2201,9 +2202,7 @@ async def test_asking_to_play_by_tapping_without_a_game_starts_nothing(
 ) -> None:
     reply = await subject(session_factory, offline_settings).handle(OWNER, "только визуально", context(1))
 
-    assert reply.speech.text == (
-        "Нажимать на клетки здесь нельзя, ходы я принимаю только голосом. Скажите «новая игра», и начнем."
-    )
+    assert reply.speech.text == "На доске нельзя двигать фигуры пальцем — ходы только голосом. Скажите «новая игра»."
     assert reply.state.game_id is None
 
 
@@ -3740,7 +3739,7 @@ async def test_first_turn_small_talk_is_answered_with_whose_turn_it_is(
 
     reply = await conversation.handle(OWNER, utterance, context(2), started.state)
 
-    assert reply.speech.text == "Ваш ход. Назовите фигуру и поле назначения."
+    assert reply.speech.text == "Ваш ход. Скажите, какой фигурой и куда пойти."
     with session_scope(session_factory) as session:
         assert GameRepository(session).load(started.state.game_id or "", OWNER).moves == ()
 
@@ -3755,7 +3754,7 @@ async def test_a_bare_check_after_the_first_move_is_not_taken_for_small_talk(
 
     reply = await conversation.handle(OWNER, "шах", context(3), moved.state)
 
-    assert reply.speech.text != "Ваш ход. Назовите фигуру и поле назначения."
+    assert reply.speech.text != "Ваш ход. Скажите, какой фигурой и куда пойти."
 
 
 async def test_the_second_stuck_turn_names_the_side_and_a_legal_example_from_the_named_piece(
@@ -3769,10 +3768,9 @@ async def test_the_second_stuck_turn_names_the_side_and_a_legal_example_from_the
     second = await conversation.handle(OWNER, "пешка е 2", context(3), first.state)
     third = await conversation.handle(OWNER, "пешка е 2", context(4), second.state)
 
-    assert first.speech.text == "Куда пойти пешкой с e2? Назовите поле назначения."
+    assert first.speech.text == "Куда пойти пешкой с e2?"
     assert second.speech.text == (
-        "Куда пойти пешкой с e2? Назовите поле назначения. "
-        "Вы играете белыми. Это не подсказка, а пример команды: «пешка e2 e3»."
+        "Куда пойти пешкой с e2? Вы играете белыми. Это не подсказка, а пример команды: «пешка e2 e3»."
     )
     assert second.speech.tts is not None and "«пешка е два е три»" in second.speech.tts
     assert third.speech.text == first.speech.text
@@ -3925,7 +3923,7 @@ async def test_addressed_hod_nazad_preserves_a_pending_confirmation_without_read
 @pytest.mark.parametrize(
     ("utterance", "expected"),
     [
-        ("Алиса, назад", "Что вернуть: отменить последний ход или продолжить партию?"),
+        ("Алиса, назад", "Скажите «отмени ход» или «продолжаем»."),
         ("Алиса, спасибо", "Пожалуйста."),
         ("Юра, как дела", "Все хорошо, готов играть."),
     ],
@@ -3948,3 +3946,42 @@ async def test_addressed_conversational_phrases_match_the_same_reply_as_bare_phr
     with session_scope(session_factory) as session:
         after = GameRepository(session).load(started.state.game_id or "", OWNER)
     assert (after.moves, after.revision) == (before.moves, before.revision)
+
+
+async def test_clarification_handles_unreachable_piece_missing_piece_and_promotion_tts(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    conversation = subject(session_factory, offline_settings)
+    started = await conversation.handle(OWNER, "новая игра", context(1))
+    unreachable = await conversation.handle(OWNER, "конь е пять", context(2), started.state)
+    assert unreachable.speech.text == "Конь на e5 не стоит и туда не доходит. Назовите ход точнее."
+
+    with session_scope(session_factory) as session:
+        no_knight = GameRepository(session).create_game(
+            OWNER, PlayerColor.WHITE, initial_fen="4k3/8/8/8/8/8/8/4K3 w - - 0 1"
+        )
+    missing = await conversation.handle(
+        OWNER, "конь е пять", context(3), ConversationState(no_knight.id, no_knight.revision)
+    )
+    assert missing.speech.text == "У вас на доске нет коня. Назовите другой ход."
+
+    with session_scope(session_factory) as session:
+        promo = GameRepository(session).create_game(
+            OWNER, PlayerColor.WHITE, initial_fen="7k/4P3/8/8/8/8/8/K7 w - - 0 1"
+        )
+    confirm_promo = await conversation.handle(
+        OWNER,
+        "король а один а два, пешка е семь е восемь ладья",
+        context(4),
+        ConversationState(promo.id, promo.revision),
+    )
+    assert "Сыграть e7 e8 с превращением в ладью? Скажите «да» или «нет»." in confirm_promo.speech.text
+    assert " r" not in confirm_promo.speech.spoken()
+
+    with session_scope(session_factory) as session:
+        rooks = GameRepository(session).create_game(
+            OWNER, PlayerColor.WHITE, initial_fen="4k3/8/8/8/8/8/8/R3K2R w - - 0 1"
+        )
+    multi = await conversation.handle(OWNER, "д 1", context(5), ConversationState(rooks.id, rooks.revision))
+    assert multi.speech.text == "Уточните: a1 d1 или e1 d1?" or multi.speech.text == "Уточните: e1 d1 или a1 d1?"
