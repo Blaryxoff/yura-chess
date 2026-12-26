@@ -34,6 +34,13 @@ from yura_chess.application.command_router import CommandKind, PuzzleQuestion, c
         "хочу ещё раз задачу дня",
         "другая задача дня",
         "дай задачу дня на мат в один ход",
+        "задача дня на маты в 1 ход",
+        "задача дня на мата в один ход",
+        "Алиса, дай задачу дня на маты в один ход",
+        "Алиса, дай мат в 1 ход задачу дня",
+        "мат в 1 ход задача дня",
+        "мат в один ход задача дня",
+        "на мат в 1 ход задача дня",
     ],
 )
 def test_daily_requests_never_start_practice(phrase: str) -> None:
@@ -54,11 +61,53 @@ def test_daily_requests_never_start_practice(phrase: str) -> None:
         "открой задачу дня на вилку",
         "дай сегодняшнюю задачу с вилкой",
         "дай задачу дня завтра",
+        "задача дня на маты в один ход конь эф три",
+        "дай задачу дня на мата в один ход пешка е два е четыре",
+        "задача дня на маты в 1 ход на завтра",
     ],
 )
 def test_unsupported_daily_requests_do_not_open_practice(phrase: str) -> None:
-    request = route(phrase, chess.Board()).puzzle
-    assert request and request.question is PuzzleQuestion.DAILY_UNAVAILABLE
+    command = route(phrase, chess.Board())
+    assert command.kind is CommandKind.PUZZLE
+    assert command.move is None
+    assert command.puzzle and command.puzzle.question is PuzzleQuestion.DAILY_UNAVAILABLE
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "конь эф три задача дня на маты в один ход",
+        "пешка е два е четыре дай задачу дня на маты в один ход",
+        "не знаю задача дня на маты в один ход конь эф три",
+    ],
+)
+def test_move_prefixed_daily_phrase_never_executes_a_move(phrase: str) -> None:
+    command = route(phrase, chess.Board())
+    assert command.kind is CommandKind.CLARIFY
+    assert command.move is None
+    assert command.clarification is not None
+    assert command.clarification.candidates == ()
+
+
+@pytest.mark.parametrize(
+    ("fen", "first_phrase", "second_phrase"),
+    [
+        (chess.STARTING_FEN, "пешка е два", "е четыре дай задачу дня на маты в один ход"),
+        (chess.STARTING_FEN, "конь жэ один", "эф три задача дня на маты в один ход"),
+        ("k7/4P3/8/8/8/8/8/4K3 w - - 0 1", "пешка е восемь", "ферзь задача дня"),
+    ],
+)
+def test_pending_clarification_with_daily_mention_never_executes_a_move(
+    fen: str, first_phrase: str, second_phrase: str
+) -> None:
+    board = chess.Board(fen)
+    pending = route(first_phrase, board).clarification
+    assert pending is not None
+    command = route(second_phrase, board, pending=pending)
+    assert command.kind is CommandKind.CLARIFY
+    assert command.move is None
+    assert command.clarification is not None
+    assert command.clarification.candidates == ()
 
 
 @pytest.mark.parametrize(
@@ -118,6 +167,7 @@ def test_negated_requests_do_not_open_puzzles(phrase: str) -> None:
         ("реши пожалуйста задачу", PuzzleQuestion.START),
         ("реши задачу дня", PuzzleQuestion.DAILY),
         ("алиса реши задачу дня", PuzzleQuestion.DAILY),
+        ("реши мат в 1 ход задачу дня", PuzzleQuestion.DAILY),
         ("реши сегодняшнюю задачу", PuzzleQuestion.DAILY),
     ],
 )

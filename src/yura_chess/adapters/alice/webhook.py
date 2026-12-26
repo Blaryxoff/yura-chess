@@ -124,7 +124,12 @@ def build_router() -> APIRouter:
             async with asyncio.timeout(settings.webhook_deadline_seconds):
                 if not _skill_id_matches(settings, payload):
                     return _plain(payload, "Не удалось определить пользователя. Попробуйте открыть навык ещё раз.")
-                response, reply, owner, context = await _handle(payload, conversation, settings.identity_salt)
+                response, reply, owner, context = await _handle(
+                    payload,
+                    conversation,
+                    settings.identity_salt,
+                    deadline=started + settings.webhook_deadline_seconds,
+                )
                 review_prompt_moment = reply is not None and _review_prompt_moment(payload, reply)
                 # The answer is already complete; the card is added only if the
                 # rest of the budget can pay for it.
@@ -243,6 +248,8 @@ async def _handle(
     payload: AliceRequest,
     conversation: ConversationService,
     salt: SecretStr,
+    *,
+    deadline: float | None = None,
 ) -> tuple[AliceResponse, ConversationReply | None, str | None, RequestContext | None]:
     if payload.request.command.strip().casefold() == "ping":
         return _plain(payload, "pong"), None, None, None
@@ -271,7 +278,13 @@ async def _handle(
         cached = conversation.cached_response(owner, context)
         if cached is not None:
             return AliceResponse.model_validate_json(cached), None, owner, context
-        reply = await conversation.handle(owner, payload.request.command, context, _conversation_state(payload, salt))
+        reply = await conversation.handle(
+            owner,
+            payload.request.command,
+            context,
+            _conversation_state(payload, salt),
+            deadline=deadline,
+        )
     except ReplayFingerprintConflictError:
         # Same replay key, different request: answer without touching the game.
         return _plain(payload, "Не расслышал. Повторите, пожалуйста."), None, None, None

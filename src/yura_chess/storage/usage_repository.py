@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from typing import Literal
 
-from sqlalchemy import case, func, select, text, update
+from sqlalchemy import case, delete, func, select, text, update
 from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.orm import Session
 
@@ -31,6 +31,7 @@ def _in_moscow(column: str) -> str:
 
 _DAY_BUCKET = "DATE({moment})"
 _MONTH_BUCKET = "DATE_SUB(DATE({moment}), INTERVAL DAYOFMONTH({moment}) - 1 DAY)"
+_DASHBOARD_CACHE_SCHEMA_VERSION = 4
 
 _ACTION_KINDS = (
     "help",
@@ -122,6 +123,10 @@ class UsageRepository:
         routing_outcome: str | None = None,
     ) -> None:
         """Upsert one user and one idempotent request event without raw identifiers."""
+        upgraded_to_test = False
+        if source == "test":
+            existing = self._session.get(UsageUserRow, owner_key)
+            upgraded_to_test = existing is not None and existing.traffic_source == "real"
         user = insert(UsageUserRow).values(
             owner_key=owner_key,
             traffic_source=source,
@@ -144,6 +149,14 @@ class UsageRepository:
                 ),
             )
         )
+        if upgraded_to_test:
+            # Reclassifying a previously real owner shifts their entire history
+            # from real to test, so cached real/test snapshots must rebuild.
+            self._session.execute(
+                delete(UsageDashboardCacheRow)
+                .where(UsageDashboardCacheRow.source.in_(("real", "test")))
+                .execution_options(synchronize_session="fetch")
+            )
 
         request = insert(UsageRequestRow).values(
             request_key=request_key(skill_id, session_id, message_id),
@@ -319,11 +332,29 @@ class UsageRepository:
         history = self._history(source, period, reporting_day)
         current = self._incremental_totals(source, today, _period_cutoff(generated_at, period))
         totals = UsageTotals(**{name: history.totals[name] + value for name, value in asdict(current).items()})
-        buckets = {date.fromisoformat(day): values for day, values in history.buckets.items()}
+        buckets = {date.fromisoformat(day): dict(values) for day, values in history.buckets.items()}
         end_month = reporting_day.replace(day=1)
-        live_start = reporting_day if period == "month" else end_month
-        chart_bucket = _DAY_BUCKET if period == "month" else _MONTH_BUCKET
-        buckets.update(self._buckets(source, chart_bucket, live_start))
+        next_month = _utc_start(_add_months(end_month, 1))
+        if period == "month" or reporting_day == end_month:
+            chart_bucket = _DAY_BUCKET if period == "month" else _MONTH_BUCKET
+            live_before = None if period == "month" else next_month
+            buckets.update(self._buckets(source, chart_bucket, reporting_day, before=live_before))
+        else:
+            additive, live_month = self._incremental_month_bucket(source, end_month, today, next_month)
+            current_month = dict(buckets.get(end_month, {}))
+            for key, value in additive.items():
+                current_month[key] = current_month.get(key, 0) + value
+            for key, value in live_month.items():
+                current_month[key] = value
+            returning = self._returning_players(source, _MONTH_BUCKET, _utc_start(end_month), next_month).get(end_month)
+            if returning is not None:
+                current_month["returning_users"] = returning
+            else:
+                current_month.pop("returning_users", None)
+            if any(current_month.values()):
+                buckets[end_month] = current_month
+            else:
+                buckets.pop(end_month, None)
         points: list[DailyUsage] = []
         if period == "month":
             days = (reporting_day - timedelta(days=29 - offset) for offset in range(30))
@@ -343,12 +374,17 @@ class UsageRepository:
 
     def _history(self, source: DashboardSource, period: ChartPeriod, reporting_day: date) -> UsageDashboardCacheRow:
         cached = self._session.get(UsageDashboardCacheRow, (source, period), populate_existing=True)
-        if cached is not None and cached.reporting_day == reporting_day and cached.schema_version == 3:
+        if (
+            cached is not None
+            and cached.reporting_day == reporting_day
+            and cached.schema_version == _DASHBOARD_CACHE_SCHEMA_VERSION
+        ):
             return cached
         cutoff = _period_cutoff(datetime.combine(reporting_day, time.min), period)
         today = _utc_start(reporting_day)
         chart_bucket = _DAY_BUCKET if period == "month" else _MONTH_BUCKET
         historical_totals = asdict(self._totals(source, cutoff, before=today))
+        historical_totals["engaged_games"] = 0
         historical_totals["finished_games"] = 0
         month = reporting_day.replace(day=1)
         start = (
@@ -358,11 +394,10 @@ class UsageRepository:
             if period == "year"
             else None
         )
-        closed_before = _utc_start(reporting_day if period == "month" else month)
-        buckets = self._buckets(source, chart_bucket, start, before=closed_before)
+        buckets = self._buckets(source, chart_bucket, start, before=today)
         values = {
             "reporting_day": reporting_day,
-            "schema_version": 3,
+            "schema_version": _DASHBOARD_CACHE_SCHEMA_VERSION,
             "totals": historical_totals,
             "buckets": {day.isoformat(): values for day, values in buckets.items()},
         }
@@ -408,6 +443,7 @@ class UsageRepository:
         source_filter = "" if source == "all" else " AND u.traffic_source = :source"
         previous_source = "" if source == "all" else " AND prior_u.traffic_source = :source"
         previous_time = "" if cutoff is None else " AND prior.created_at >= :cutoff"
+        engaged_time = "" if cutoff is None else " AND g.last_player_move_at >= :cutoff"
         finish_time = "" if cutoff is None else " AND g.updated_at >= :cutoff"
         action = _action_filter("r")
         prior_action = _action_filter("prior")
@@ -438,7 +474,7 @@ class UsageRepository:
                  {previous_time}{previous_source} AND {prior_action}
                )) AS sessions,
               (SELECT COUNT(*) FROM games g JOIN usage_users u ON u.owner_key = g.owner_key
-               WHERE g.last_player_move_at >= :today{source_filter}) AS engaged_games,
+               WHERE g.last_player_move_at IS NOT NULL{source_filter}{engaged_time}) AS engaged_games,
               (SELECT COUNT(*) FROM game_moves m JOIN games g ON g.id = m.game_id
                JOIN usage_users u ON u.owner_key = g.owner_key
                WHERE m.actor = 'player' AND m.created_at >= :today{source_filter}) AS player_moves,
@@ -456,6 +492,146 @@ class UsageRepository:
         row = self._session.execute(statement, parameters).mappings().one()
         return UsageTotals(**{name: int(row[name]) for name in UsageTotals.__dataclass_fields__})
 
+    def _incremental_month_bucket(
+        self,
+        source: DashboardSource,
+        end_month: date,
+        today: datetime,
+        next_month: datetime,
+    ) -> tuple[dict[str, int], dict[str, int]]:
+        """Return (append-only today delta, full-month live metrics) for the open month.
+
+        Append-only `usage_requests` metrics only scan today's rows and add to
+        the cached closed days. Mutable `game_moves` and fast `puzzle_attempts`
+        metrics read the current month directly so undoing a prior day's move
+        never leaves stale counts behind.
+        """
+        source_filter = "" if source == "all" else " AND u.traffic_source = :source"
+        previous_source = "" if source == "all" else " AND prior_u.traffic_source = :source"
+        action_r = _action_filter("r")
+        action_prior = _action_filter("prior")
+        params: dict[str, object] = {
+            "month_start": _utc_start(end_month),
+            "today": today,
+            "next_month": next_month,
+        }
+        if source != "all":
+            params["source"] = source
+
+        def scalar(query: str) -> int:
+            return int(self._session.execute(text(query), params).scalar_one())
+
+        additive = {
+            "actions": scalar(
+                f"""
+                SELECT COUNT(*)
+                FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                JOIN usage_users u ON u.owner_key = r.owner_key
+                WHERE r.created_at >= :today AND r.created_at < :next_month AND {action_r}{source_filter}
+                """
+            ),
+            "users": scalar(
+                f"""
+                SELECT COUNT(*)
+                FROM (
+                    SELECT DISTINCT r.owner_key
+                    FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                    JOIN usage_users u ON u.owner_key = r.owner_key
+                    WHERE r.created_at >= :today AND r.created_at < :next_month AND {action_r}{source_filter}
+                ) w
+                LEFT JOIN usage_requests prior FORCE INDEX (ix_usage_requests_owner_created)
+                  ON prior.owner_key = w.owner_key
+                 AND prior.created_at >= :month_start
+                 AND prior.created_at < :today
+                 AND {action_prior}
+                WHERE prior.owner_key IS NULL
+                """
+            ),
+            "new_users": scalar(
+                f"""
+                SELECT COUNT(*)
+                FROM (
+                    SELECT DISTINCT r.owner_key
+                    FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                    JOIN usage_users u ON u.owner_key = r.owner_key
+                    WHERE r.created_at >= :today AND r.created_at < :next_month AND {action_r}{source_filter}
+                ) w
+                LEFT JOIN usage_requests prior FORCE INDEX (ix_usage_requests_owner_created)
+                  ON prior.owner_key = w.owner_key
+                 AND prior.created_at < :today
+                 AND {action_prior}
+                WHERE prior.owner_key IS NULL
+                """
+            ),
+            "sessions": scalar(
+                f"""
+                SELECT COUNT(*)
+                FROM (
+                    SELECT DISTINCT r.session_key
+                    FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                    JOIN usage_users u ON u.owner_key = r.owner_key
+                    WHERE r.created_at >= :today AND r.created_at < :next_month AND {action_r}{source_filter}
+                ) s
+                LEFT JOIN (
+                    usage_requests prior FORCE INDEX (ix_usage_requests_session_created)
+                    JOIN usage_users prior_u ON prior_u.owner_key = prior.owner_key
+                ) ON prior.session_key = s.session_key
+                 AND prior.created_at >= :month_start
+                 AND prior.created_at < :today
+                 {previous_source}
+                 AND {action_prior}
+                WHERE prior.session_key IS NULL
+                """
+            ),
+            "launches": scalar(
+                f"""
+                SELECT COUNT(*)
+                FROM (
+                    SELECT DISTINCT r.session_key, r.owner_key
+                    FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                    JOIN usage_users u ON u.owner_key = r.owner_key
+                    WHERE r.created_at >= :today AND r.created_at < :next_month{source_filter}
+                ) s
+                LEFT JOIN usage_requests prior FORCE INDEX (ix_usage_requests_session_created)
+                  ON prior.session_key = s.session_key
+                 AND prior.owner_key = s.owner_key
+                 AND prior.created_at < :today
+                WHERE prior.session_key IS NULL
+                """
+            ),
+        }
+        moves_row = (
+            self._session.execute(
+                text(
+                    f"""
+                    SELECT COUNT(*) AS player_moves, COUNT(DISTINCT g.id) AS engaged_games
+                    FROM game_moves m
+                    JOIN games g ON g.id = m.game_id
+                    JOIN usage_users u ON u.owner_key = g.owner_key
+                    WHERE m.actor = 'player'
+                      AND m.created_at >= :month_start
+                      AND m.created_at < :next_month{source_filter}
+                    """
+                ),
+                params,
+            )
+            .mappings()
+            .one()
+        )
+        live_month = {
+            "player_moves": int(moves_row["player_moves"]),
+            "engaged_games": int(moves_row["engaged_games"]),
+            "puzzle_plays": scalar(
+                f"""
+                SELECT COUNT(*)
+                FROM puzzle_attempts p
+                JOIN usage_users u ON u.owner_key = p.owner_key
+                WHERE p.created_at >= :month_start AND p.created_at < :next_month{source_filter}
+                """
+            ),
+        }
+        return additive, live_month
+
     def _totals(
         self, source: DashboardSource, cutoff: datetime | None, *, before: datetime | None = None
     ) -> UsageTotals:
@@ -468,10 +644,12 @@ class UsageRepository:
 
         request_time = window("r.created_at")
         launch_time = window("r.created_at")
+        previous_source = "" if source == "all" else " AND prior_u.traffic_source = :source"
         launch_before = (
             " AND NOT EXISTS ("
             "SELECT 1 FROM usage_requests prior "
-            "WHERE prior.session_key = r.session_key AND prior.created_at < :cutoff)"
+            "JOIN usage_users prior_u ON prior_u.owner_key = prior.owner_key "
+            f"WHERE prior.session_key = r.session_key AND prior.created_at < :cutoff{previous_source})"
             if cutoff is not None
             else ""
         )
@@ -548,47 +726,94 @@ class UsageRepository:
                 values = buckets.setdefault(row["bucket"], {})
                 values.update({name: int(count) for name, count in row.items() if name != "bucket"})
 
-        active_owners = ""
-        active_sessions = ""
         if start is not None:
-            active_source = "" if source == "all" else " AND u0.traffic_source = :source"
-            active_time = " AND active.created_at >= :start"
+            # Range-scan only the bounded window and verify prior absence via
+            # indexed NOT EXISTS so MariaDB never falls back to a full scan of
+            # `usage_requests` on monthly/all live refreshes.
+            window_time = " AND r.created_at >= :start"
             if before is not None:
-                active_time += " AND active.created_at < :before"
-            active_tables = "usage_requests active JOIN usage_users u0 ON u0.owner_key = active.owner_key"
-            active_owners = (
-                f" JOIN (SELECT DISTINCT active.owner_key FROM {active_tables} "
-                f"WHERE {_action_filter('active')}{active_time}{active_source}) active_owners"
-                " ON active_owners.owner_key = r0.owner_key"
-            )
-            active_sessions = (
-                f" JOIN (SELECT DISTINCT active.session_key, active.owner_key FROM {active_tables} "
-                f"WHERE 1=1{active_time}{active_source}) active_sessions"
-                " ON active_sessions.session_key = r0.session_key AND active_sessions.owner_key = r0.owner_key"
-            )
+                window_time += " AND r.created_at < :before"
+            action_r = _action_filter("r")
+            action_prior = _action_filter("prior")
 
-        first_bucket = bucket.format(moment=_in_moscow("a.first_at"))
-        active_bucket = bucket.format(moment=_in_moscow("r.created_at"))
-        first_actions = (
-            "(SELECT r0.owner_key, MIN(r0.created_at) first_at FROM usage_requests r0"
-            f"{active_owners} WHERE {_action_filter('r0')} GROUP BY r0.owner_key) a"
-        )
-        collect(
-            "r.created_at",
-            "usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key "
-            f"JOIN {first_actions} ON a.owner_key = r.owner_key",
-            f" AND {_action_filter('r')}",
-            "COUNT(*) actions, COUNT(DISTINCT r.owner_key) users, COUNT(DISTINCT r.session_key) sessions,"
-            f" COUNT(DISTINCT CASE WHEN {first_bucket} = {active_bucket} THEN r.owner_key END) new_users",
-        )
-        collect(
-            "s.launched_at",
-            "(SELECT r0.session_key, r0.owner_key, MIN(r0.created_at) launched_at "
-            f"FROM usage_requests r0{active_sessions} GROUP BY r0.session_key, r0.owner_key) s "
-            "JOIN usage_users u ON u.owner_key = s.owner_key",
-            "",
-            "COUNT(*) launches",
-        )
+            def collect_raw(query: str) -> None:
+                for row in self._session.execute(text(query), parameters).mappings():
+                    values = buckets.setdefault(row["bucket"], {})
+                    values.update({name: int(count) for name, count in row.items() if name != "bucket"})
+
+            collect_raw(
+                f"""
+                SELECT {bucket.format(moment=_in_moscow("r.created_at"))} bucket,
+                       COUNT(*) actions,
+                       COUNT(DISTINCT r.owner_key) users,
+                       COUNT(DISTINCT r.session_key) sessions
+                FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                JOIN usage_users u ON u.owner_key = r.owner_key
+                WHERE 1=1 AND {action_r}{source_filter}{window_time}
+                GROUP BY bucket
+                """
+            )
+            collect_raw(
+                f"""
+                SELECT {bucket.format(moment=_in_moscow("w.first_at"))} bucket,
+                       COUNT(*) new_users
+                FROM (
+                    SELECT r.owner_key, MIN(r.created_at) first_at
+                    FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                    JOIN usage_users u ON u.owner_key = r.owner_key
+                    WHERE 1=1 AND {action_r}{source_filter}{window_time}
+                    GROUP BY r.owner_key
+                ) w
+                LEFT JOIN usage_requests prior FORCE INDEX (ix_usage_requests_owner_created)
+                  ON prior.owner_key = w.owner_key
+                 AND prior.created_at < :start
+                 AND {action_prior}
+                WHERE prior.owner_key IS NULL
+                GROUP BY bucket
+                """
+            )
+            collect_raw(
+                f"""
+                SELECT {bucket.format(moment=_in_moscow("s.launched_at"))} bucket,
+                       COUNT(*) launches
+                FROM (
+                    SELECT r.session_key, r.owner_key, MIN(r.created_at) launched_at
+                    FROM usage_requests r FORCE INDEX (ix_usage_requests_created_owner)
+                    JOIN usage_users u ON u.owner_key = r.owner_key
+                    WHERE 1=1{source_filter}{window_time}
+                    GROUP BY r.session_key, r.owner_key
+                ) s
+                LEFT JOIN usage_requests prior FORCE INDEX (ix_usage_requests_session_created)
+                  ON prior.session_key = s.session_key
+                 AND prior.owner_key = s.owner_key
+                 AND prior.created_at < :start
+                WHERE prior.session_key IS NULL
+                GROUP BY bucket
+                """
+            )
+        else:
+            first_bucket = bucket.format(moment=_in_moscow("a.first_at"))
+            active_bucket = bucket.format(moment=_in_moscow("r.created_at"))
+            first_actions = (
+                "(SELECT r0.owner_key, MIN(r0.created_at) first_at FROM usage_requests r0"
+                f" WHERE {_action_filter('r0')} GROUP BY r0.owner_key) a"
+            )
+            collect(
+                "r.created_at",
+                "usage_requests r JOIN usage_users u ON u.owner_key = r.owner_key "
+                f"JOIN {first_actions} ON a.owner_key = r.owner_key",
+                f" AND {_action_filter('r')}",
+                "COUNT(*) actions, COUNT(DISTINCT r.owner_key) users, COUNT(DISTINCT r.session_key) sessions,"
+                f" COUNT(DISTINCT CASE WHEN {first_bucket} = {active_bucket} THEN r.owner_key END) new_users",
+            )
+            collect(
+                "s.launched_at",
+                "(SELECT r0.session_key, r0.owner_key, MIN(r0.created_at) launched_at "
+                "FROM usage_requests r0 GROUP BY r0.session_key, r0.owner_key) s "
+                "JOIN usage_users u ON u.owner_key = s.owner_key",
+                "",
+                "COUNT(*) launches",
+            )
         collect(
             "m.created_at",
             "game_moves m JOIN games g ON g.id = m.game_id JOIN usage_users u ON u.owner_key = g.owner_key",
@@ -614,7 +839,8 @@ class UsageRepository:
     def _monthly(self, source: DashboardSource, end: date, *, limited: bool) -> tuple[DailyUsage, ...]:
         end_month = date(end.year, end.month, 1)
         start = _add_months(end_month, -11) if limited else None
-        buckets = self._buckets(source, _MONTH_BUCKET, start)
+        next_month = _utc_start(_add_months(end_month, 1))
+        buckets = self._buckets(source, _MONTH_BUCKET, start, before=next_month)
         months: list[DailyUsage] = []
         month = start or min(buckets, default=end_month)
         while month <= end_month:

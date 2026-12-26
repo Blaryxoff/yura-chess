@@ -16,6 +16,8 @@ it stored the first time.
 
 from __future__ import annotations
 
+from time import monotonic
+
 import chess
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -67,7 +69,14 @@ class ReviewService:
         self._engine = engine
         self._settings = settings
 
-    async def answer(self, owner_key: str, game: GameState, request: ReviewRequest) -> Speech:
+    async def answer(
+        self,
+        owner_key: str,
+        game: GameState,
+        request: ReviewRequest,
+        *,
+        deadline: float | None = None,
+    ) -> Speech:
         """Answer one review question, valuing at most one bounded batch of moves."""
         if request.question is ReviewQuestion.EXIT:
             return self.close(owner_key, game)
@@ -75,7 +84,9 @@ class ReviewService:
             return self._pgn(owner_key, game)
         if request.question is ReviewQuestion.MOVES:
             return self.dictate(owner_key, game, step=0)
-        losses, complete = await self._valuations(owner_key, game)
+        hard_deadline = deadline if deadline is not None else monotonic() + self._settings.webhook_deadline_seconds
+        latest_search_start = self._latest_search_start(hard_deadline)
+        losses, complete, best_moves = await self._valuations(owner_key, game, latest_search_start)
         if request.question is ReviewQuestion.CONTINUE and complete:
             # Only a finished analysis may hand «продолжить разбор» back to the
             # dictation; otherwise the partial tail would promise a count that
@@ -83,13 +94,15 @@ class ReviewService:
             resumed = self._resume_moves(owner_key, game)
             if resumed is not None:
                 return resumed
+        else:
+            self._leave_moves_section(owner_key, game, request.question)
         if request.question is ReviewQuestion.MISTAKE_COUNT:
             return Speech.of(_counts_text(losses, complete) + _partial_tail(game, losses, complete))
         if request.question is ReviewQuestion.TURNING_POINT:
-            return await self._turning_point_speech(game, losses, complete)
+            return await self._turning_point_speech(game, losses, complete, best_moves, latest_search_start)
         if request.question is ReviewQuestion.MAIN_MISTAKE:
-            return await self._main_mistake_speech(game, losses, complete)
-        return await self._summary(game, losses, complete)
+            return await self._main_mistake_speech(game, losses, complete, best_moves, latest_search_start)
+        return await self._summary(game, losses, complete, best_moves, latest_search_start)
 
     def dictate(self, owner_key: str, game: GameState, step: int) -> Speech:
         """Read the moves page by page; `step` moves the stored cursor."""
@@ -117,13 +130,20 @@ class ReviewService:
         """Ask before starting a training branch; nothing is created yet."""
         return Speech.of("Сыграть переломную позицию заново в режиме тренера? Скажите «да» или «нет».")
 
-    async def start_branch(self, owner_key: str, game: GameState) -> tuple[str | None, Speech]:
+    async def start_branch(
+        self,
+        owner_key: str,
+        game: GameState,
+        *,
+        deadline: float | None = None,
+    ) -> tuple[str | None, Speech]:
         """Open a training game from the turning-point position.
 
         The branch is a new game with its own id: the finished one keeps its
         history, revision and status exactly as they were.
         """
-        losses, complete = await self._valuations(owner_key, game)
+        hard_deadline = deadline if deadline is not None else monotonic() + self._settings.webhook_deadline_seconds
+        losses, complete, _ = await self._valuations(owner_key, game, self._latest_search_start(hard_deadline))
         if not complete:
             return None, Speech.of("Разбор еще не закончен. Скажите «продолжить разбор», затем повторите запрос.")
         turning = _turning_point(losses)
@@ -154,6 +174,8 @@ class ReviewService:
         game: GameState,
         losses: dict[int, AnalysisCheckpoint],
         complete: bool,
+        best_moves: dict[int, str],
+        better_deadline: float,
     ) -> Speech:
         parts = [_result_text(game), _counts_text(losses, complete)]
         if not complete:
@@ -161,7 +183,7 @@ class ReviewService:
         turning = _turning_point(losses)
         if turning is not None:
             parts.append(f"Перелом — {_move_reference(game, turning.ply)}.")
-            better = await self._better_move(game, turning.ply)
+            better = await self._better_move(game, turning.ply, best_moves, better_deadline)
             if better is not None:
                 parts.append(f"Практичнее было {better}.")
         parts.append("Скажите «где перелом», «главная ошибка» или «продиктуй ходы».")
@@ -172,6 +194,8 @@ class ReviewService:
         game: GameState,
         losses: dict[int, AnalysisCheckpoint],
         complete: bool,
+        best_moves: dict[int, str],
+        better_deadline: float,
     ) -> Speech:
         turning = _turning_point(losses)
         if turning is None:
@@ -179,7 +203,7 @@ class ReviewService:
                 lead = "Пока не удалось оценить ни одного хода." if not losses else "Пока не вижу перелома."
                 return Speech.of(lead + _partial_tail(game, losses, complete))
             return Speech.of("Резкого перелома в этой партии не было.")
-        better = await self._better_move(game, turning.ply)
+        better = await self._better_move(game, turning.ply, best_moves, better_deadline)
         alternative = f" Практичнее было {better}." if better is not None else ""
         label = "Перелом" if complete else "Возможный перелом"
         branch = " Можно сказать «сыграть эту позицию заново»." if complete else ""
@@ -193,6 +217,8 @@ class ReviewService:
         game: GameState,
         losses: dict[int, AnalysisCheckpoint],
         complete: bool,
+        best_moves: dict[int, str],
+        better_deadline: float,
     ) -> Speech:
         worst = _worst(losses, MISTAKE_CENTIPAWNS)
         if worst is None:
@@ -200,7 +226,7 @@ class ReviewService:
                 lead = "Пока не удалось оценить ни одного хода." if not losses else "Пока не вижу существенных ошибок."
                 return Speech.of(lead + _partial_tail(game, losses, complete))
             return Speech.of("Существенных ошибок я не нашёл.")
-        better = await self._better_move(game, worst.ply)
+        better = await self._better_move(game, worst.ply, best_moves, better_deadline)
         alternative = f" Практичнее было {better}." if better is not None else ""
         label = "Главная ошибка" if complete else "Пока самая серьёзная ошибка"
         return Speech.of(
@@ -232,28 +258,65 @@ class ReviewService:
             return None
         return self._dictate_page(owner_key, game, review, review.page)
 
+    def _leave_moves_section(self, owner_key: str, game: GameState, question: ReviewQuestion) -> None:
+        """Clear an older dictation cursor once the player asks an analysis question."""
+        section = {
+            ReviewQuestion.MISTAKE_COUNT: ReviewSection.MISTAKES,
+            ReviewQuestion.MAIN_MISTAKE: ReviewSection.MISTAKES,
+            ReviewQuestion.TURNING_POINT: ReviewSection.TURNING_POINT,
+            ReviewQuestion.SUMMARY: ReviewSection.SUMMARY,
+        }.get(question)
+        if section is None:
+            return
+        with session_scope(self._session_factory) as session:
+            review = ReviewRepository(session).find(game.id, owner_key)
+        if review is not None and review.section is ReviewSection.MOVES:
+            self._set_cursor(owner_key, game, review, section, 0)
+
+    def _latest_search_start(self, hard_deadline: float) -> float:
+        # `StockfishPool.analyse` bounds acquire + search together under
+        # `engine_analysis_deadline_seconds` (+0.25 s grace); reserve reply time
+        # on top so a search never runs into webhook cancellation.
+        worst_case_search = self._settings.engine_analysis_deadline_seconds + 0.25
+        return hard_deadline - worst_case_search - 0.45
+
     async def _valuations(
         self,
         owner_key: str,
         game: GameState,
-    ) -> tuple[dict[int, AnalysisCheckpoint], bool]:
+        latest_search_start: float | None = None,
+    ) -> tuple[dict[int, AnalysisCheckpoint], bool, dict[int, str]]:
         """Value the player's moves, at most one batch per request.
 
-        Returns what is known so far and whether every player move is valued.
+        Returns what is known so far, whether every player move is valued, and
+        the best-move UCIs observed during this request so callers can reuse
+        them without a redundant engine search.
         """
         with session_scope(self._session_factory) as session:
             stored = AnalysisRepository(session).list_for_game(game.id, owner_key)
         known = {point.ply: point for point in stored if point.ply < len(game.moves)}
+        best_moves: dict[int, str] = {}
         missing = [ply for ply in _player_plies(game) if ply not in known]
         for ply in missing[:PLIES_PER_REQUEST]:
-            checkpoint = await self._value_ply(owner_key, game, ply)
-            if checkpoint is None:
+            if latest_search_start is not None and monotonic() >= latest_search_start:
+                return known, False, best_moves
+            result = await self._value_ply(owner_key, game, ply, latest_search_start)
+            if result is None:
                 # A busy or slow engine leaves the rest for the next request.
-                return known, False
+                return known, False, best_moves
+            checkpoint, best_move = result
             known[checkpoint.ply] = checkpoint
-        return known, len(missing) <= PLIES_PER_REQUEST
+            if best_move is not None:
+                best_moves[checkpoint.ply] = best_move
+        return known, len(missing) <= PLIES_PER_REQUEST, best_moves
 
-    async def _value_ply(self, owner_key: str, game: GameState, ply: int) -> AnalysisCheckpoint | None:
+    async def _value_ply(
+        self,
+        owner_key: str,
+        game: GameState,
+        ply: int,
+        latest_search_start: float | None = None,
+    ) -> tuple[AnalysisCheckpoint, str | None] | None:
         """Value one played move the same way the trainer values a live one."""
         board = _board_before(game, ply)
         mover = PlayerColor.WHITE if board.turn == chess.WHITE else PlayerColor.BLACK
@@ -261,7 +324,7 @@ class ReviewService:
         if before is None:
             return None
         score_before = before.score_for(mover)
-        after = await self._score_after(board, game.moves[ply], before, mover)
+        after = await self._score_after(board, game.moves[ply], before, mover, latest_search_start)
         if score_before is None or after is None:
             return None
         checkpoint = AnalysisCheckpoint(
@@ -278,8 +341,9 @@ class ReviewService:
                 skill_level=self._settings.engine_analysis_skill_level,
             ),
         )
+        best_move = before.best.move if before.best is not None else None
         with session_scope(self._session_factory) as session:
-            return AnalysisRepository(session).upsert(checkpoint)
+            return AnalysisRepository(session).upsert(checkpoint), best_move
 
     async def _score_after(
         self,
@@ -287,19 +351,35 @@ class ReviewService:
         move_uci: str,
         before: PositionAnalysis,
         mover: PlayerColor,
+        latest_search_start: float | None = None,
     ) -> Score | None:
         """Reuse the candidate for the played move; search again only if it is missing."""
         played = _candidate_for(before, move_uci)
         if played is not None:
             return played.score if mover is before.side_to_move else played.score.inverted()
+        if latest_search_start is not None and monotonic() >= latest_search_start:
+            return None
         after = board.copy(stack=False)
         after.push(chess.Move.from_uci(move_uci))
         analysis = await self._analyse(after)
         return analysis.score_for(mover) if analysis is not None else None
 
-    async def _better_move(self, game: GameState, ply: int) -> str | None:
+    async def _better_move(
+        self,
+        game: GameState,
+        ply: int,
+        best_moves: dict[int, str],
+        deadline: float | None = None,
+    ) -> str | None:
         """The move the engine would have played instead, named as a phrase."""
         board = _board_before(game, ply)
+        cached = best_moves.get(ply)
+        if cached is not None:
+            if cached == game.moves[ply]:
+                return None
+            return describe_move(board, chess.Move.from_uci(cached)).text.rstrip(".")
+        if deadline is not None and monotonic() >= deadline:
+            return None
         analysis = await self._analyse(board)
         if analysis is None or analysis.best is None:
             return None

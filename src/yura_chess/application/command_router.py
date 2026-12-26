@@ -1165,9 +1165,11 @@ _REVIEW_PATTERNS: tuple[tuple[ReviewQuestion, re.Pattern[str]], ...] = (
 
 _PUZZLE_START_VERBS = r"дай|давай|покажи|предложи|начни|запусти|открой|хочу|можно|решать|решить|решим|порешаем"
 _DAILY_TARGET = r"задач[ау] (?:дня|на сегодня)|(?:сегодняшн(?:яя|юю)|ежедневн(?:ая|ую)) задач[ау]"
+_DAILY_ALLOWED_NA = r"(?:сегодня|мат[аы]? в (?:один|1)(?: ход)?)(?: пожалуйста)?$"
 _IMPERATIVE_DAILY = re.compile(
     rf"^(?:(?:алиса|юра) )?(?:пожалуйста )?реши (?:мне )?(?:пожалуйста )?"
-    rf"(?:{_DAILY_TARGET})(?: на сегодня| на мат в (?:один|1)(?: ход)?)?(?: пожалуйста)?$"
+    rf"(?:(?:на )?мат[аы]? в (?:один|1)(?: ход)? )?"
+    rf"(?:{_DAILY_TARGET})(?: на {_DAILY_ALLOWED_NA}|(?: пожалуйста)?$)"
 )
 _IMPERATIVE_START = re.compile(
     r"^(?:(?:алиса|юра) )?(?:пожалуйста )?реши (?:мне )?(?:пожалуйста )?"
@@ -1251,10 +1253,11 @@ _PUZZLE_PATTERNS: tuple[tuple[PuzzleQuestion, re.Pattern[str]], ...] = (
     (
         PuzzleQuestion.DAILY,
         re.compile(
-            rf"^(?:пожалуйста )?(?:(?:{_PUZZLE_START_VERBS}|какая) )?(?:мне )?(?:пожалуйста )?"
+            rf"^(?:(?:алиса|юра) )?(?:пожалуйста )?(?:(?:{_PUZZLE_START_VERBS}|какая) )?(?:мне )?(?:пожалуйста )?"
             r"(?:решить |решим |сегодня )?"
             r"(?:еще (?:одну )?|друг(?:ую|ая) |нов(?:ую|ая) |следующ(?:ую|ая) )?"
-            rf"(?:{_DAILY_TARGET})(?: на сегодня| на мат в (?:один|1)(?: ход)?)?(?: пожалуйста)?$"
+            r"(?:(?:на )?мат[аы]? в (?:один|1)(?: ход)? )?"
+            rf"(?:{_DAILY_TARGET})(?: на {_DAILY_ALLOWED_NA}|(?: пожалуйста)?$)"
         ),
     ),
     (
@@ -1285,7 +1288,8 @@ _PUZZLE_PATTERNS: tuple[tuple[PuzzleQuestion, re.Pattern[str]], ...] = (
 _DAILY_MENTION = re.compile(rf"(?:{_DAILY_TARGET})\b")
 _DAILY_EXPIRED = re.compile(r"вчерашн\w+ задач|задач[ау](?: дня)? (?:за вчера|на вчера|вчера)\b")
 _DAILY_UNAVAILABLE = re.compile(
-    rf"задач[ау] на завтра\b|завтрашн\w+ задач|(?:{_DAILY_TARGET}) (?:завтра|с |по |на (?!сегодня|мат в (?:один|1)\b))"
+    rf"задач[ау] на завтра\b|завтрашн\w+ задач|"
+    rf"(?:{_DAILY_TARGET}) (?:завтра|с |по |на (?!{_DAILY_ALLOWED_NA}))"
 )
 _PUZZLE_HELP_DECLINED = re.compile(
     r"(?:(?:алиса|юра|нет|я|мне|пожалуйста) )*не (?:мне )?"
@@ -1511,6 +1515,15 @@ def _route_once(
                 screen=screen_asked,
                 undo_count=_undo_count(normalized.text) if kind is CommandKind.UNDO else 1,
             )
+
+    if _DAILY_MENTION.search(normalized.text) and not _START_REFUSED.search(normalized.text):
+        if board is None:
+            return RoutedCommand(CommandKind.UNKNOWN, normalized)
+        return RoutedCommand(
+            CommandKind.CLARIFY,
+            normalized,
+            clarification=PendingClarification(heard=normalized.text),
+        )
 
     if pending is not None:
         answered = _answer_clarification(normalized, pending)

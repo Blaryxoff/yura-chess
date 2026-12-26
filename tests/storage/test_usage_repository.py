@@ -543,3 +543,184 @@ def test_daily_nudge_enforces_daily_cap_pause_and_reset(session: Session) -> Non
     d16 = d6 + timedelta(days=10)
     assert usage.claim_daily_nudge(REAL_OWNER, d16, "20270109:mno", req(d16, 1), "returning_untouched") is True
     assert session.get(UsageUserRow, REAL_OWNER).daily_nudge_ignored_streak == 0
+
+
+def test_bounded_bucket_queries_match_uncached_dashboard_across_month_boundaries(session: Session) -> None:
+    usage = UsageRepository(session)
+    owner_old = "1" * 64
+    owner_new = "2" * 64
+    owner_empty_then_active = "3" * 64
+
+    # Prior month activity (November MSK) + session spanning midnight into December MSK.
+    record_action(usage, owner_old, "s-nov", "1", datetime(2026, 11, 20, 10, 0))
+    usage.record_request(owner_old, "skill", "s-cross", "1", "real", datetime(2026, 11, 30, 20, 55))
+    record_action(usage, owner_old, "s-cross", "2", datetime(2026, 11, 30, 21, 5))  # 00:05 Dec 1 MSK
+    # Launch-only in Nov, first real action in Dec -> still a new_user in Dec!
+    usage.record_request(owner_empty_then_active, "skill", "s-emp", "1", "real", datetime(2026, 11, 25, 10, 0))
+    record_action(usage, owner_empty_then_active, "s-dec-act", "1", datetime(2026, 12, 5, 10, 0))
+    # Brand-new user in Dec (closed day + today), plus a session and game spanning midnight Dec 25 -> Dec 26 MSK.
+    record_action(usage, owner_new, "s-new-1", "1", datetime(2026, 12, 10, 10, 0))
+    record_action(usage, owner_new, "s-span-day", "1", datetime(2026, 12, 25, 20, 55))
+    record_action(usage, owner_new, "s-span-day", "2", datetime(2026, 12, 25, 21, 5))  # 00:05 Dec 26 MSK
+    record_action(usage, owner_new, "s-new-2", "1", datetime(2026, 12, 26, 9, 0))
+    game = GameRepository(session).create_game(owner_new, PlayerColor.WHITE)
+    session.add(
+        GameMoveRow(game_id=game.id, ply=0, uci="e2e4", actor="player", created_at=datetime(2026, 12, 25, 10, 0))
+    )
+    session.add(
+        GameMoveRow(game_id=game.id, ply=1, uci="e7e5", actor="engine", created_at=datetime(2026, 12, 25, 10, 1))
+    )
+    session.add(
+        GameMoveRow(game_id=game.id, ply=2, uci="g1f3", actor="player", created_at=datetime(2026, 12, 26, 9, 0))
+    )
+    # Test user excluded from "real".
+    usage.record_request(
+        TEST_OWNER,
+        "skill",
+        "s-test",
+        "1",
+        "test",
+        datetime(2026, 12, 15, 10, 0),
+        command_kind="help",
+        routing_outcome="handled",
+    )
+    session.commit()
+
+    now = datetime(2026, 12, 26, 10, 0)
+    for period in ("month", "year", "all"):
+        uncached = usage.dashboard("real", now=now, period=period)
+        cached = usage.cached_dashboard("real", now=now, period=period)
+        assert cached.totals == uncached.totals
+        assert cached.daily == uncached.daily
+
+    dec_point = usage.cached_dashboard("real", now=now, period="all").daily[-1]
+    assert dec_point.day == date(2026, 12, 1)
+    assert dec_point.users == 3
+    assert dec_point.new_users == 2  # owner_new + owner_empty_then_active (not owner_old)
+    assert dec_point.launches == 4  # s-dec-act, s-new-1, s-span-day, s-new-2 (not s-cross)
+    assert dec_point.engaged_games == 1
+    assert dec_point.player_moves == 2
+
+    # First day of a month (no closed days in the current month yet).
+    first_of_month = datetime(2026, 12, 1, 10, 0)
+    for period in ("month", "year", "all"):
+        assert usage.cached_dashboard("real", now=first_of_month, period=period) == usage.dashboard(
+            "real", now=first_of_month, period=period
+        )
+
+
+def test_cached_dashboard_stays_exact_on_undo_continued_game_source_upgrade_and_future_month(
+    session: Session,
+) -> None:
+    usage = UsageRepository(session)
+    games = GameRepository(session)
+    owner = "4" * 64
+    yesterday = datetime(2026, 12, 25, 10, 0)
+    today = datetime(2026, 12, 26, 10, 0)
+
+    record_action(usage, owner, "s-yday", "1", yesterday)
+    game = games.create_game(owner, PlayerColor.WHITE)
+    game = games.append_moves(game.id, owner, game.revision, ("e2e4", "e7e5"))
+    session.get(GameRow, game.id).last_player_move_at = yesterday
+    for move in session.scalars(select(GameMoveRow).where(GameMoveRow.game_id == game.id)).all():
+        move.created_at = yesterday
+    session.commit()
+
+    # Warm all three periods on Dec 26.
+    for period in ("month", "year", "all"):
+        usage.cached_dashboard("real", now=today, period=period)
+    session.commit()
+
+    # 1) Continuing yesterday's game today must not double-count totals.engaged_games.
+    game = games.append_moves(game.id, owner, game.revision, ("g1f3", "b8c6"))
+    session.get(GameRow, game.id).last_player_move_at = today
+    for move in session.scalars(select(GameMoveRow).where(GameMoveRow.game_id == game.id, GameMoveRow.ply >= 2)).all():
+        move.created_at = today
+    session.commit()
+    for period in ("month", "year", "all"):
+        cached = usage.cached_dashboard("real", now=today, period=period)
+        uncached = usage.dashboard("real", now=today, period=period)
+        assert cached == uncached
+        assert cached.totals.engaged_games == 1
+
+    # 2a) Undoing yesterday's move invalidates stale cache snapshots so cached == uncached across month/year/all.
+    games.truncate_moves(game.id, owner, game.revision, 0)
+    session.commit()
+    for period in ("month", "year", "all"):
+        cached = usage.cached_dashboard("real", now=today, period=period)
+        uncached = usage.dashboard("real", now=today, period=period)
+        assert cached == uncached
+        assert cached.totals.player_moves == 0
+        assert cached.totals.engaged_games == 0
+
+    # 2b) Independently warm a prior-month move (Nov 30) and undo ONLY that move.
+    nov_game = games.create_game(owner, PlayerColor.WHITE)
+    nov_game = games.append_moves(nov_game.id, owner, nov_game.revision, ("e2e4", "e7e5"))
+    nov_day = datetime(2026, 11, 30, 10, 0)
+    session.get(GameRow, nov_game.id).last_player_move_at = nov_day
+    for move in session.scalars(select(GameMoveRow).where(GameMoveRow.game_id == nov_game.id)).all():
+        move.created_at = nov_day
+    session.commit()
+    for period in ("month", "year", "all"):
+        usage.cached_dashboard("real", now=today, period=period)
+    session.commit()
+
+    games.truncate_moves(nov_game.id, owner, nov_game.revision, 0)
+    session.commit()
+    for period in ("month", "year", "all"):
+        cached = usage.cached_dashboard("real", now=today, period=period)
+        uncached = usage.dashboard("real", now=today, period=period)
+        assert cached == uncached
+        assert cached.totals.player_moves == 0
+        assert cached.totals.engaged_games == 0
+
+    reloaded = games.load(game.id, owner)
+    reloaded = games.append_moves(reloaded.id, owner, reloaded.revision, ("d2d4", "d7d5"))
+    session.get(GameRow, reloaded.id).last_player_move_at = today
+    for move in session.scalars(select(GameMoveRow).where(GameMoveRow.game_id == reloaded.id)).all():
+        move.created_at = today
+    session.commit()
+    for period in ("month", "year", "all"):
+        cached = usage.cached_dashboard("real", now=today, period=period)
+        uncached = usage.dashboard("real", now=today, period=period)
+        assert cached == uncached
+        assert cached.totals.player_moves == 1
+        assert cached.totals.engaged_games == 1
+
+    # 3) Future-month rows must not leak into an earlier historical `now`'s month bucket,
+    #    including when a source has ONLY future-month data.
+    future_owner = "5" * 64
+    record_action(usage, owner, "s-jan", "1", datetime(2027, 1, 2, 10, 0))
+    usage.record_request(
+        future_owner,
+        "skill",
+        "s-jan-test",
+        "1",
+        "test",
+        datetime(2027, 1, 2, 10, 0),
+        command_kind="help",
+        routing_outcome="handled",
+    )
+    session.commit()
+    dec_all = usage.cached_dashboard("real", now=today, period="all")
+    assert dec_all.daily[-1].day == date(2026, 12, 1)
+    assert dec_all.daily[-1].actions == 1
+    assert usage.cached_dashboard("test", now=today, period="all") == usage.dashboard("test", now=today, period="all")
+
+    # 4) Upgrading an owner from real -> test invalidates cached real/test snapshots.
+    usage.record_request(
+        owner,
+        "skill",
+        "s-test-upgrade",
+        "1",
+        "test",
+        today,
+        command_kind="help",
+        routing_outcome="handled",
+    )
+    session.commit()
+    for source in ("real", "test", "all"):
+        for period in ("month", "year", "all"):
+            assert usage.cached_dashboard(source, now=today, period=period) == usage.dashboard(
+                source, now=today, period=period
+            )

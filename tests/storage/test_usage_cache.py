@@ -207,10 +207,11 @@ def test_same_day_cache_reuse_skips_historical_totals_after_new_session_commit(
         cached = UsageRepository(later_session).cached_dashboard("real", NOW, period="all")
 
     assert cached.totals == uncached.totals
+    assert cached.daily == uncached.daily
     assert cached.totals.actions == 3
     assert cached.totals.users == 2
     assert all(bound is None for bound in historical_bounds)
-    assert bucket_starts
+    assert bucket_starts == []
 
 
 def test_next_moscow_day_rebuild_includes_late_historical_correction(session: Session) -> None:
@@ -289,4 +290,4 @@ def test_schema_version_mismatch_rebuilds_the_cached_snapshot(session: Session) 
     assert refreshed == uncached
     rebuilt = session.get(UsageDashboardCacheRow, ("real", "all"))
     assert rebuilt is not None
-    assert rebuilt.schema_version == 3
+    assert rebuilt.schema_version == 4

@@ -254,17 +254,22 @@ class StockfishPool:
         deadline = self._settings.engine_analysis_deadline_seconds
         limit = min(search_time if search_time is not None else self._settings.engine_analysis_time_seconds, deadline)
         multipv = candidates if candidates is not None else self._settings.engine_analysis_candidates
+        started = monotonic()
         # With more than one worker, analysis never consumes the last idle one:
         # a real move always has a process left to answer with.
         worker = await self._acquire(reserve_idle=1 if len(self._workers) > 1 else 0)
+        remaining = deadline - (monotonic() - started)
+        if remaining <= 0:
+            self._idle.put_nowait(worker)
+            raise EngineUnavailableError(f"no engine worker within {deadline} s")
         position = board.copy(stack=False)
         return await self._guarded(
             worker,
-            deadline,
+            remaining,
             partial(
                 worker.analyse,
                 position,
-                limit,
+                min(limit, remaining),
                 multipv,
                 self._settings.engine_analysis_skill_level,
             ),

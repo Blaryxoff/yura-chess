@@ -716,3 +716,130 @@ async def test_review_names_forced_mate_instead_of_hundred_pawns(
 
     assert "форсированный мат" in worst.text
     assert "100." not in worst.text
+
+
+async def test_review_stops_within_wall_clock_budget_and_reuses_best_move(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from yura_chess.application import review_service as review_module
+
+    clock = [0.0]
+
+    class SlowFakeEngine(FakeEngine):
+        async def analyse(
+            self,
+            board: chess.Board,
+            search_time: float | None = None,
+            candidates: int | None = None,
+        ) -> PositionAnalysis:
+            clock[0] += 1.2
+            return await super().analyse(board, search_time=search_time, candidates=candidates)
+
+    monkeypatch.setattr(review_module, "monotonic", lambda: clock[0])
+
+    # Long game (8 player plies): must stop well before PLIES_PER_REQUEST once the budget elapses.
+    moves = ("g1f3", "g8f6", "f3g1", "f6g8") * 4
+    slow_engine = SlowFakeEngine(scores={"d2d4": 250}, default=0)
+    service = ReviewService(session_factory, slow_engine, offline_settings)
+    long_game = finished_game(session_factory, moves=moves, status=GameStatus.RESIGNED)
+
+    partial = await service.answer(OWNER, long_game, ReviewRequest(ReviewQuestion.SUMMARY))
+
+    assert "продолжить разбор" in partial.text
+    with session_scope(session_factory) as session:
+        stored = AnalysisRepository(session).list_for_game(long_game.id, OWNER)
+    assert 1 <= len(stored) < PLIES_PER_REQUEST
+
+    # Complete summary reuses the best move seen during valuation without an extra analyse() call.
+    clock[0] = 0.0
+    fast_engine = FakeEngine(scores={"d2d4": 250}, default=0)
+    fast_service = ReviewService(session_factory, fast_engine, offline_settings)
+    short_game = finished_game(session_factory)
+
+    summary = await fast_service.answer(OWNER, short_game, ReviewRequest(ReviewQuestion.SUMMARY))
+
+    assert "Практичнее было" in summary.text
+    # Two player plies valued (each calls before + after because f2f3/g2g4 aren't in top 3) = 4 calls,
+    # NOT 5 (no redundant engine call for _better_move).
+    assert len(fast_engine.analysed) == 4
+
+    # Worst-case 0.98/0.98/0.98/1.65s timings must never launch a late 4th search past 4.5 s.
+    durations = iter((0.98, 0.98, 0.98, 1.65))
+    clock[0] = 0.0
+
+    class VariableSlowEngine(FakeEngine):
+        async def analyse(
+            self,
+            board: chess.Board,
+            search_time: float | None = None,
+            candidates: int | None = None,
+        ) -> PositionAnalysis:
+            clock[0] += next(durations)
+            return await super().analyse(board, search_time=search_time, candidates=candidates)
+
+    variable_engine = VariableSlowEngine(scores={"d2d4": 250}, default=0)
+    variable_service = ReviewService(session_factory, variable_engine, offline_settings)
+    fools = finished_game(session_factory)
+    bounded = await variable_service.answer(OWNER, fools, ReviewRequest(ReviewQuestion.SUMMARY), deadline=4.5)
+    assert clock[0] < 4.5
+    assert "продолжить разбор" in bounded.text
+    assert len(variable_engine.analysed) <= 3
+
+    # When the caller's remaining budget is already too small, even the first ply does not start.
+    late_engine = FakeEngine(scores={"d2d4": 250}, default=0)
+    late_service = ReviewService(session_factory, late_engine, offline_settings)
+    fools_late = finished_game(session_factory)
+    clock[0] = 3.0
+    too_late = await late_service.answer(OWNER, fools_late, ReviewRequest(ReviewQuestion.SUMMARY), deadline=4.5)
+    assert late_engine.analysed == []
+    assert "Пока не удалось оценить ни одного хода" in too_late.text
+
+    # With 0.37 s already elapsed and 1.45 s per search, the first ply completes and persists progress.
+    clock[0] = 0.37
+    slow_ply_durations = iter((1.45, 1.45, 1.45))
+
+    class ProgressEngine(FakeEngine):
+        async def analyse(
+            self,
+            board: chess.Board,
+            search_time: float | None = None,
+            candidates: int | None = None,
+        ) -> PositionAnalysis:
+            clock[0] += next(slow_ply_durations)
+            return await super().analyse(board, search_time=search_time, candidates=candidates)
+
+    progress_service = ReviewService(session_factory, ProgressEngine(scores={"d2d4": 250}, default=0), offline_settings)
+    fools_progress = finished_game(session_factory)
+    progressed = await progress_service.answer(
+        OWNER, fools_progress, ReviewRequest(ReviewQuestion.SUMMARY), deadline=4.5
+    )
+    assert clock[0] < 4.5
+    assert "Пока разобрал 1 из 2." in progressed.text
+    with session_scope(session_factory) as session:
+        assert len(AnalysisRepository(session).list_for_game(fools_progress.id, OWNER)) == 1
+
+    # Asking MISTAKE_COUNT after dictation leaves MOVES, so CONTINUE shows the finished analysis.
+    clock[0] = 0.0
+    step_durations = iter((1.2, 1.2, 0.1, 0.1))
+
+    class StepEngine(FakeEngine):
+        async def analyse(
+            self,
+            board: chess.Board,
+            search_time: float | None = None,
+            candidates: int | None = None,
+        ) -> PositionAnalysis:
+            clock[0] += next(step_durations, 0.1)
+            return await super().analyse(board, search_time=search_time, candidates=candidates)
+
+    step_service = ReviewService(session_factory, StepEngine(scores={"d2d4": 250}, default=0), offline_settings)
+    dictated_game = finished_game(session_factory)
+    step_service.dictate(OWNER, dictated_game, step=0)
+    first_partial = await step_service.answer(OWNER, dictated_game, ReviewRequest(ReviewQuestion.MISTAKE_COUNT))
+    assert "продолжить разбор" in first_partial.text
+    clock[0] = 0.0
+    finished_reply = await step_service.answer(OWNER, dictated_game, ReviewRequest(ReviewQuestion.CONTINUE))
+    assert "Ход 1." not in finished_reply.text
+    assert "Вы проиграли." in finished_reply.text

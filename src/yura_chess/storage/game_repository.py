@@ -31,6 +31,7 @@ from yura_chess.storage.models import (
     GameRow,
     PendingEngineTurnRow,
     RequestReplayRow,
+    UsageDashboardCacheRow,
     UsageUserRow,
 )
 from yura_chess.storage.usage_repository import TrafficSource, UsageRepository
@@ -263,6 +264,7 @@ class GameRepository:
         row = self._load_row(game_id, owner_key, expected_revision)
         if row.pending_engine_turn is not None:
             raise PendingTurnConflictError(f"game {game_id} has a pending engine turn")
+        removed_player_moves = [move for move in row.moves[keep_plies:] if move.actor == MoveActor.PLAYER.value]
         del row.moves[keep_plies:]
         # A checkpoint values one concrete move at one ply; once that move is
         # gone its verdict must not describe whatever is played there next.
@@ -272,6 +274,15 @@ class GameRepository:
             .where(AnalysisCheckpointRow.owner_key == owner_key)
             .where(AnalysisCheckpointRow.ply >= keep_plies)
         )
+        if removed_player_moves:
+            # Dropping a move from a closed Moscow day invalidates cached daily/monthly
+            # dashboard snapshots that already folded that day into history.
+            earliest_day = (min(move.created_at for move in removed_player_moves) + timedelta(hours=3)).date()
+            self._session.execute(
+                delete(UsageDashboardCacheRow)
+                .where(UsageDashboardCacheRow.reporting_day > earliest_day)
+                .execution_options(synchronize_session="fetch")
+            )
         row.last_player_move_at = max(
             (move.created_at for move in row.moves if move.actor == MoveActor.PLAYER.value),
             default=None,

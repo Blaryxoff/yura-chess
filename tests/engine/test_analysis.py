@@ -221,7 +221,10 @@ async def test_analysis_time_is_capped_by_its_own_deadline() -> None:
     finally:
         await pool.stop()
 
-    assert registry.requests == [(0.2, 1)]
+    assert len(registry.requests) == 1
+    limit, multipv = registry.requests[0]
+    assert 0 < limit <= 0.2
+    assert multipv == 1
 
 
 async def test_analysis_does_not_touch_the_position_it_was_given() -> None:

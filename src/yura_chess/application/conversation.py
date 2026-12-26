@@ -295,6 +295,8 @@ class ConversationService:
         utterance: str,
         request: RequestContext,
         state: ConversationState | None = None,
+        *,
+        deadline: float | None = None,
     ) -> ConversationReply:
         prior_state = state or ConversationState()
         preferences = self._preferences(owner_key)
@@ -339,7 +341,7 @@ class ConversationService:
             elif replayed is not None:
                 reply = self._replayed_turn_reply(owner_key, utterance, replayed, prior_state, preferences)
             else:
-                reply = await self._handle(owner_key, utterance, request, prior_state, preferences)
+                reply = await self._handle(owner_key, utterance, request, prior_state, preferences, deadline=deadline)
                 reply = self._with_stuck_example(owner_key, utterance, prior_state, reply)
         record_repeat = route(utterance).kind not in {CommandKind.REPEAT_REPLY, CommandKind.REPEAT_SLOW}
         if record_repeat:
@@ -450,6 +452,8 @@ class ConversationService:
         request: RequestContext,
         state: ConversationState,
         preferences: PlayerPreferences,
+        *,
+        deadline: float | None = None,
     ) -> ConversationReply:
         state = state or ConversationState()
         game = self._load(owner_key, state.game_id)
@@ -866,7 +870,7 @@ class ConversationService:
             if confirmed.kind is CommandKind.REVIEW:
                 base = self._reviewable(owner_key, game)
                 if base is not None:
-                    branch_id, speech = await self._review.start_branch(owner_key, base)
+                    branch_id, speech = await self._review.start_branch(owner_key, base, deadline=deadline)
                     branch = self._load(owner_key, branch_id) if branch_id is not None else None
                     return ConversationReply(
                         speech,
@@ -970,7 +974,7 @@ class ConversationService:
             if solving is not None:
                 return self._with_puzzle_card(owner_key, solving, preferences)
         if routed.kind is CommandKind.REVIEW and routed.review is not None:
-            return await self._review_reply(owner_key, game, routed.review, utterance, next_state)
+            return await self._review_reply(owner_key, game, routed.review, utterance, next_state, deadline=deadline)
         if routed.kind is CommandKind.HELP_EXIT:
             return self._help_reply(help_speech.close(), next_state, game)
         if routed.kind is CommandKind.HELP:
@@ -1427,6 +1431,8 @@ class ConversationService:
         request: ReviewRequest,
         utterance: str,
         state: ConversationState,
+        *,
+        deadline: float | None = None,
     ) -> ConversationReply:
         """Answer a question about a finished game; the game itself stays as it is."""
         reviewed = self._reviewable(owner_key, game)
@@ -1446,7 +1452,7 @@ class ConversationService:
                     reviewing=True,
                 ),
             )
-        speech = await self._review.answer(owner_key, reviewed, request)
+        speech = await self._review.answer(owner_key, reviewed, request, deadline=deadline)
         return ConversationReply(
             speech,
             replace(
