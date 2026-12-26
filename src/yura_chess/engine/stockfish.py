@@ -192,6 +192,9 @@ class StockfishPool:
         self._workers = [_Worker(index) for index in range(settings.engine_pool_size)]
         self._idle: asyncio.Queue[_Worker] = asyncio.Queue()
         self._waiting = 0
+        self._foreground_waiting = 0
+        self._review_bg_active = 0
+        self._review_bg_done = asyncio.Event()
         self._running = False
         self._background: set[asyncio.Task[None]] = set()
 
@@ -281,23 +284,118 @@ class StockfishPool:
         search_time: float | None = None,
         candidates: int | None = None,
     ) -> PositionAnalysis:
-        """Run optional observation work only when a worker is immediately idle."""
+        """Run optional observation work when a worker is idle or only held by background review."""
         deadline = self._settings.engine_analysis_deadline_seconds
         limit = min(search_time if search_time is not None else self._settings.engine_analysis_time_seconds, deadline)
         multipv = candidates if candidates is not None else self._settings.engine_analysis_candidates
+        started = monotonic()
+        if self._idle.empty() and self._review_bg_active > 0 and self._waiting == 0:
+            wait_limit = min(self._settings.engine_acquire_timeout_seconds, deadline)
+            await self._wait_for_review_background(reserve_idle=0, timeout=wait_limit)
+            if self._waiting > 0:
+                raise EngineUnavailableError("engine workers are reserved for waiting moves")
         worker = await self._acquire(wait=False)
+        remaining = deadline - (monotonic() - started)
+        if remaining <= 0:
+            self._idle.put_nowait(worker)
+            raise EngineUnavailableError(f"no engine worker within {deadline} s")
         position = board.copy(stack=False)
         return await self._guarded(
             worker,
-            deadline,
+            remaining,
             partial(
                 worker.analyse,
                 position,
-                limit,
+                min(limit, remaining),
                 multipv,
                 self._settings.engine_analysis_skill_level,
             ),
         )
+
+    async def analyse_review(
+        self,
+        board: chess.Board,
+        search_time: float | None = None,
+        candidates: int | None = None,
+        deadline: float | None = None,
+    ) -> PositionAnalysis:
+        """Value a copy under the shorter post-game review profile."""
+        effective_deadline = min(
+            deadline if deadline is not None else self._settings.engine_review_deadline_seconds,
+            self._settings.engine_analysis_deadline_seconds,
+        )
+        limit = min(
+            search_time if search_time is not None else self._settings.engine_review_time_seconds,
+            effective_deadline,
+        )
+        multipv = candidates if candidates is not None else 1
+        started = monotonic()
+        worker = await self._acquire(
+            reserve_idle=1 if len(self._workers) > 1 else 0,
+            timeout=effective_deadline,
+        )
+        remaining = effective_deadline - (monotonic() - started)
+        if remaining <= 0:
+            self._idle.put_nowait(worker)
+            raise EngineUnavailableError(f"no engine worker within {effective_deadline} s")
+        position = board.copy(stack=False)
+        return await self._guarded(
+            worker,
+            remaining,
+            partial(
+                worker.analyse,
+                position,
+                min(limit, remaining),
+                multipv,
+                self._settings.engine_analysis_skill_level,
+            ),
+        )
+
+    async def analyse_review_background(
+        self,
+        board: chess.Board,
+        search_time: float | None = None,
+        candidates: int | None = None,
+        deadline: float | None = None,
+    ) -> PositionAnalysis:
+        """Run low-priority background review only while spare capacity is idle.
+
+        Always leaves at least one worker free for live moves and yields
+        immediately whenever any request is already waiting or the pool has
+        only one worker.
+        """
+        if len(self._workers) <= 1:
+            raise EngineUnavailableError("background review requires more than one engine worker")
+        if self._waiting > 0 or self._foreground_waiting > 0:
+            raise EngineUnavailableError("engine pool has waiting requests")
+        effective_deadline = min(
+            deadline if deadline is not None else self._settings.engine_review_deadline_seconds,
+            self._settings.engine_analysis_deadline_seconds,
+        )
+        limit = min(
+            search_time if search_time is not None else self._settings.engine_review_time_seconds,
+            effective_deadline,
+        )
+        multipv = candidates if candidates is not None else 1
+        worker = await self._acquire(reserve_idle=1, wait=False)
+        position = board.copy(stack=False)
+        self._review_bg_active += 1
+        self._review_bg_done.clear()
+        try:
+            return await self._guarded(
+                worker,
+                effective_deadline,
+                partial(
+                    worker.analyse,
+                    position,
+                    limit,
+                    multipv,
+                    self._settings.engine_analysis_skill_level,
+                ),
+            )
+        finally:
+            self._review_bg_active -= 1
+            self._review_bg_done.set()
 
     async def _guarded(self, worker: _Worker, deadline: float, call: Callable[[], _T]) -> _T:
         """Await one blocking worker call; any failure takes the worker out of rotation."""
@@ -326,26 +424,60 @@ class StockfishPool:
         self._idle.put_nowait(worker)
         return result
 
-    async def _acquire(self, reserve_idle: int = 0, wait: bool = True) -> _Worker:
+    def _is_saturated(self) -> bool:
+        return self._waiting + self._foreground_waiting >= len(self._workers)
+
+    async def _wait_for_review_background(self, *, reserve_idle: int, timeout: float) -> None:
+        """Briefly wait for low-priority background review to return its worker."""
+        # Keep the shared waiter limit bounded and always leave a waiter slot for live moves.
+        max_bg_waiters = max(1, len(self._workers) - 1)
+        if self._is_saturated() or self._foreground_waiting >= max_bg_waiters:
+            raise EngineUnavailableError("engine pool is saturated")
+        deadline = monotonic() + timeout
+        self._foreground_waiting += 1
+        try:
+            while self._running and self._review_bg_active > 0 and self._idle.qsize() <= reserve_idle:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    return
+                self._review_bg_done.clear()
+                if self._review_bg_active == 0 or self._idle.qsize() > reserve_idle:
+                    return
+                try:
+                    await asyncio.wait_for(self._review_bg_done.wait(), timeout=remaining)
+                except TimeoutError:
+                    return
+        finally:
+            self._foreground_waiting -= 1
+
+    async def _acquire(self, reserve_idle: int = 0, wait: bool = True, timeout: float | None = None) -> _Worker:
         if not self._running:
             raise EngineUnavailableError("engine pool is not running")
+        acquire_timeout = (
+            min(self._settings.engine_acquire_timeout_seconds, timeout)
+            if timeout is not None
+            else self._settings.engine_acquire_timeout_seconds
+        )
         if reserve_idle and self._idle.qsize() <= reserve_idle:
-            raise EngineUnavailableError("engine workers are reserved for moves")
+            if wait and self._review_bg_active > 0:
+                await self._wait_for_review_background(reserve_idle=reserve_idle, timeout=acquire_timeout)
+            if not self._running:
+                raise EngineUnavailableError("engine pool is not running")
+            if self._idle.qsize() <= reserve_idle:
+                raise EngineUnavailableError("engine workers are reserved for moves")
         try:
             return self._idle.get_nowait()
         except asyncio.QueueEmpty:
             if not wait:
                 raise EngineUnavailableError("no engine worker is immediately idle") from None
-        # Bounded queue: past one waiter per worker the caller fails immediately.
-        if self._waiting >= len(self._workers):
+        # Bounded queue: past one waiter per worker across all waiters, fail immediately.
+        if self._is_saturated():
             raise EngineUnavailableError("engine pool is saturated")
         self._waiting += 1
         try:
-            return await asyncio.wait_for(self._idle.get(), timeout=self._settings.engine_acquire_timeout_seconds)
+            return await asyncio.wait_for(self._idle.get(), timeout=acquire_timeout)
         except TimeoutError:
-            raise EngineUnavailableError(
-                f"no engine worker within {self._settings.engine_acquire_timeout_seconds} s"
-            ) from None
+            raise EngineUnavailableError(f"no engine worker within {acquire_timeout} s") from None
         finally:
             self._waiting -= 1
 

@@ -117,6 +117,7 @@ def build_router() -> APIRouter:
             http_request.app.state.session_factory,
             http_request.app.state.engine_pool,
             settings,
+            review_precomputer=getattr(http_request.app.state, "review_precomputer", None),
         )
         images: BoardImageService | None = getattr(http_request.app.state, "board_images", None)
         started = monotonic()
@@ -551,6 +552,32 @@ def _conversation_state(payload: AliceRequest, salt: SecretStr | None = None) ->
             topic if isinstance(topic, str) else None,
             help_page if isinstance(help_page, int) else 0,
         )
+    review_question_raw = raw.get("review_question")
+    review_question: ReviewQuestion | None = None
+    if isinstance(review_question_raw, str):
+        try:
+            candidate_question = ReviewQuestion(review_question_raw)
+        except ValueError:
+            candidate_question = None
+        if candidate_question in {
+            ReviewQuestion.SUMMARY,
+            ReviewQuestion.MISTAKE_COUNT,
+            ReviewQuestion.TURNING_POINT,
+            ReviewQuestion.MAIN_MISTAKE,
+        }:
+            review_question = candidate_question
+    review_game_id_raw = raw.get("review_game_id")
+    session_game_id_raw = raw.get("game_id")
+    if review_question is None:
+        review_game_id = None
+    elif isinstance(review_game_id_raw, str) and review_game_id_raw:
+        review_game_id = review_game_id_raw
+    elif isinstance(session_game_id_raw, str) and session_game_id_raw:
+        # Never inherit payload.state.user.game_id: bind the question to the session's reviewed game.
+        review_game_id = session_game_id_raw
+    else:
+        review_game_id = None
+        review_question = None
     return ConversationState(
         game_id=_claimed_game_id(payload),
         revision=raw.get("revision") if isinstance(raw.get("revision"), int) else None,
@@ -561,6 +588,8 @@ def _conversation_state(payload: AliceRequest, salt: SecretStr | None = None) ->
         position_page=page if isinstance(page, int) and 0 <= page <= 3 else 0,
         help=help_state,
         reviewing=raw.get("reviewing") is True,
+        review_question=review_question,
+        review_game_id=review_game_id,
         stuck_turns=stuck if type(stuck) is int and 0 <= stuck <= STUCK_TURNS_BEFORE_EXAMPLE else 0,
     )
 
@@ -616,6 +645,8 @@ def _session_state_update(
         position_page=max(0, min(state.position_page, 3)),
         help=HelpSessionState(topic=state.help.topic, page=state.help.page) if state.help is not None else None,
         reviewing=state.reviewing,
+        review_question=state.review_question,
+        review_game_id=state.review_game_id if state.review_question is not None else None,
         stuck_turns=max(0, min(state.stuck_turns, STUCK_TURNS_BEFORE_EXAMPLE)),
     )
     return _within_state_limit(session_state)
@@ -646,7 +677,16 @@ def _within_state_limit(state: ConversationSessionState) -> ConversationSessionS
         fitted = fallback.model_copy(update={"last_heard": best or None})
         if len(fitted.model_dump_json(exclude_none=True).encode("utf-8")) <= STATE_LIMIT_BYTES:
             return fitted
-    navigation = fallback.model_copy(update={"last_heard": None, "help": None, "position_page": 0, "reviewing": False})
+    navigation = fallback.model_copy(
+        update={
+            "last_heard": None,
+            "help": None,
+            "position_page": 0,
+            "reviewing": False,
+            "review_question": None,
+            "review_game_id": None,
+        }
+    )
     if len(navigation.model_dump_json(exclude_none=True).encode("utf-8")) <= STATE_LIMIT_BYTES:
         return navigation
     return ConversationSessionState(game_id=state.game_id, revision=state.revision)

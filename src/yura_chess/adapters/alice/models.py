@@ -184,6 +184,9 @@ class ConversationSessionState(_AliceModel):
     # True while a review is being dictated, so «дальше» turns its page. Which
     # review, and how far it has come, stays server-side.
     reviewing: bool = False
+    # Which review question (and which exact game) was incomplete so «продолжить разбор» returns it.
+    review_question: ReviewQuestion | None = None
+    review_game_id: str | None = None
     stuck_turns: int = Field(default=0, ge=0, le=2)
 
 

@@ -22,6 +22,7 @@ from yura_chess.adapters.site_analytics import page_campaign, set_page_campaign
 from yura_chess.adapters.site_analytics import router as site_analytics_router
 from yura_chess.adapters.site_reviews import router as site_reviews_router
 from yura_chess.adapters.yandex_images import BoardImageService
+from yura_chess.application.review_precomputer import ReviewPrecomputer
 from yura_chess.engine.stockfish import StockfishPool
 from yura_chess.presentation.dashboard import (
     ChartMetric,
@@ -107,6 +108,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     pool = StockfishPool(app.state.settings, process_factory=getattr(app.state, "engine_process_factory", None))
     app.state.engine_pool = pool
     await pool.start()
+    review_precomputer = ReviewPrecomputer(app.state.session_factory, pool, app.state.settings)
+    app.state.review_precomputer = review_precomputer
+    review_precomputer.start()
     app.state.dashboard_precomputed = {}
     try:
         app.state.dashboard_precomputed = await run_in_threadpool(_purge_retained_data, app)
@@ -116,10 +120,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
-        maintenance.cancel()
-        await asyncio.gather(maintenance, return_exceptions=True)
-        await pool.stop()
-        engine.dispose()
+        try:
+            maintenance.cancel()
+            await asyncio.gather(maintenance, return_exceptions=True)
+        finally:
+            try:
+                await review_precomputer.stop()
+            finally:
+                try:
+                    await pool.stop()
+                finally:
+                    engine.dispose()
 
 
 async def _maintenance_loop(app: FastAPI) -> None:

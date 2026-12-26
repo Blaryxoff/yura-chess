@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     # Analysis is asked for on top of a normal answer, so it gets a shorter deadline than a move.
     engine_analysis_deadline_seconds: float = Field(default=1.5, gt=0.0, le=2.0)
     engine_analysis_time_seconds: float = Field(default=0.5, gt=0.0)
+    # Post-game review values many plies in one turn, so it uses a shorter single-PV budget.
+    engine_review_deadline_seconds: float = Field(default=0.5, gt=0.0, le=2.0)
+    engine_review_time_seconds: float = Field(default=0.12, gt=0.0, le=1.0)
+    review_background_enabled: bool = True
     engine_analysis_skill_level: int = Field(default=20, ge=0, le=20)
     engine_analysis_candidates: int = Field(default=3, ge=1, le=5)
     engine_restart_delay_seconds: float = Field(default=1.0, gt=0.0)

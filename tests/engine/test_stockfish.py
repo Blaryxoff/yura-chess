@@ -320,3 +320,257 @@ async def test_spoken_level_controls_the_uci_search_and_the_reply(monkeypatch: p
     ]
     assert beginner == "g1h3"
     assert advanced == strongest == plain == "e2e4"
+
+
+async def test_review_background_reserves_a_live_worker_while_training_background_still_runs() -> None:
+    registry = FakeRegistry()
+    registry.block = threading.Event()
+    pool = StockfishPool(
+        engine_settings(
+            engine_pool_size=2,
+            engine_review_time_seconds=0.12,
+            engine_review_deadline_seconds=0.5,
+        ),
+        registry,
+    )
+    await pool.start()
+
+    try:
+        # Both workers idle: review background succeeds and uses review search time / multipv=1.
+        registry.block.set()
+        registry.block = None
+        idle_result = await pool.analyse_review_background(chess.Board())
+        assert idle_result.depth == 1
+        assert registry.searches[-1] == 0.12
+
+        # Hold worker 1 on a live best_move: only 1 worker remains idle.
+        registry.block = threading.Event()
+        live_move = asyncio.create_task(pool.best_move(chess.Board()))
+        await asyncio.sleep(0.05)
+
+        # Background review MUST yield so the remaining worker stays free for another live move.
+        with pytest.raises(EngineUnavailableError):
+            await pool.analyse_review_background(chess.Board())
+
+        # Foreground review also reserves the last idle worker for live moves.
+        with pytest.raises(EngineUnavailableError):
+            await pool.analyse_review(chess.Board())
+
+        # TrainingService's analyse_background STILL runs on the second worker when 1 worker is busy!
+        registry.block.set()
+        registry.block = None
+        await live_move
+
+        # Verify waiting live request also blocks background review immediately.
+        pool._waiting = 1
+        try:
+            with pytest.raises(EngineUnavailableError):
+                await pool.analyse_review_background(chess.Board())
+        finally:
+            pool._waiting = 0
+    finally:
+        if registry.block is not None:
+            registry.block.set()
+        registry.block = None
+        await pool.stop()
+
+
+async def test_review_background_is_disabled_on_single_worker_pool_while_foreground_review_works() -> None:
+    registry = FakeRegistry()
+    pool = StockfishPool(
+        engine_settings(
+            engine_pool_size=1,
+            engine_review_time_seconds=0.12,
+            engine_review_deadline_seconds=0.5,
+        ),
+        registry,
+    )
+    await pool.start()
+
+    try:
+        with pytest.raises(EngineUnavailableError):
+            await pool.analyse_review_background(chess.Board())
+        result = await pool.analyse_review(chess.Board())
+        assert result.depth == 1
+        assert registry.searches[-1] == 0.12
+    finally:
+        await pool.stop()
+
+
+async def test_training_analyse_background_works_while_one_of_two_workers_handles_best_move() -> None:
+    """Keeping analyse_background unreserved preserves TrainingService.observe_player_move."""
+    started_move = threading.Event()
+    release_move = threading.Event()
+
+    class SplitProcess:
+        def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str:
+            started_move.set()
+            release_move.wait(timeout=2.0)
+            return next(iter(board.legal_moves)).uci()
+
+        def analyse(self, board: chess.Board, search_time: float, multipv: int) -> PositionAnalysis:
+            move = next(iter(board.legal_moves)).uci()
+            from yura_chess.domain.analysis import MoveCandidate, Score
+            from yura_chess.domain.game import PlayerColor
+
+            side = PlayerColor.WHITE if board.turn == chess.WHITE else PlayerColor.BLACK
+            return PositionAnalysis(
+                fen=board.fen(),
+                side_to_move=side,
+                depth=6,
+                candidates=(MoveCandidate(move=move, score=Score(centipawns=10)),),
+            )
+
+        def close(self) -> None:
+            pass
+
+    pool = StockfishPool(engine_settings(engine_pool_size=2), SplitProcess)
+    await pool.start()
+    try:
+        live = asyncio.create_task(pool.best_move(chess.Board()))
+        await asyncio.to_thread(started_move.wait, 2.0)
+
+        # Training observer uses worker 2 while live best_move holds worker 1.
+        observed = await pool.analyse_background(chess.Board())
+        assert observed.best is not None
+        # Background review still refuses because only worker 2 is idle.
+        with pytest.raises(EngineUnavailableError):
+            await pool.analyse_review_background(chess.Board())
+
+        release_move.set()
+        assert await live
+    finally:
+        release_move.set()
+        await pool.stop()
+
+
+async def test_foreground_analysis_and_training_observer_take_priority_over_review_background() -> None:
+    """Both arrival orders: background review yields its worker to interactive analysis and training observer."""
+    bg_started = threading.Event()
+    bg_release = threading.Event()
+    move_started = threading.Event()
+    move_release = threading.Event()
+    analyse_calls = 0
+
+    class PriorityProcess:
+        def best_move(self, board: chess.Board, search_time: float, *, level: int | None = None) -> str:
+            move_started.set()
+            move_release.wait(timeout=2.0)
+            return next(iter(board.legal_moves)).uci()
+
+        def analyse(self, board: chess.Board, search_time: float, multipv: int) -> PositionAnalysis:
+            nonlocal analyse_calls
+            analyse_calls += 1
+            if search_time == 0.12 and not bg_started.is_set():
+                bg_started.set()
+                bg_release.wait(timeout=2.0)
+            move = next(iter(board.legal_moves)).uci()
+            from yura_chess.domain.analysis import MoveCandidate, Score
+            from yura_chess.domain.game import PlayerColor
+
+            side = PlayerColor.WHITE if board.turn == chess.WHITE else PlayerColor.BLACK
+            return PositionAnalysis(
+                fen=board.fen(),
+                side_to_move=side,
+                depth=6,
+                candidates=(MoveCandidate(move=move, score=Score(centipawns=15)),),
+            )
+
+        def close(self) -> None:
+            pass
+
+    pool = StockfishPool(
+        engine_settings(
+            engine_pool_size=2,
+            engine_acquire_timeout_seconds=0.5,
+            engine_review_time_seconds=0.12,
+            engine_review_deadline_seconds=0.5,
+        ),
+        PriorityProcess,
+    )
+    await pool.start()
+    try:
+        # Order 1: review background starts first on worker 0; foreground analyse(B) and analyse_review(B) wait
+        # for worker 0 to return instead of failing immediately, while blocking new background captures.
+        bg_task = asyncio.create_task(pool.analyse_review_background(chess.Board()))
+        await asyncio.to_thread(bg_started.wait, 2.0)
+
+        fg_task = asyncio.create_task(pool.analyse(chess.Board()))
+        await asyncio.sleep(0.03)
+        # While foreground is waiting, a second background review is immediately rejected.
+        with pytest.raises(EngineUnavailableError):
+            await pool.analyse_review_background(chess.Board())
+
+        bg_release.set()
+        assert (await bg_task).best is not None
+        assert (await fg_task).best is not None
+
+        # Same for foreground analyse_review(B).
+        bg_started.clear()
+        bg_release.clear()
+        bg_task2 = asyncio.create_task(pool.analyse_review_background(chess.Board()))
+        await asyncio.to_thread(bg_started.wait, 2.0)
+
+        fg_review = asyncio.create_task(pool.analyse_review(chess.Board()))
+        await asyncio.sleep(0.03)
+        bg_release.set()
+        assert (await bg_task2).best is not None
+        assert (await fg_review).best is not None
+
+        # Order 2: review background on worker 0 + live best_move on worker 1 -> training analyse_background
+        # waits for review background to finish and observes the move instead of dropping it.
+        bg_started.clear()
+        bg_release.clear()
+        bg_task3 = asyncio.create_task(pool.analyse_review_background(chess.Board()))
+        await asyncio.to_thread(bg_started.wait, 2.0)
+
+        live_task = asyncio.create_task(pool.best_move(chess.Board()))
+        await asyncio.to_thread(move_started.wait, 2.0)
+
+        observer_task = asyncio.create_task(pool.analyse_background(chess.Board()))
+        await asyncio.sleep(0.03)
+        bg_release.set()
+        assert (await bg_task3).best is not None
+        assert (await observer_task).best is not None
+        move_release.set()
+        assert await live_task
+
+        # Wait-queue bound under mixed load: with 2 workers and 1 held by background review,
+        # 50 concurrent analyse() calls keep _foreground_waiting <= 1 (leaving a waiter slot
+        # for live moves), the first best_move takes the reserved idle worker immediately, and
+        # 3 more concurrent best_move calls never push _foreground_waiting + _waiting past 2.
+        bg_started.clear()
+        bg_release.clear()
+        move_started.clear()
+        move_release.clear()
+        bg_hold = asyncio.create_task(pool.analyse_review_background(chess.Board()))
+        await asyncio.to_thread(bg_started.wait, 2.0)
+
+        burst = [asyncio.create_task(pool.analyse(chess.Board())) for _ in range(50)]
+        await asyncio.sleep(0.03)
+        assert pool._foreground_waiting == 1
+        assert pool._waiting == 0
+
+        # Hold the reserved worker with a live move, then send 3 more live moves.
+        held_live = asyncio.create_task(pool.best_move(chess.Board()))
+        await asyncio.to_thread(move_started.wait, 2.0)
+        extra_moves = [asyncio.create_task(pool.best_move(chess.Board())) for _ in range(3)]
+        await asyncio.sleep(0.03)
+        assert pool._foreground_waiting + pool._waiting <= pool.size
+        assert pool._waiting == 1
+
+        bg_release.set()
+        move_release.set()
+        assert (await bg_hold).best is not None
+        assert await held_live
+        move_results = await asyncio.gather(*extra_moves, return_exceptions=True)
+        assert sum(isinstance(r, EngineUnavailableError) for r in move_results) == 2
+        results = await asyncio.gather(*burst, return_exceptions=True)
+        rejected = [r for r in results if isinstance(r, EngineUnavailableError)]
+        assert len(rejected) >= 49
+        assert pool._foreground_waiting == 0
+        assert pool._waiting == 0
+    finally:
+        bg_release.set()
+        move_release.set()
+        await pool.stop()

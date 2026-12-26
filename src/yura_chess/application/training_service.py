@@ -33,6 +33,7 @@ from yura_chess.domain.analysis import (
     Score,
     centipawn_loss,
     position_hash,
+    terminal_score_after_move,
 )
 from yura_chess.domain.game import MAX_HINT_STAGE, GameMode, GameState, GameStatus, PlayerColor
 from yura_chess.engine.stockfish import EngineSearchTimeoutError, EngineUnavailableError
@@ -46,7 +47,7 @@ from yura_chess.presentation.move_speech import (
 )
 from yura_chess.settings import Settings
 from yura_chess.storage.analysis_repository import AnalysisRepository
-from yura_chess.storage.database import session_scope
+from yura_chess.storage.database import run_transaction_with_deadlock_retry, session_scope
 from yura_chess.storage.game_repository import GameRepository
 from yura_chess.voice.illegal_move import explain
 from yura_chess.voice.move_resolver import promotion_choice, resolve
@@ -152,8 +153,18 @@ class TrainingService:
                 skill_level=self._settings.engine_analysis_skill_level,
             ),
         )
-        with session_scope(self._session_factory) as session:
+        expected_prefix = state.moves[: ply + 1]
+
+        def persist(session: Session) -> None:
+            try:
+                current = GameRepository(session).load(state.id, owner_key, for_update=True)
+            except LookupError:
+                return
+            if current.moves[: ply + 1] != expected_prefix:
+                return
             AnalysisRepository(session).upsert(checkpoint)
+
+        run_transaction_with_deadlock_retry(self._session_factory, persist)
 
     def last_mistake(self, owner_key: str, game: GameState) -> AnalysisCheckpoint | None:
         """The most recent still-played move that cost at least a mistake."""
@@ -373,6 +384,9 @@ class TrainingService:
         background: bool = False,
     ) -> Score | None:
         """Reuse the candidate for the played move; search again only if it is missing."""
+        terminal = terminal_score_after_move(board, move_uci, mover)
+        if terminal is not None:
+            return terminal
         played = _candidate_for(before, move_uci)
         if played is not None:
             return played.score if mover is before.side_to_move else played.score.inverted()

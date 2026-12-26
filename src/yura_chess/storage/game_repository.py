@@ -135,8 +135,8 @@ class GameRepository:
         self._session.flush()
         return len(rows)
 
-    def load(self, game_id: str, owner_key: str) -> GameState:
-        return _to_state(self._load_row(game_id, owner_key))
+    def load(self, game_id: str, owner_key: str, *, for_update: bool = False) -> GameState:
+        return _to_state(self._load_row(game_id, owner_key, for_update=for_update))
 
     def find(self, game_id: str, owner_key: str) -> GameState | None:
         """Owner mismatch and unknown id are indistinguishable by design."""
@@ -562,9 +562,16 @@ class GameRepository:
             )
         return row
 
-    def _load_row(self, game_id: str, owner_key: str, expected_revision: int | None = None) -> GameRow:
+    def _load_row(
+        self,
+        game_id: str,
+        owner_key: str,
+        expected_revision: int | None = None,
+        *,
+        for_update: bool = False,
+    ) -> GameRow:
         statement = select(GameRow).where(GameRow.id == game_id, GameRow.owner_key == owner_key)
-        if expected_revision is not None:
+        if expected_revision is not None or for_update:
             # A locking read serialises concurrent writers on the same game: the
             # second one waits, then sees the bumped revision and is rejected.
             # `populate_existing` makes that independent of the identity map: a

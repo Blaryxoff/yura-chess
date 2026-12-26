@@ -220,3 +220,61 @@ def test_taking_a_move_back_drops_the_checkpoints_that_valued_it(
     repository.truncate_moves(game.id, OWNER, expected_revision=played.revision, keep_plies=1)
 
     assert [point.ply for point in checkpoints.list_for_game(game.id, OWNER)] == [0]
+
+
+def test_preserve_existing_keeps_deeper_trainer_checkpoint_including_on_insert_race(
+    session: Session,
+    checkpoints: AnalysisRepository,
+    game_id: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    trainer = make_checkpoint(game_id, ply=2, score_before=Score(centipawns=120), score_after=Score(centipawns=-80))
+    fast_review = AnalysisCheckpoint(
+        game_id=game_id,
+        owner_key=OWNER,
+        ply=2,
+        position_hash=trainer.position_hash,
+        score_before=Score(centipawns=50),
+        score_after=Score(centipawns=40),
+        centipawn_loss=10,
+        engine=AnalysisEngineSettings(depth=8, search_time_ms=120, skill_level=20),
+    )
+
+    checkpoints.upsert(trainer)
+    kept = checkpoints.upsert(fast_review, preserve_existing=True)
+
+    assert kept.engine == trainer.engine
+    assert kept.centipawn_loss == trainer.centipawn_loss
+
+    # Even if a concurrent insert race skips the initial SELECT and hits IntegrityError,
+    # preserve_existing=True keeps the winning trainer row instead of overwriting it.
+    original_find = checkpoints._find_row
+    first_lookup = [True]
+
+    def race_find(gid: str, owner: str, ply: int, for_update: bool = False) -> AnalysisCheckpointRow | None:
+        if first_lookup[0] and not for_update:
+            first_lookup[0] = False
+            return None
+        return original_find(gid, owner, ply, for_update=for_update)
+
+    monkeypatch.setattr(checkpoints, "_find_row", race_find)
+    raced = checkpoints.upsert(fast_review, preserve_existing=True)
+
+    assert raced.engine == trainer.engine
+    assert raced.centipawn_loss == trainer.centipawn_loss
+
+    # Without preserve_existing (trainer re-valuing a fast review row), the newer row wins.
+    stale_hash = AnalysisCheckpoint(
+        game_id=game_id,
+        owner_key=OWNER,
+        ply=2,
+        position_hash=position_hash("4k3/8/8/8/8/8/8/4K3 w - - 0 1"),
+        score_before=Score(centipawns=0),
+        score_after=Score(centipawns=0),
+        centipawn_loss=0,
+        engine=AnalysisEngineSettings(depth=9, search_time_ms=120, skill_level=20),
+    )
+    replaced_stale = checkpoints.upsert(stale_hash, preserve_existing=True)
+    assert replaced_stale.position_hash == stale_hash.position_hash
+    upgraded = checkpoints.upsert(trainer)
+    assert upgraded.engine == trainer.engine

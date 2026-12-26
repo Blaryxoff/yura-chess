@@ -43,7 +43,7 @@ from yura_chess.application.game_service import (
     RequestContext,
 )
 from yura_chess.application.puzzle_service import OpenPuzzle, PuzzleReply, PuzzleService
-from yura_chess.application.review_service import ReviewService
+from yura_chess.application.review_service import ReviewPrecomputeCoordinator, ReviewService
 from yura_chess.application.training_service import PositionSearch, TrainingService
 from yura_chess.domain.game import EngineSettings, GameMode, GameState, GameStatus, PlayerColor
 from yura_chess.domain.preferences import (
@@ -199,6 +199,9 @@ class ConversationState:
     # True while a review is being read, so «дальше» turns its page rather than
     # the board's. The durable cursor itself lives server-side.
     reviewing: bool = False
+    # Which review question (and which exact game) was incomplete, so «продолжить разбор» answers it.
+    review_question: ReviewQuestion | None = None
+    review_game_id: str | None = None
     stuck_turns: int = 0
 
 
@@ -269,10 +272,11 @@ class ConversationService:
         engine: ChessEngine,
         settings: Settings,
         puzzles: PuzzleService | None = None,
+        review_precomputer: ReviewPrecomputeCoordinator | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._training = TrainingService(session_factory, engine, settings)
-        self._review = ReviewService(session_factory, engine, settings)
+        self._review = ReviewService(session_factory, engine, settings, precomputer=review_precomputer)
         # Injectable so a test can fix which puzzle the catalogue offers.
         self._puzzles = puzzles or PuzzleService(session_factory)
         self._default_engine = EngineSettings(
@@ -591,6 +595,8 @@ class ConversationService:
             position_page=0,
             help=None,
             reviewing=False,
+            review_question=None,
+            review_game_id=None,
         )
 
         if expired and (
@@ -658,14 +664,20 @@ class ConversationService:
             )
             return ConversationReply(speech, state)
         if routed.kind is CommandKind.REPEAT_SLOW:
+            repeat_state = replace(
+                next_state,
+                reviewing=state.reviewing,
+                review_question=state.review_question,
+                review_game_id=state.review_game_id,
+            )
             if state.last_reply is None:
                 return ConversationReply(
                     Speech.of("Пока нечего повторять."),
-                    self._with_game(next_state, game) if game is not None else next_state,
+                    self._with_game(repeat_state, game) if game is not None else repeat_state,
                 )
             return ConversationReply(
                 self._slow_repeat(state.last_reply),
-                self._with_game(next_state, game) if game is not None else next_state,
+                self._with_game(repeat_state, game) if game is not None else repeat_state,
             )
 
         if (
@@ -870,11 +882,18 @@ class ConversationService:
             if confirmed.kind is CommandKind.REVIEW:
                 base = self._reviewable(owner_key, game)
                 if base is not None:
-                    branch_id, speech = await self._review.start_branch(owner_key, base, deadline=deadline)
+                    branch_id, speech = await self._review.start_branch(
+                        owner_key,
+                        base,
+                        deadline=deadline,
+                        allow_background=request.traffic_source != "test",
+                    )
                     branch = self._load(owner_key, branch_id) if branch_id is not None else None
                     return ConversationReply(
                         speech,
                         self._with_game(next_state, branch) if branch is not None else next_state,
+                        turn=TurnResult.from_state(branch, TurnStatus.OK) if branch is not None else None,
+                        preferences=preferences if branch is not None else None,
                         sound=SoundEvent.START if branch is not None else None,
                     )
             if confirmed.kind is CommandKind.EXIT_CONFIRM:
@@ -931,10 +950,25 @@ class ConversationService:
                 return self._help_reply(help_navigation, next_state, game)
 
         # An open review owns «дальше» and «назад» while it is being dictated,
-        # exactly as open help owns them.
+        # and routes «дальше» to CONTINUE while an incomplete analysis is pending.
         if state.reviewing and routed.kind is not CommandKind.REVIEW:
             reviewed = self._reviewable(owner_key, game)
             if reviewed is not None and review_step is not None:
+                if (
+                    review_step == 1
+                    and state.review_question is not None
+                    and _review_question_matches_game(state, reviewed.id)
+                ):
+                    return await self._review_reply(
+                        owner_key,
+                        reviewed,
+                        ReviewRequest(ReviewQuestion.CONTINUE),
+                        utterance,
+                        next_state,
+                        prior_state=state,
+                        allow_background=request.traffic_source != "test",
+                        deadline=deadline,
+                    )
                 return ConversationReply(
                     self._review.dictate(owner_key, reviewed, review_step),
                     replace(self._with_game(next_state, reviewed), reviewing=True),
@@ -974,7 +1008,16 @@ class ConversationService:
             if solving is not None:
                 return self._with_puzzle_card(owner_key, solving, preferences)
         if routed.kind is CommandKind.REVIEW and routed.review is not None:
-            return await self._review_reply(owner_key, game, routed.review, utterance, next_state, deadline=deadline)
+            return await self._review_reply(
+                owner_key,
+                game,
+                routed.review,
+                utterance,
+                next_state,
+                prior_state=state,
+                allow_background=request.traffic_source != "test",
+                deadline=deadline,
+            )
         if routed.kind is CommandKind.HELP_EXIT:
             return self._help_reply(help_speech.close(), next_state, game)
         if routed.kind is CommandKind.HELP:
@@ -1432,6 +1475,8 @@ class ConversationService:
         utterance: str,
         state: ConversationState,
         *,
+        prior_state: ConversationState | None = None,
+        allow_background: bool = True,
         deadline: float | None = None,
     ) -> ConversationReply:
         """Answer a question about a finished game; the game itself stays as it is."""
@@ -1452,16 +1497,30 @@ class ConversationService:
                     reviewing=True,
                 ),
             )
-        speech = await self._review.answer(owner_key, reviewed, request, deadline=deadline)
+        pending_question = (
+            prior_state.review_question
+            if prior_state is not None and _review_question_matches_game(prior_state, reviewed.id)
+            else None
+        )
+        answer = await self._review.answer_with_status(
+            owner_key,
+            reviewed,
+            request,
+            deadline=deadline,
+            pending_question=pending_question,
+            allow_background=allow_background,
+        )
         return ConversationReply(
-            speech,
+            answer.speech,
             replace(
                 self._with_game(state, reviewed),
                 reviewing=request.question is not ReviewQuestion.EXIT,
+                review_question=None if answer.complete else answer.question,
+                review_game_id=None if answer.complete else reviewed.id,
             ),
             # The export is already the spoken answer's text; the card only makes
             # it easier to copy off a screen.
-            card=compose_pgn_card(speech.text) if request.question is ReviewQuestion.PGN else None,
+            card=compose_pgn_card(answer.speech.text) if request.question is ReviewQuestion.PGN else None,
         )
 
     def _reviewable(self, owner_key: str, game: GameState | None) -> GameState | None:
@@ -2013,6 +2072,12 @@ _LEAVES_PUZZLE = frozenset(
 _REVIEW_NEXT = re.compile(r"^(дальше|далее|еще|ещё|следующ\w*)$")
 _REVIEW_PREVIOUS = re.compile(r"^(назад|обратно|предыдущ\w*)$")
 _REVIEW_RESTART = re.compile(r"^(сначала|с начала|заново|в начало|начало)$")
+
+
+def _review_question_matches_game(state: ConversationState, game_id: str) -> bool:
+    if state.review_game_id is not None:
+        return state.review_game_id == game_id
+    return state.game_id == game_id
 
 
 def _review_step(text: str) -> int | None:

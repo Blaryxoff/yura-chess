@@ -17,6 +17,7 @@ import chess
 import chess.engine
 
 from yura_chess.domain.game import PlayerColor
+from yura_chess.domain.results import GameEnd, automatic_outcome
 
 # A mate outranks any material advantage; the distance only orders mates.
 MATE_CENTIPAWNS = 10_000
@@ -173,6 +174,23 @@ class AnalysisCheckpoint:
 def centipawn_loss(score_before: Score, score_after: Score) -> int:
     """How much the moving player lost, both scores seen from their side."""
     return score_before.as_centipawns() - score_after.as_centipawns()
+
+
+def terminal_score_after_move(board: chess.Board, move_uci: str, mover: PlayerColor) -> Score | None:
+    """Exact post-move score when the move ends the game by automatic rules.
+
+    Preserves the move stack so fivefold repetition is detected. Resignation
+    and claimable draws are not automatic outcomes of the move and return
+    `None`, falling through to candidate reuse or an engine search.
+    """
+    after = board.copy(stack=True)
+    after.push(chess.Move.from_uci(move_uci))
+    outcome = automatic_outcome(after)
+    if outcome is None:
+        return None
+    if outcome.end is GameEnd.CHECKMATE:
+        return Score(mate_in=1) if outcome.winner is mover else Score(mate_in=-1)
+    return Score(centipawns=0)
 
 
 def score_from_engine(score: chess.engine.Score) -> Score:

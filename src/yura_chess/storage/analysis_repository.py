@@ -56,13 +56,18 @@ class AnalysisRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def upsert(self, checkpoint: AnalysisCheckpoint) -> AnalysisCheckpoint:
-        """Store the valuation of one player move, replacing any earlier one."""
+    def upsert(self, checkpoint: AnalysisCheckpoint, *, preserve_existing: bool = False) -> AnalysisCheckpoint:
+        """Store the valuation of one player move.
+
+        When `preserve_existing` is True, an existing checkpoint for the same
+        position is kept intact — including on a concurrent insert race — so a
+        fast post-game review never downgrades a deeper trainer valuation.
+        """
         self._require_own_game(checkpoint.game_id, checkpoint.owner_key)
         row = self._find_row(checkpoint.game_id, checkpoint.owner_key, checkpoint.ply)
         if row is None:
-            row = self._insert(checkpoint)
-        else:
+            row = self._insert(checkpoint, preserve_existing=preserve_existing)
+        elif not (preserve_existing and row.position_hash == checkpoint.position_hash):
             self._apply(row, checkpoint)
         self._session.flush()
         return _to_checkpoint(row)
@@ -90,7 +95,7 @@ class AnalysisRepository:
         self._session.flush()
         return removed
 
-    def _insert(self, checkpoint: AnalysisCheckpoint) -> AnalysisCheckpointRow:
+    def _insert(self, checkpoint: AnalysisCheckpoint, *, preserve_existing: bool = False) -> AnalysisCheckpointRow:
         row = AnalysisCheckpointRow(
             game_id=checkpoint.game_id,
             ply=checkpoint.ply,
@@ -108,7 +113,8 @@ class AnalysisRepository:
             concurrent = self._find_row(checkpoint.game_id, checkpoint.owner_key, checkpoint.ply, for_update=True)
             if concurrent is None:
                 raise
-            self._apply(concurrent, checkpoint)
+            if not (preserve_existing and concurrent.position_hash == checkpoint.position_hash):
+                self._apply(concurrent, checkpoint)
             return concurrent
         return row
 

@@ -12,7 +12,7 @@ from yura_chess.application.conversation import ConversationService, Conversatio
 from yura_chess.application.game_service import RequestContext
 from yura_chess.application.training_service import TrainingService
 from yura_chess.domain.analysis import MoveCandidate, PositionAnalysis, Score
-from yura_chess.domain.game import GameMode, PlayerColor
+from yura_chess.domain.game import GameMode, GameStatus, PlayerColor
 from yura_chess.engine.stockfish import EngineSearchTimeoutError, EngineUnavailableError
 from yura_chess.settings import Settings
 from yura_chess.storage.analysis_repository import AnalysisRepository
@@ -705,3 +705,109 @@ async def test_promotion_hint_and_why_last_move_use_clean_russian_wording(
     assert "ладью" in why_capture.text
     assert "ферзя" in why_capture.text
     assert why_capture.text.count("Шах") == 1
+
+
+async def test_observe_player_move_handles_alternative_mate_in_one_and_stalemate_without_terminal_search(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    # Four mates in one exist; MultiPV=1 engine reports only g6h5#, player delivers g6g7#.
+    mate_fen = "7k/5K2/6Q1/8/8/8/8/8 w - - 0 1"
+
+    class SinglePvTerminalEngine(FakeEngine):
+        async def analyse(
+            self,
+            board: chess.Board,
+            search_time: float | None = None,
+            candidates: int | None = None,
+        ) -> PositionAnalysis:
+            if board.is_game_over():
+                side = PlayerColor.WHITE if board.turn == chess.WHITE else PlayerColor.BLACK
+                return PositionAnalysis(fen=board.fen(), side_to_move=side, depth=0, candidates=())
+            self.analysed.append(board.fen())
+            side = PlayerColor.WHITE if board.turn == chess.WHITE else PlayerColor.BLACK
+            best = "g6h5" if board.fen() == mate_fen else next(iter(board.legal_moves)).uci()
+            return PositionAnalysis(
+                fen=board.fen(),
+                side_to_move=side,
+                depth=12,
+                candidates=(MoveCandidate(move=best, score=Score(mate_in=1)),),
+            )
+
+    engine = SinglePvTerminalEngine()
+    service = TrainingService(session_factory, engine, offline_settings)
+    game_id = start_training_game(session_factory, initial_fen=mate_fen)
+    with session_scope(session_factory) as session:
+        state = GameRepository(session).append_moves(
+            game_id, OWNER, expected_revision=1, moves=("g6g7",), status=GameStatus.FINISHED
+        )
+
+    await service.observe_player_move(OWNER, state, 0, "g6g7")
+
+    with session_scope(session_factory) as session:
+        stored = AnalysisRepository(session).find(game_id, OWNER, 0)
+    assert stored is not None
+    assert stored.centipawn_loss == 0
+    assert stored.score_after == Score(mate_in=1)
+    assert len(engine.analysed) == 1
+
+    # Stalemating from a winning position scores 0 cp after the move -> blunder.
+    stalemate_fen = "7k/5K2/8/6Q1/8/8/8/8 w - - 0 1"
+    stalemate_engine = SinglePvTerminalEngine()
+    stalemate_service = TrainingService(session_factory, stalemate_engine, offline_settings)
+    stalemate_id = start_training_game(session_factory, initial_fen=stalemate_fen)
+    with session_scope(session_factory) as session:
+        stalemate_state = GameRepository(session).append_moves(
+            stalemate_id, OWNER, expected_revision=1, moves=("g5g6",), status=GameStatus.FINISHED
+        )
+
+    await stalemate_service.observe_player_move(OWNER, stalemate_state, 0, "g5g6")
+
+    with session_scope(session_factory) as session:
+        stalemate_cp = AnalysisRepository(session).find(stalemate_id, OWNER, 0)
+    assert stalemate_cp is not None
+    assert stalemate_cp.score_after == Score(centipawns=0)
+    assert stalemate_cp.centipawn_loss > 200
+    assert len(stalemate_engine.analysed) == 1
+
+
+async def test_late_training_observer_skips_checkpoint_after_undo_and_replacement_move(
+    session_factory: sessionmaker[Session],
+    offline_settings: Settings,
+) -> None:
+    import asyncio
+
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    class DelayedEngine(FakeEngine):
+        async def analyse(
+            self,
+            board: chess.Board,
+            search_time: float | None = None,
+            candidates: int | None = None,
+        ) -> PositionAnalysis:
+            started.set()
+            await release.wait()
+            return await super().analyse(board, search_time=search_time, candidates=candidates)
+
+    engine = DelayedEngine(scores={"d2d4": 250, "e2e4": 0}, default=0)
+    service = TrainingService(session_factory, engine, offline_settings)
+    game_id = start_training_game(session_factory)
+    with session_scope(session_factory) as session:
+        played_e4 = GameRepository(session).append_moves(game_id, OWNER, expected_revision=1, moves=("e2e4",))
+
+    observer = asyncio.create_task(service.observe_player_move(OWNER, played_e4, 0, "e2e4"))
+    await asyncio.wait_for(started.wait(), timeout=2.0)
+
+    # Player undoes e2e4 and plays d2d4 while the observer for e2e4 is still running.
+    with session_scope(session_factory) as session:
+        repo = GameRepository(session)
+        undone = repo.truncate_moves(game_id, OWNER, expected_revision=played_e4.revision, keep_plies=0)
+        repo.append_moves(game_id, OWNER, expected_revision=undone.revision, moves=("d2d4", "e7e5"))
+
+    release.set()
+    await observer
+
+    with session_scope(session_factory) as session:
+        assert AnalysisRepository(session).find(game_id, OWNER, 0) is None
